@@ -8,14 +8,16 @@
  // clouds is pixels per second; the loop takes about four minutes and has no seam.
  // drift is how fast loose petals travel, sway how far blossoms lean on their stems, flutter how much petal tips tremble,
  // breeze how far the packed flowers behind them lean.
- const MOTION={petals:9,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
+ const MOTION={petals:11,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
+ // Petals closer together than this drift apart.
+ const SPACE=520;
  // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
  const SHADE={color:[122,104,214],strength:.66,from:.1,to:.82};
  // loop is the width and height of the repeating cloud strip.
  // flare is the pale circle in the sky: x, y, radius. petals: x, y, length, which petal.
  const ART={
-  wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1]]},
-  tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0]]},
+  wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1],[-260,430,160,0],[-620,240,190,2]]},
+  tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0],[-120,760,170,2]]},
  };
  const canvas=hero.querySelector('.hero-canvas'),band=hero.querySelector('.hero-band');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
@@ -40,7 +42,8 @@ f+=smoothstep(.17,.12,length(q-vec2(3.,1.36)))*.12*glow;
 f+=smoothstep(.55,.5,length(q-vec2(4.3,1.95)))*.05*glow;
 return min(f,1.);}
 void main(){
-if(petal>0.){vec4 k=texture2D(map,uv)*petal;gl_FragColor=vec4((k.a-(k.a-k.rgb)*(1.-shine()*vec3(1.,.93,.86)))*evening(),k.a);return;}
+// Loose petals (petal below 1) keep most of their paleness in the evening shade, so they stay visible inside the name.
+if(petal>0.){vec4 k=texture2D(map,uv)*petal;gl_FragColor=vec4((k.a-(k.a-k.rgb)*(1.-shine()*vec3(1.,.93,.86)))*(petal<1.?mix(vec3(1.),evening(),.3):evening()),k.a);return;}
 vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
 float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
 // The same gusts as in gust() below, a moment later. Everything leans one way and eases back, instead of rippling.
@@ -82,11 +85,24 @@ gl_FragColor=vec4(c,1.);}`;
  // vx and vy are its speed; weight how fast it sinks in still air, swing where it is in its side-to-side flutter,
  // roll how far it has turned over, home the height it tends to stay near.
  const newPetal=([x,y,length,kind])=>{const swing=random(0,6.28);return{x,y,length,kind,home:y,vx:0,vy:0,near:.7+length/500,weight:random(26,40),swing,start:swing,roll:0,rock:random(.2,.36),turn:random(-.12,.12),angle:0,age:0};};
- // A new petal enters at the emptiest of a few random heights, so they stay scattered over the whole sky.
+ // Petals circle round: one that leaves on the right comes back on the left the same distance later, which keeps their spacing.
+ const lap=()=>view.w+560;
+ const across=(a,b)=>{const span=lap(),d=(a.x-b.x)%span;return d>span/2?d-span:d<-span/2?d+span:d;};
+ // It returns at the emptiest of a few random heights, judged against the petals closest to it.
  function entry(gone){
-  const low=view.top+gone.length*.3,high=view.bottom-gone.length*.3;let y=low,room=-1;
-  for(let i=0;i<4;i++){const at=random(low,high),gap=Math.min(...petals.map(p=>p===gone?Infinity:Math.abs(p.y-at)));if(gap>room){room=gap;y=at;}}
-  return newPetal([view.x-gone.length*random(.6,2.2),y,gone.length,Math.floor(random(0,3))]);
+  const low=view.top+gone.length*.3,high=view.bottom-gone.length*.3,next=newPetal([gone.x-lap(),low,gone.length,Math.floor(random(0,3))]);let room=-1;
+  for(let i=0;i<6;i++){const at=random(low,high),gap=Math.min(...petals.map(p=>p===gone?Infinity:Math.hypot(across(next,p)*.7,p.y-at)));if(gap>room){room=gap;next.y=next.home=at;}}
+  return next;
+ }
+ // Nearby petals gently steer apart, so a gust never sweeps them into a bunch.
+ function spread(petal){
+  let x=0,y=0;
+  for(const other of petals){
+   if(other===petal)continue;
+   const dx=across(petal,other),dy=petal.y-other.y,far=Math.hypot(dx,dy)||1,near=Math.max(0,1-far/SPACE);
+   x+=dx/far*near;y+=dy/far*near;
+  }
+  return [x,y];
  }
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!shape)return;
@@ -95,11 +111,12 @@ gl_FragColor=vec4(c,1.);}`;
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(uniforms.tall,canvas.height);
   const {size:[W,H],position}=ART[shape],scale=Math.max(w/W,h/H),vw=w/scale,vh=h/scale;
-  // Floating petals stay below the band, so they never blot out part of the name.
-  const top=Math.min(h,band?.offsetHeight||0);
+  // Petals may rise as high as the top of the name, so they show through its letters as they pass behind it.
+  const letters=[...hero.querySelectorAll('.hero-cutout')].reduce((tall,cutout)=>Math.max(tall,cutout.getBoundingClientRect().height),0);
+  const top=Math.min(h,Math.max(0,(band?.offsetHeight||0)-letters));
   // On phones the picture runs on below the hero, which crops it; petals keep to the part that shows.
   const shown=Math.min(h,hero.clientHeight);
-  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,bottom:(H-vh)*position[1]+shown/scale,open:Math.round((h-top)*ratio)};
+  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,bottom:(H-vh)*position[1]+shown/scale};
   for(const p of petals)if(p.y<view.top+p.length*.4)p.y=view.top+p.length*random(.4,1.6);
   gl.uniform4f(uniforms.view,view.x,view.y,1/vw,1/vh);
  }
@@ -171,14 +188,14 @@ gl_FragColor=vec4(c,1.);}`;
   quad([[0,0],[W,0],[0,H],[W,H]],0,1);
   gl.uniform1f(uniforms.petal,1);gl.bindTexture(gl.TEXTURE_2D,textures.blossoms);drawBlossoms(t,dt,ease);
   gl.uniform1f(uniforms.petal,.96);gl.bindTexture(gl.TEXTURE_2D,textures.petals);
-  gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,canvas.width,view.open);
   petals.forEach((petal,i)=>{
    const p=petal;p.age+=dt;
    const settle=Math.min(1,p.age/3),step=dt*MOTION.drift*settle,wind=gust(t,p.x,p.y),calm=1-wind;
    // A gust carries the petal off and lifts it. In a lull it slows and sinks, rocking from side to side like a falling leaf.
    p.swing+=(1.5+1.3*wind)*dt*settle;p.roll+=(.35+2.1*wind)*dt*settle;p.angle+=p.turn*(.25+1.6*wind)*step;
    const low=view.top+p.length*.3,high=view.bottom-p.length*.3,home=Math.min(high,Math.max(low,p.home));
-   const goX=(24+205*wind)*p.near+30*calm*Math.cos(p.swing),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.16;
+   const [apartX,apartY]=spread(p);
+   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+75*apartY;
    // Air drag: speed catches up with the wind over about half a second.
    const drag=Math.min(1,dt*2);p.vx+=(goX-p.vx)*drag;p.vy+=(goY-p.vy)*drag;
    p.x+=p.vx*step;p.y+=p.vy*step;
@@ -192,7 +209,6 @@ gl_FragColor=vec4(c,1.);}`;
    const c=Math.cos(angle),s=Math.sin(angle);
    quad([[-half,-thin],[half,-thin],[-half,thin],[half,thin]].map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c]),p.kind/3,(p.kind+1)/3);
   });
-  gl.disable(gl.SCISSOR_TEST);
  }
  function tick(now){
   frame=requestAnimationFrame(tick);
