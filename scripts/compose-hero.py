@@ -51,6 +51,7 @@ for x,y,w,h in loose:
 # two large petals overlap blossoms, so they are covered with nearby blossoms instead of lifted
 big=np.maximum(poly((104,1215),(140,1205),(200,1290),(250,1350),(400,1398),(470,1420),(556,1400),(552,1440),(500,1482),(430,1505),(330,1505),(250,1470),(165,1375),(108,1270)),
                poly((755,1325),(790,1285),(860,1276),(940,1300),(985,1350),(1012,1440),(1002,1480),(975,1440),(955,1385),(900,1375),(850,1345),(760,1332)))
+big=np.maximum(big,poly((250,1350),(272,1348),(281,1344),(284,1334),(296,1327),(313,1328),(327,1336),(339,1350),(346,1372),(346,1392))) # tip of a petal hidden behind the first
 
 # --- blossoms: pale pink against orange and rose ---
 B=src[...,0]
@@ -64,10 +65,13 @@ m=np.maximum(m,blur(cv2.morphologyEx((stems>.4).astype(np.float32),cv2.MORPH_CLO
 # rose blossoms in shadow, high on both sides
 m=np.maximum(m,step(52,74,R-G)*step(8,30,R-B)*step(1120,1060,yy)*np.maximum(poly((0,850),(180,850),(260,960),(300,1130),(0,1130)),poly((1500,830),(1420,840),(1330,960),(1250,1040),(1250,1130),(1500,1130))))
 m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
-# two coral blossoms too close to the sunset in colour to be found that way, traced by hand
+# coral blossoms too close to the sunset in colour to be found that way, traced by hand
 small_coral=poly((712,1380),(718,1365),(722,1352),(735,1347),(748,1352),(756,1368),(765,1352),(780,1348),(788,1352),(787,1362),(798,1366),(795,1378),(790,1392),(778,1400),(772,1408),(768,1416),(758,1414),(748,1408),(735,1410),(728,1400),(716,1396))
 coral=poly((566,1385),(575,1378),(590,1376),(610,1383),(621,1390),(619,1365),(628,1350),(645,1341),(660,1342),(675,1355),(684,1372),(688,1390),(705,1376),(722,1375),(718,1395),(705,1418),(695,1428),(680,1445),(660,1455),(640,1465),(600,1463),(575,1450),(553,1425),(560,1412),(568,1405),(564,1395))
+side_coral=poly((1281,1074),(1271,1086),(1265,1100),(1260,1112),(1261,1125),(1270,1135),(1285,1137),(1294,1143),(1300,1137),(1298,1131),(1305,1130),(1312,1140),(1326,1145),(1315,1154),(1308,1162),(1311,1174),(1319,1194),(1330,1208),(1340,1190),(1348,1158),(1374,1130),(1364,1106),(1342,1092),(1315,1085),(1293,1081))
 m=np.maximum(m,cv2.erode(np.maximum(small_coral,coral),np.ones((5,5))))
+m_left=m # the mirrored copy at the left edge has a flower where the side one would go
+m=np.maximum(m,cv2.erode(side_coral,np.ones((5,5))))
 low=step(1560,1680,yy+26*np.sin(xx*.013)+16*np.sin(xx*.031))
 blossom=np.maximum(blur(m,1.2),low)
 hole=np.maximum.reduce([petal_hole,big,cv2.dilate((stems>.3).astype(np.float32),np.ones((15,15))),cv2.dilate((m>.05).astype(np.float32),np.ones((9,9)))])
@@ -85,7 +89,7 @@ gap=blur(cv2.dilate(hole,np.ones((15,15))),9)[...,None]
 donor=np.roll(brush[:,::-1],480,axis=0)
 sky=sky+donor*gap*step(820,900,yy)[...,None]
 sky=sky+brush[:,::-1]*blur(petal_hole,6)[...,None]*(1-step(820,900,yy))[...,None]
-free=blossom*(1-blur(cv2.dilate(big,np.ones((5,5))),1.5))
+free,free_left=(b*(1-blur(cv2.dilate(big,np.ones((5,5))),1.5)) for b in (blossom,np.maximum(blur(m_left,1.2),low)))
 
 def trim(colour,inside,band):
     """Shrink a rough cutout so its edge follows petal outlines instead of a straight line."""
@@ -99,10 +103,11 @@ upper=poly((850,1240),(1050,1240),(1045,1325),(1020,1355),(1012,1400),(965,1390)
 spray=poly((850,1240),(1050,1240),(1052,1330),(1080,1346),(1160,1375),(1155,1470),(1125,1500),(1152,1513),(1142,1560),(1090,1577),(1035,1552),(1030,1512),(1000,1507),(957,1492),(950,1400),(870,1372),feather=1) # with the white one
 tuft=poly((1030,1512),(1045,1498),(1075,1512),(1110,1505),(1125,1500),(1152,1513),(1142,1560),(1090,1577),(1035,1552),feather=1) # half-hidden blossom under the white one
 corner=poly((1046,1240),(1300,1240),(1300,1352),(1046,1352),feather=1) # foot of the blossom at the top right
+shard=poly((1180,1282),(1212,1280),(1226,1290),(1234,1345),(1180,1345)) # scrap of the next flower, cut off by the edge of the mirrored patch
 laid=[] # where each patch of the painting ended up, so its blossoms can be found again
-def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75,skip=None):
-    """Copy a patch of blossoms from the painting. keep=(left,right,bottom,top) leaves that side untrimmed, for screen edges and open sky. skip leaves blossoms out."""
-    x,y,w,h=box;c=src[y:y+h,x:x+w];a=free[y:y+h,x:x+w]
+def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75,skip=None,cutout=None):
+    """Copy a patch of blossoms from the painting. keep=(left,right,bottom,top) leaves that side untrimmed, for screen edges and open sky. skip leaves blossoms out. cutout replaces the usual outline of the flowers."""
+    x,y,w,h=box;c=src[y:y+h,x:x+w];a=(free if cutout is None else cutout)[y:y+h,x:x+w]
     if skip is not None:a=a*(1-cv2.dilate(skip,np.ones((9,9)))[y:y+h,x:x+w])
     rough=np.ones((h,w),np.float32) if mask is None else mask[y:y+h,x:x+w]
     l,r,low,top=(200*k for k in (*keep,0)[:4])
@@ -261,7 +266,7 @@ def detach(name,img,al,plate):
 tall=src*(1-petal_hole[...,None])+sky*petal_hole[...,None]
 hb=blur(cv2.dilate(big,np.ones((7,7))),2.5)[...,None];tall=tall*(1-hb)+sky*hb
 al=free.copy();laid.append(np.eye(3)[:2])
-paste(tall,al,(1180,1080,320,440),(-6,1110),1.05,flip=True,keep=(0,1,0))
+paste(tall,al,(1180,1080,320,440),(-6,1110),1.05,flip=True,keep=(0,1,0),cutout=free_left,skip=shard)
 paste(tall,al,(400,1420,480,300),(170,1385),.95,keep=(0,0,0))
 one(tall,al,(250,1330),1.05,angle=14);one(tall,al,(868,1258),.98,flip=True,angle=-8)
 one(tall,al,(918,1352),.6,angle=18)
@@ -309,7 +314,7 @@ for k,at,sc,angle,flip in((19,(975,1112),1.25,-10,False),(18,(890,1122),1.3,12,T
                           (15,(1815,1150),1.2,8,False),(18,(2130,1200),1.25,10,True),(9,(1890,1205),1.15,-6,False),(11,(1660,1215),1.35,8,False),(7,(2015,1190),1.0,12,True),(16,(1575,1215),1.4,0,False),(8,(2095,1255),1.15,6,True),(16,(1955,1262),1.35,20,True)):
     bloom(wide,al,k,at,sc,angle,flip)
 paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130,skip=spray)
-paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
+paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0),cutout=free_left,skip=shard)
 # a whole pink blossom over the straight edge left where the large loose petal was lifted
 pink=poly((868,1530),(880,1512),(900,1512),(922,1536),(930,1515),(950,1504),(970,1508),(980,1530),(979,1552),(1005,1560),(990,1572),(965,1585),(960,1598),(905,1604),(897,1587),(872,1562),feather=1)
 paste(wide,al,(860,1495,155,120),(250,base+1430),1.3,mask=pink,band=0)
