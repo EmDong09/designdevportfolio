@@ -84,3 +84,5 @@
 /* Match the introduction's text inset and narrow the involvement cards with it. */
 @media(min-width:761px){.about-page .campus-section{padding-inline:clamp(32px,4vw,72px)}}
 @media(max-width:760px){.about-page .campus-section{width:min(calc(100% - 48px),572px);padding-inline:0}}
+/* The white logo panel needs an edge on the white page. */
+.campus-logo-panel[data-organization="mae-magazine"]{outline:1px solid var(--line);outline-offset:-1px}
