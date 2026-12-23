@@ -97,12 +97,13 @@ def trim(colour,inside,band):
 # Cuts that run through the gaps between flowers, so no patch leaves half a blossom behind.
 upper=poly((850,1240),(1050,1240),(1045,1325),(1020,1355),(1012,1400),(965,1390),(870,1372),feather=1) # flower above the white one
 spray=poly((850,1240),(1050,1240),(1052,1330),(1080,1346),(1160,1375),(1155,1470),(1125,1500),(1152,1513),(1142,1560),(1090,1577),(1035,1552),(1030,1512),(1000,1507),(957,1492),(950,1400),(870,1372),feather=1) # with the white one
+tuft=poly((1030,1512),(1045,1498),(1075,1512),(1110,1505),(1125,1500),(1152,1513),(1142,1560),(1090,1577),(1035,1552),feather=1) # half-hidden blossom under the white one
 corner=poly((1046,1240),(1300,1240),(1300,1352),(1046,1352),feather=1) # foot of the blossom at the top right
 laid=[] # where each patch of the painting ended up, so its blossoms can be found again
 def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75,skip=None):
     """Copy a patch of blossoms from the painting. keep=(left,right,bottom,top) leaves that side untrimmed, for screen edges and open sky. skip leaves blossoms out."""
     x,y,w,h=box;c=src[y:y+h,x:x+w];a=free[y:y+h,x:x+w]
-    if skip is not None:a=a*(1-skip[y:y+h,x:x+w])
+    if skip is not None:a=a*(1-cv2.dilate(skip,np.ones((9,9)))[y:y+h,x:x+w])
     rough=np.ones((h,w),np.float32) if mask is None else mask[y:y+h,x:x+w]
     l,r,low,top=(200*k for k in (*keep,0)[:4])
     rough=cv2.copyMakeBorder(rough,top,low,l,r,cv2.BORDER_REPLICATE);wide_c=cv2.copyMakeBorder(c,top,low,l,r,cv2.BORDER_REPLICATE)
@@ -167,15 +168,18 @@ def rounded(points,centre):
     return p
 raw=[];pieces=[];flowers=[] # raw: as painted, to recognise a blossom. pieces: made whole, to draw it.
 petal_like=((src.min(2)>150)&(src[...,2]>215)).astype(np.float32)*free # blue is the first channel, red the last
+grain=brush[np.arange(H)%420+100] # brushwork from open sky only
 def whole(shape,centre,core):
     """Complete a petal: colour hidden or background parts from the petal itself. Returns it with how much was really visible."""
     ys,xs=np.where(shape>.02);y0,y1,x0,x1=max(ys.min()-6,0),min(ys.max()+7,H),max(xs.min()-6,0),min(xs.max()+7,W)
     a=shape[y0:y1,x0:x1];near=np.hypot(xx-centre[0],yy-centre[1])[y0:y1,x0:x1]<core*1.15
     ok=np.maximum(petal_like[y0:y1,x0:x1],near*free[y0:y1,x0:x1]*(src[y0:y1,x0:x1,2]-src[y0:y1,x0:x1,1]<32))
+    # low in the painting the ground's grain nearly passes for petal, but its red is darker
+    red=src[y0:y1,x0:x1,2];ok=ok*(near|(red>np.median(red[(ok>.9)&(a>.9)])-14))
     ok=cv2.erode((ok>.9).astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32)*(a>.5)
     known=petal_like[y0:y1,x0:x1]*ok # stems and stamens must not tint the filled part
     filled=fill(src[y0:y1,x0:x1],1-known);k=blur(ok,1.6)[...,None]*ok[...,None]
-    return x0,y0,np.dstack([src[y0:y1,x0:x1]*k+(filled+brush[y0:y1,x0:x1]*.5)*(1-k),a]),float(ok[a>.9].mean())
+    return x0,y0,np.dstack([src[y0:y1,x0:x1]*k+(filled+grain[y0:y1,x0:x1]*.5)*(1-k),a]),float(ok[a>.9].mean())
 def borrow(p,frm,to,centre):
     """Turn and scale a complete petal of the same blossom into the place of a hidden one."""
     x0,y0,img=p;a0,r0=np.arctan2(frm[1],frm[0]),np.hypot(*frm);a1,r1=np.arctan2(to[1],to[0]),np.hypot(*to)
@@ -290,10 +294,20 @@ for x0,y0,size,flip in((640,870,1.,False),(1370,900,.86,True)):
     spot=wide[y0:y0+a.shape[0],x0:x0+a.shape[1]];spot[:]=spot*(1-a)+c*a;np.maximum(al[y0:y0+a.shape[0],x0:x0+a.shape[1]],a[...,0],out=al[y0:y0+a.shape[0],x0:x0+a.shape[1]])
 def row(at,dy,scale=1.,flip=False):
     # the white spray only comes along where nothing later covers part of it, and the big coral one just a few times
-    paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip,keep=(0,0,1,1),skip=np.maximum.reduce([corner,spray if at in(250,1480,1700) else upper,coral*(at not in(250,900,1700))]))
+    paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip,keep=(0,0,1,1),skip=np.maximum.reduce([corner,spray if at in(250,1480,1700) else upper,coral*(at not in(250,900)),small_coral*(at in(1180,1480,1700)),tuft*(at==900)]))
 for at,dy,flip in((250,-20,True),(900,-60,False),(1480,-30,True)):row(at,dy,1.,flip)
 for at,dy,flip in((60,70,False),(560,40,False),(1180,50,True),(1700,60,False)):row(at,dy,1.06,flip)
 paste(wide,al,(0,800,520,1200),(0,base+800),1.,keep=(1,0,1),band=130)
+def bloom(dst,alpha_map,k,at,scale=1.,angle=0,flip=False):
+    """Lay a complete blossom, number k in blossoms.py, with its centre at a spot."""
+    M=cv2.getRotationMatrix2D((0,0),angle,scale)[:,:2]@np.diag([-1. if flip else 1.,1.]);M=np.column_stack([M,np.array(at)-M@np.array(flowers[k]['c'],float)]);laid.append(M)
+    for i in flowers[k]['parts']:
+        q=placed(pieces[i],M,dst.shape[1],dst.shape[0])
+        if q:spot,c,a=q;dst[spot]=dst[spot]*(1-a[...,None])+c*a[...,None];np.maximum(alpha_map[spot],a,out=alpha_map[spot])
+# the clumps in the middle and right of it are built from whole blossoms, back to front
+for k,at,sc,angle,flip in((19,(975,1112),1.25,-10,False),(18,(890,1122),1.3,12,True),(19,(1625,1168),1.3,-12,False),(14,(1712,1150),1.35,10,False),(18,(1905,1128),1.4,-14,False),(14,(1985,1120),1.3,-20,True),(19,(2085,1135),1.35,14,True),
+                          (15,(1815,1150),1.2,8,False),(18,(2130,1200),1.25,10,True),(9,(1890,1205),1.15,-6,False),(11,(1660,1215),1.35,8,False),(7,(2015,1190),1.0,12,True),(16,(1575,1215),1.4,0,False),(8,(2095,1255),1.15,6,True),(16,(1955,1262),1.35,20,True)):
+    bloom(wide,al,k,at,sc,angle,flip)
 paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130,skip=spray)
 paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
 # a whole pink blossom over the straight edge left where the large loose petal was lifted
