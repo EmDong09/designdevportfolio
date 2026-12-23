@@ -675,3 +675,11 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 .header .wordmark{font-size:22px}.header .wordmark-logo{flex-basis:28px;width:28px;height:28px}
 .header nav a{color:#4b4b52}
 @media(max-width:700px){.header .wordmark{font-size:20px}.header .wordmark-logo{flex-basis:24px;width:24px;height:24px}}
+
+/* Blossoms along the very bottom of every page. They sit below the footer text and run the full width of the window. */
+footer.site-footer.wrap{padding-bottom:0}
+.footer-garden{position:relative;left:50%;width:100vw;margin-top:clamp(28px,4vw,56px);transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.footer-garden img{display:block;width:100%;height:clamp(200px,22.5vw,440px);object-fit:cover;object-position:50% 0}
+@media(max-width:700px){.footer-garden img{height:180px;object-position:0 0}}
+/* Always-visible scrollbars make 100vw slightly wider than the page; clip it so nothing scrolls sideways. */
+body{overflow-x:clip}
