@@ -15,14 +15,14 @@
  const internalReturn=!isReload && (returningHome || internalReferrer || navigationType==='back_forward');
  const projectJump=window.location.hash && window.location.hash!=='#top';
  if(!heading || projectJump || (!replayIntro && internalReturn) || motion.matches){
-  heading?.style.removeProperty('opacity');
   document.documentElement.classList.remove('home-intro-boot');
   return;
  }
  const subtitle=heading.querySelector('.hero-subtitle');
  const description=document.querySelector('.modern-hero .hero-description');
  description?.classList.add('hero-description-pending');
- const restOfPage=[...document.querySelectorAll('.home-page > .header, .home-page #projects > .project, .home-page > footer'),...(subtitle?[subtitle]:[])];
+ // Fade the header's contents, not the header: its surface must match the hero band from the first frame.
+ const restOfPage=[...document.querySelectorAll('.home-page > .header > *, .home-page #projects > .project, .home-page > footer'),...(subtitle?[subtitle]:[])];
  restOfPage.forEach(element=>element.classList.add('home-entry-target'));
  document.body.classList.add('home-entry-pending');
  function revealPage(){
@@ -126,8 +126,6 @@
   timer=setTimeout(typeNext,index<typingEvents.length?typingEvents[index].at-at:0);
  }
  heading.classList.add('is-entering','is-typing');
- // Opacity on the original HTML also hides descendants that set visibility themselves.
- heading.style.removeProperty('opacity');
  document.documentElement.classList.remove('home-intro-boot');
  document.addEventListener('keydown',onKey);
  document.addEventListener('visibilitychange',onVisibility);

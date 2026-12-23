@@ -64,6 +64,10 @@ m=np.maximum(m,blur(cv2.morphologyEx((stems>.4).astype(np.float32),cv2.MORPH_CLO
 # rose blossoms in shadow, high on both sides
 m=np.maximum(m,step(52,74,R-G)*step(8,30,R-B)*step(1120,1060,yy)*np.maximum(poly((0,850),(180,850),(260,960),(300,1130),(0,1130)),poly((1500,830),(1420,840),(1330,960),(1250,1040),(1250,1130),(1500,1130))))
 m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
+# two coral blossoms too close to the sunset in colour to be found that way, traced by hand
+small_coral=poly((712,1380),(718,1365),(722,1352),(735,1347),(748,1352),(756,1368),(765,1352),(780,1348),(788,1352),(787,1362),(798,1366),(795,1378),(790,1392),(778,1400),(772,1408),(768,1416),(758,1414),(748,1408),(735,1410),(728,1400),(716,1396))
+coral=poly((566,1385),(575,1378),(590,1376),(610,1383),(621,1390),(619,1365),(628,1350),(645,1341),(660,1342),(675,1355),(684,1372),(688,1390),(705,1376),(722,1375),(718,1395),(705,1418),(695,1428),(680,1445),(660,1455),(640,1465),(600,1463),(575,1450),(553,1425),(560,1412),(568,1405),(564,1395))
+m=np.maximum(m,cv2.erode(np.maximum(small_coral,coral),np.ones((5,5))))
 low=step(1560,1680,yy+26*np.sin(xx*.013)+16*np.sin(xx*.031))
 blossom=np.maximum(blur(m,1.2),low)
 hole=np.maximum.reduce([petal_hole,big,cv2.dilate((stems>.3).astype(np.float32),np.ones((15,15))),cv2.dilate((m>.05).astype(np.float32),np.ones((9,9)))])
@@ -90,14 +94,19 @@ def trim(colour,inside,band):
     marks=np.zeros(solid.shape,np.int32);marks[depth>band]=2;marks[depth<=3]=1
     cv2.watershed(cv2.GaussianBlur(colour,(0,0),1.2).clip(0,255).astype(np.uint8),marks)
     return cv2.GaussianBlur((marks==2).astype(np.float32),(0,0),1.1)
+# Cuts that run through the gaps between flowers, so no patch leaves half a blossom behind.
+upper=poly((850,1240),(1050,1240),(1045,1325),(1020,1355),(1012,1400),(965,1390),(870,1372),feather=1) # flower above the white one
+spray=poly((850,1240),(1050,1240),(1052,1330),(1080,1346),(1160,1375),(1155,1470),(1125,1500),(1152,1513),(1142,1560),(1090,1577),(1035,1552),(1030,1512),(1000,1507),(957,1492),(950,1400),(870,1372),feather=1) # with the white one
+corner=poly((1046,1240),(1300,1240),(1300,1352),(1046,1352),feather=1) # foot of the blossom at the top right
 laid=[] # where each patch of the painting ended up, so its blossoms can be found again
-def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75):
-    """Copy a patch of blossoms from the painting. keep=(left,right,bottom) leaves that side untrimmed, for screen edges."""
+def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75,skip=None):
+    """Copy a patch of blossoms from the painting. keep=(left,right,bottom,top) leaves that side untrimmed, for screen edges and open sky. skip leaves blossoms out."""
     x,y,w,h=box;c=src[y:y+h,x:x+w];a=free[y:y+h,x:x+w]
+    if skip is not None:a=a*(1-skip[y:y+h,x:x+w])
     rough=np.ones((h,w),np.float32) if mask is None else mask[y:y+h,x:x+w]
-    l,r,low=(200*k for k in keep)
-    rough=cv2.copyMakeBorder(rough,0,low,l,r,cv2.BORDER_REPLICATE);wide_c=cv2.copyMakeBorder(c,0,low,l,r,cv2.BORDER_REPLICATE)
-    a=a*(trim(wide_c,rough,band)[:h,l:l+w] if band else rough[:h,l:l+w])
+    l,r,low,top=(200*k for k in (*keep,0)[:4])
+    rough=cv2.copyMakeBorder(rough,top,low,l,r,cv2.BORDER_REPLICATE);wide_c=cv2.copyMakeBorder(c,top,low,l,r,cv2.BORDER_REPLICATE)
+    a=a*(trim(wide_c,rough,band)[top:top+h,l:l+w] if band else rough[top:top+h,l:l+w])
     if flip:a=a[:,::-1];c=c[:,::-1]
     M=cv2.getRotationMatrix2D((0,0),angle,scale);M[:,2]=(at[0],at[1]);size=(dst.shape[1],dst.shape[0])
     laid.append(M@np.array([[-1 if flip else 1,0,x+w-1 if flip else -x],[0,1,-y],[0,0,1]],np.float64))
@@ -279,12 +288,17 @@ for x0,y0,size,flip in((640,870,1.,False),(1370,900,.86,True)):
     if flip:a=a[:,::-1];c=c[:,::-1]
     a=cv2.resize(a,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)[...,None];c=cv2.resize(c,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)
     spot=wide[y0:y0+a.shape[0],x0:x0+a.shape[1]];spot[:]=spot*(1-a)+c*a;np.maximum(al[y0:y0+a.shape[0],x0:x0+a.shape[1]],a[...,0],out=al[y0:y0+a.shape[0],x0:x0+a.shape[1]])
-def row(at,dy,scale=1.,flip=False):paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip)
+def row(at,dy,scale=1.,flip=False):
+    # the white spray only comes along where nothing later covers part of it, and the big coral one just a few times
+    paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip,keep=(0,0,1,1),skip=np.maximum.reduce([corner,spray if at in(250,1480,1700) else upper,coral*(at not in(250,900,1700))]))
 for at,dy,flip in((250,-20,True),(900,-60,False),(1480,-30,True)):row(at,dy,1.,flip)
 for at,dy,flip in((60,70,False),(560,40,False),(1180,50,True),(1700,60,False)):row(at,dy,1.06,flip)
 paste(wide,al,(0,800,520,1200),(0,base+800),1.,keep=(1,0,1),band=130)
-paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130)
+paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130,skip=spray)
 paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
+# a whole pink blossom over the straight edge left where the large loose petal was lifted
+pink=poly((868,1530),(880,1512),(900,1512),(922,1536),(930,1515),(950,1504),(970,1508),(980,1530),(979,1552),(1005,1560),(990,1572),(965,1585),(960,1598),(905,1604),(897,1587),(872,1562),feather=1)
+paste(wide,al,(860,1495,155,120),(250,base+1430),1.3,mask=pink,band=0)
 for at,sc,flip,angle in(((95,1385),1.,True,8),((250,1330),1.05,False,14),((420,1405),.9,False,-14),((1010,1372),.88,True,10),((1690,1330),.95,False,16),((1800,1235),.8,True,-8)):
     one(wide,al,(at[0],base+at[1]),sc,flip,angle)
 wide_blossoms,behind=detach('wide',wide,al,plate);finish('wide',wide,al,(840,1000),behind)
