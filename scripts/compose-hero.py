@@ -54,30 +54,50 @@ B=src[...,0]
 near=np.maximum.reduce([poly((0,800),(150,800),(330,1000),(420,1180),(420,1480),(560,1500),(1000,1500),(1080,1190),(1190,1150),(1270,1010),(1350,900),(1420,790),(1500,770),(1500,2000),(0,2000)),
                         poly((530,1320),(1000,1240),(1200,1180),(1200,1700),(530,1700))])
 R,G=src[...,2],src[...,1]
-m=step(158,190,B)*step(226,242,R)*near
+high=step(1080,1020,yy) # pale sky sits close to petal colour up here, so be stricter
+m=step(158,190,B)*(step(226,242,R)*(1-high)+step(240,250,R)*high)*near
+stems=step(35,55,G-B)*step(45,30,R-G)*step(205,185,R)*step(1000,1040,yy)
+m=np.maximum(m,blur(cv2.morphologyEx((stems>.4).astype(np.float32),cv2.MORPH_CLOSE,np.ones((7,7))),1.)*near)
 # rose blossoms in shadow, high on both sides
-m=np.maximum(m,step(38,62,R-G)*step(8,30,R-B)*step(1120,1060,yy)*np.maximum(poly((0,850),(180,850),(260,960),(300,1130),(0,1130)),poly((1500,830),(1420,840),(1330,960),(1250,1040),(1250,1130),(1500,1130))))
+m=np.maximum(m,step(52,74,R-G)*step(8,30,R-B)*step(1120,1060,yy)*np.maximum(poly((0,850),(180,850),(260,960),(300,1130),(0,1130)),poly((1500,830),(1420,840),(1330,960),(1250,1040),(1250,1130),(1500,1130))))
 m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(25,25)))
 low=step(1560,1680,yy+26*np.sin(xx*.013)+16*np.sin(xx*.031))
 blossom=np.maximum(blur(m,1.2),low)
-stems=step(35,55,G-B)*step(45,30,R-G)*step(1000,1040,yy)
-sky=fill(src,np.maximum.reduce([petal_hole,big,cv2.dilate((stems>.3).astype(np.float32),np.ones((15,15))),cv2.dilate((m>.05).astype(np.float32),np.ones((9,9)))]))
+hole=np.maximum.reduce([petal_hole,big,cv2.dilate((stems>.3).astype(np.float32),np.ones((15,15))),cv2.dilate((m>.05).astype(np.float32),np.ones((9,9)))])
+sky=fill(src,hole)
+def wash(img,sx,sy):
+    """Broad colour only, with the clouds and brushwork blurred away."""
+    small=cv2.resize(img,None,fx=.125,fy=.125,interpolation=cv2.INTER_AREA)
+    return cv2.resize(cv2.GaussianBlur(small,(0,0),sx/8,sigmaY=sy/8,borderType=cv2.BORDER_REPLICATE),(img.shape[1],img.shape[0]),interpolation=cv2.INTER_CUBIC)
+# Filled gaps get real brushwork: the texture of clean sky higher up, mirrored.
+brush=sky-blur(sky,20)
+gap=blur(cv2.dilate(hole,np.ones((15,15))),9)[...,None]
+donor=np.roll(brush[:,::-1],480,axis=0)
+sky=sky+donor*gap*step(820,900,yy)[...,None]
+sky=sky+brush[:,::-1]*blur(petal_hole,6)[...,None]*(1-step(820,900,yy))[...,None]
 free=blossom*(1-blur(cv2.dilate(big,np.ones((5,5))),1.5))
 
-def paste(dst,alpha_map,box,at,scale=1.,flip=False,edge=0,mask=None,angle=0):
-    """Copy a patch of blossoms from the painting. edge feathers the cut sides."""
-    x,y,w,h=box;a=(free if mask is None else free*mask)[y:y+h,x:x+w].copy();c=src[y:y+h,x:x+w]
-    if edge:
-        l,r=edge;ex=np.arange(w,dtype=np.float32)
-        if l:a*=step(0,l,ex)[None]
-        if r:a*=step(0,r,w-ex)[None]
+def trim(colour,inside,band):
+    """Shrink a rough cutout so its edge follows petal outlines instead of a straight line."""
+    solid=(inside>.5).astype(np.uint8);pad=cv2.copyMakeBorder(solid,1,1,1,1,cv2.BORDER_CONSTANT,value=0)
+    depth=cv2.distanceTransform(pad,cv2.DIST_L2,5)[1:-1,1:-1]
+    marks=np.zeros(solid.shape,np.int32);marks[depth>band]=2;marks[depth<=3]=1
+    cv2.watershed(cv2.GaussianBlur(colour,(0,0),1.2).clip(0,255).astype(np.uint8),marks)
+    return cv2.GaussianBlur((marks==2).astype(np.float32),(0,0),1.1)
+def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75):
+    """Copy a patch of blossoms from the painting. keep=(left,right,bottom) leaves that side untrimmed, for screen edges."""
+    x,y,w,h=box;c=src[y:y+h,x:x+w];a=free[y:y+h,x:x+w]
+    rough=np.ones((h,w),np.float32) if mask is None else mask[y:y+h,x:x+w]
+    l,r,low=(200*k for k in keep)
+    rough=cv2.copyMakeBorder(rough,0,low,l,r,cv2.BORDER_REPLICATE);wide_c=cv2.copyMakeBorder(c,0,low,l,r,cv2.BORDER_REPLICATE)
+    a=a*(trim(wide_c,rough,band)[:h,l:l+w] if band else rough[:h,l:l+w])
     if flip:a=a[:,::-1];c=c[:,::-1]
     M=cv2.getRotationMatrix2D((0,0),angle,scale);M[:,2]=(at[0],at[1]);size=(dst.shape[1],dst.shape[0])
-    a=cv2.warpAffine(a,M,size,flags=cv2.INTER_AREA if scale<1 else cv2.INTER_CUBIC).clip(0,1)
+    a=cv2.warpAffine(np.ascontiguousarray(a),M,size,flags=cv2.INTER_CUBIC).clip(0,1)
     c=cv2.warpAffine(np.ascontiguousarray(c),M,size,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     dst[:]=dst*(1-a[...,None])+c*a[...,None];np.maximum(alpha_map,a,out=alpha_map)
 single=poly((1050,1190),(1150,1180),(1232,1255),(1215,1300),(1190,1345),(1130,1356),(1060,1300),feather=2)
-def one(dst,al,at,scale,flip=False,angle=0):paste(dst,al,(1050,1185,185,175),at,scale,flip,mask=single,angle=angle)
+def one(dst,al,at,scale,flip=False,angle=0):paste(dst,al,(1050,1185,185,175),at,scale,flip,mask=single,angle=angle,band=0)
 
 def save(name,img,q):
     ok,buf=cv2.imencode('.webp',img.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,q]);(OUT/name).write_bytes(buf);print(name,img.shape[1],img.shape[0],len(buf)//1024,'KB')
@@ -90,26 +110,40 @@ def finish(name,img,al):
 tall=src*(1-petal_hole[...,None])+sky*petal_hole[...,None]
 hb=blur(cv2.dilate(big,np.ones((7,7))),2.5)[...,None];tall=tall*(1-hb)+sky*hb
 al=free.copy()
-paste(tall,al,(1190,1130,310,360),(-6,1165),1.05,flip=True,mask=poly((1200,1150),(1500,1100),(1500,1500),(1260,1480),(1260,1360),(1200,1300),feather=14))
-paste(tall,al,(400,1440,460,220),(170,1400),.95,mask=poly((410,1450),(850,1440),(850,1650),(410,1650),feather=12))
+paste(tall,al,(1180,1080,320,440),(-6,1110),1.05,flip=True,keep=(0,1,0))
+paste(tall,al,(400,1420,480,300),(170,1385),.95,keep=(0,0,0))
 one(tall,al,(250,1330),1.05,angle=14);one(tall,al,(868,1258),.98,flip=True,angle=-8)
+one(tall,al,(918,1352),.6,angle=18)
 finish('tall',tall,al)
 
 # --- wide: the same sky stretched where it is soft, blossoms framing both sides ---
 w,h=2400,1350
-sx=np.interp(np.arange(w),[0,560,980,w],[0,290,690,W]);sy=np.interp(np.arange(h),[0,270,620,1010,h],[90,450,800,1300,1560])
-k=lambda v,s:cv2.GaussianBlur(np.pad(v.astype(np.float32),200,mode='reflect',reflect_type='odd')[None],(0,0),s)[0][200:-200]
-sx,sy=k(sx,60),k(sy,40)
-wide=cv2.remap(sky,np.tile(sx[None].astype(np.float32),(h,1)),np.tile(sy[:,None].astype(np.float32),(1,w)),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+# Broad colour runs the full sunset, squeezed to fit. Clouds and texture sit on top
+# at one even scale, so nothing is stretched sideways.
+ZOOM,TOP=1.6,330
+sy=np.interp(np.arange(h),[0,270,620,1010,h],[60,400,800,1230,1420]).astype(np.float32)
+sx=np.linspace(0,W-1,w,dtype=np.float32)
+colour=cv2.remap(sky,np.tile(sx[None],(h,1)),np.tile(sy[:,None],(1,w)),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
+clouds=sky-wash(sky,190,190)
+clouds=cv2.warpAffine(clouds,np.float32([[ZOOM,0,0],[0,ZOOM,-TOP*ZOOM]]),(w,h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT)
+wide=wash(colour,300,130)+clouds
 al=np.zeros((h,w),np.float32)
 base=h-1690
-band=poly((390,1450),(540,1500),(545,1330),(805,1330),(880,1480),(1010,1510),(1030,1620),(1170,1540),(1230,1560),(1260,1660),(1260,2000),(390,2000),feather=3)
-def row(at,dy,scale=1.,flip=False,x=390,w=870):paste(wide,al,(x,1330,w,670),(at,base+1330+dy),scale,flip,edge=(70,70),mask=band)
+# darker blossoms far behind, laid straight onto the sky
+far=(step(176,162,G)*(1-cv2.dilate(m,np.ones((7,7))))*poly((440,1185),(860,1185),(860,1400),(440,1430))>.5).astype(np.uint8)
+n,lab,stat,_=cv2.connectedComponentsWithStats(far);far=np.isin(lab,[k for k in range(1,n) if stat[k,4]>700]).astype(np.float32)
+tone=blur(src*far[...,None],12)/np.maximum(blur(far,12),1e-3)[...,None];far=blur(far,1.8)*.8
+for x0,y0,size,flip in((640,870,1.,False),(1370,900,.86,True)):
+    a=far[1170:1450,430:880];c=tone[1170:1450,430:880]
+    if flip:a=a[:,::-1];c=c[:,::-1]
+    a=cv2.resize(a,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)[...,None];c=cv2.resize(c,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)
+    spot=wide[y0:y0+a.shape[0],x0:x0+a.shape[1]];spot[:]=spot*(1-a)+c*a
+def row(at,dy,scale=1.,flip=False):paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip)
 for at,dy,flip in((250,-20,True),(900,-60,False),(1480,-30,True)):row(at,dy,1.,flip)
 for at,dy,flip in((60,70,False),(560,40,False),(1180,50,True),(1700,60,False)):row(at,dy,1.06,flip)
-paste(wide,al,(0,800,520,1200),(0,base+800),1.,edge=(0,150))
-paste(wide,al,(1010,780,490,1220),(w-515,base+770),1.05,edge=(140,0))
-paste(wide,al,(1190,1130,310,360),(-10,base+1165),1.05,flip=True,mask=poly((1200,1150),(1500,1100),(1500,1500),(1260,1480),(1260,1360),(1200,1300),feather=14))
+paste(wide,al,(0,800,520,1200),(0,base+800),1.,keep=(1,0,1),band=130)
+paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130)
+paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
 for at,sc,flip,angle in(((95,1385),1.,True,8),((250,1330),1.05,False,14),((420,1405),.9,False,-14),((1010,1372),.88,True,10),((1690,1330),.95,False,16),((1800,1235),.8,True,-8)):
     one(wide,al,(at[0],base+at[1]),sc,flip,angle)
 finish('wide',wide,al)
