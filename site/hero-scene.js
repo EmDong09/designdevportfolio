@@ -9,6 +9,8 @@
  // flutter is how much single petals lift and turn, nod how far whole blossoms tip,
  // breeze how much the packed flowers behind them stir.
  const MOTION={petals:9,drift:1,breeze:2.5,flutter:1,nod:1,flare:1,clouds:11};
+ // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
+ const SHADE={color:[122,104,214],strength:.66,from:.1,to:.82};
  // loop is the width and height of the repeating cloud strip.
  // flare is the pale circle in the sky: x, y, radius. petals: x, y, length, which petal.
  const ART={
@@ -23,9 +25,10 @@
 
  const VERTEX=`attribute vec4 a;attribute float light;uniform vec4 view;varying vec2 uv,p;varying float lit;
 void main(){uv=a.zw;p=a.xy;lit=light;gl_Position=vec4((a.x-view.x)*view.z*2.-1.,1.-(a.y-view.y)*view.w*2.,0.,1.);}`;
- const FRAGMENT=`precision highp float;varying vec2 uv,p;varying float lit;uniform sampler2D map,mask,clouds;uniform vec2 art,loop;uniform vec3 flare;uniform float t,breeze,glow,petal,drift;
+ const FRAGMENT=`precision highp float;varying vec2 uv,p;varying float lit;uniform sampler2D map,mask,clouds;uniform vec2 art,loop;uniform vec3 flare;uniform float t,breeze,glow,petal,drift,tall;uniform vec4 shade;uniform vec2 fade;
 // The strip carries two spare columns on each side so its ends blend when it wraps.
 vec3 cloud(vec2 p){return texture2D(clouds,vec2((mod(p.x,loop.x)+2.)/(loop.x+4.),p.y/loop.y)).rgb;}
+vec3 evening(){float e=clamp((1.-gl_FragCoord.y/tall-fade.x)/(fade.y-fade.x),0.,1.);return mix(vec3(1.),shade.rgb,shade.a*(1.-e*e*e*(e*(6.*e-15.)+10.)));}
 float shine(){
 vec2 q=(p-flare.xy)/flare.z;float r=length(q);
 float f=smoothstep(1.03,.9,r)*(.05+.17*glow);
@@ -37,14 +40,14 @@ f+=smoothstep(.17,.12,length(q-vec2(3.,1.36)))*.12*glow;
 f+=smoothstep(.55,.5,length(q-vec2(4.3,1.95)))*.05*glow;
 return min(f,1.);}
 void main(){
-if(petal>0.){vec4 k=texture2D(map,uv)*petal;k.rgb=min(k.rgb*lit,k.a);gl_FragColor=vec4(k.a-(k.a-k.rgb)*(1.-shine()*vec3(1.,.93,.86)),k.a);return;}
+if(petal>0.){vec4 k=texture2D(map,uv)*petal;k.rgb=min(k.rgb*lit,k.a);gl_FragColor=vec4((k.a-(k.a-k.rgb)*(1.-shine()*vec3(1.,.93,.86)))*evening(),k.a);return;}
 vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
 float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
 vec2 d=vec2(sin(p.x*.0065+p.y*.004-t*.95)+.55*sin(p.x*.017-p.y*.013-t*1.45+1.),.5*sin(p.x*.011+p.y*.009-t*1.15+2.)+.25*sin(p.x*.023-t*1.7));
 vec2 s=uv+d*m/art;vec3 c=texture2D(map,s).rgb;
 // Swap the painted clouds for the same clouds further along, except behind flowers and near the horizon.
 c=clamp(c+(1.-texture2D(mask,s).r)*(cloud(s*art-vec2(drift,0.))-cloud(s*art)),0.,1.);
-c=1.-(1.-c)*(1.-shine()*vec3(1.,.93,.86));
+c=(1.-(1.-c)*(1.-shine()*vec3(1.,.93,.86)))*evening();
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;
 gl_FragColor=vec4(c,1.);}`;
 
@@ -57,8 +60,9 @@ gl_FragColor=vec4(c,1.);}`;
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Shader failed');
   gl.useProgram(program);
-  uniforms=Object.fromEntries(['view','art','flare','t','breeze','glow','petal','mask','clouds','loop','drift'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  uniforms=Object.fromEntries(['view','art','flare','t','breeze','glow','petal','mask','clouds','loop','drift','tall','shade','fade'].map(name=>[name,gl.getUniformLocation(program,name)]));
   gl.uniform1i(uniforms.mask,1);gl.uniform1i(uniforms.clouds,2);
+  gl.uniform4f(uniforms.shade,...SHADE.color.map(value=>value/255),SHADE.strength);gl.uniform2f(uniforms.fade,SHADE.from,SHADE.to);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   for(const [name,count,start] of [['a',4,0],['light',1,16]]){const at=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,count,gl.FLOAT,false,20,start);}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -79,7 +83,7 @@ gl_FragColor=vec4(c,1.);}`;
   // Cap the resolution; soft painting does not need every pixel of a dense screen.
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3.2e6/(w*h)));
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
-  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(uniforms.tall,canvas.height);
   const {size:[W,H],position}=ART[shape],scale=Math.max(w/W,h/H),vw=w/scale,vh=h/scale;
   // Floating petals stay below the band, so they never blot out part of the name.
   const top=Math.min(h,band?.offsetHeight||0);
