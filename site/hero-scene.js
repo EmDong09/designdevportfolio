@@ -11,17 +11,18 @@
  const MOTION={petals:11,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
  // How often a returning petal flies high enough to pass behind the name. The rest keep to the open sky below it.
  const HIGH=.12;
- // Where in the wind's cycle the scene opens: a gust is already crossing the screen, so nothing hangs still at first.
- const OPENING=13.4;
+ // Where in the wind's cycle the scene opens: an ordinary breeze is already blowing, so nothing hangs still at first.
+ const OPENING=1;
  // Petals closer together than this drift apart.
  const SPACE=520;
  // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
  const SHADE={color:[122,104,214],strength:.66,from:.1,to:.82};
  // loop is the width and height of the repeating cloud strip.
+ // Petals with a negative x wait off screen and drift in later.
  // flare is the pale circle in the sky: x, y, radius. petals: x, y, length, which petal.
  const ART={
-  wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1],[-260,430,160,0],[-620,240,190,2]]},
-  tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0],[-120,760,170,2]]},
+  wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[-1250,850,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[-950,620,120,0],[560,900,150,0],[2090,800,250,2],[-1550,520,130,2],[1430,960,140,1],[-260,430,160,0],[-620,560,190,2]]},
+  tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[-820,1000,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[-480,1120,120,0],[1010,1370,240,2],[330,1440,230,0],[-120,760,170,2]]},
  };
  const canvas=hero.querySelector('.hero-canvas'),band=hero.querySelector('.hero-band');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
@@ -200,7 +201,9 @@ gl_FragColor=vec4(c,1.);}`;
    p.swing+=(1.5+1.3*wind)*dt*settle;p.roll+=(.35+2.1*wind)*dt*settle;p.angle+=p.turn*(.25+1.6*wind)*step;
    const low=view.top+p.length*.3,high=view.bottom-p.length*.3,home=Math.min(high,Math.max(low,p.home));
    const [apartX,apartY]=spread(p);
-   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+(p.home>view.sky&&p.y<view.sky+p.length*.5?45:0)+75*apartY;
+   // At first each petal also weaves along its own curve, so they do not all set off in one straight line.
+   const weave=62*Math.max(0,1-p.age/9)*Math.sin(p.swing*.9+p.start*2);
+   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+(p.home>view.sky&&p.y<view.sky+p.length*.5?45:0)+75*apartY+weave;
    // Air drag: speed catches up with the wind over about half a second.
    const drag=Math.min(1,dt*2);p.vx+=(goX-p.vx)*drag;p.vy+=(goY-p.vy)*drag;
    p.x+=p.vx*step;p.y+=p.vy*step;
@@ -227,7 +230,7 @@ gl_FragColor=vec4(c,1.);}`;
    if(!gl)setup();
    blossoms||=await fetch('/assets/hero/blossoms.json').then(response=>response.json());
    await Promise.all([`${wanted}-bed`,'blossoms',`${wanted}-mask`,`${wanted}-clouds`,'petals'].map(texture));
-   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);for(const p of petals)p.vx=150*gust(time,p.x,p.y)*p.near;arrange();resize();render(0);}
+   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);for(const p of petals){p.vx=110*gust(time,p.x,p.y)*p.near+18;p.vy=random(-35,35);}arrange();resize();render(0);}
   }catch{failed=true;}
   loading=false;update();
  }
