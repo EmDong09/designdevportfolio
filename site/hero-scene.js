@@ -6,7 +6,7 @@
  if(!hero)return;
  // Tune the feel here. Sizes and speeds are in artwork pixels.
  // clouds is pixels per second; the loop takes about four minutes and has no seam.
- // sway is how far blossoms lean on their stems, flutter how much petal tips tremble,
+ // drift is how fast loose petals travel, sway how far blossoms lean on their stems, flutter how much petal tips tremble,
  // breeze how far the packed flowers behind them lean.
  const MOTION={petals:9,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
  // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
@@ -79,7 +79,9 @@ gl_FragColor=vec4(c,1.);}`;
   textures[name]=made;
  }
  const random=(a,b)=>a+Math.random()*(b-a);
- const newPetal=([x,y,length,kind])=>({x,y,length,kind,speed:random(38,70)*(.6+length/300),rise:random(-9,9),sway:random(9,24),pace:random(.22,.5),phase:random(0,6),rock:random(.16,.34),turn:random(-.05,.05),angle:0,age:0});
+ // vx and vy are its speed; weight how fast it sinks in still air, swing where it is in its side-to-side flutter,
+ // roll how far it has turned over, home the height it tends to stay near.
+ const newPetal=([x,y,length,kind])=>{const swing=random(0,6.28);return{x,y,length,kind,home:y,vx:0,vy:0,near:.7+length/500,weight:random(26,40),swing,start:swing,roll:0,rock:random(.2,.36),turn:random(-.12,.12),angle:0,age:0};};
  // A new petal enters at the emptiest of a few random heights, so they stay scattered over the whole sky.
  function entry(gone){
   const low=view.top+gone.length*.3,high=view.bottom-gone.length*.3;let y=low,room=-1;
@@ -157,7 +159,7 @@ gl_FragColor=vec4(c,1.);}`;
   gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,scene.count,gl.UNSIGNED_SHORT,0);
  }
  function render(dt){
-  const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/3),flow=.8+.25*Math.sin(t*.31)+.15*Math.sin(t*.73+1);
+  const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/3);
   // The flare swells about every ten seconds and never quite repeats.
   const swell=.5-.5*Math.cos(t*.62),glow=MOTION.flare*(.75*swell*swell+.25*(.5-.5*Math.cos(t*.27)));
   gl.uniform1f(uniforms.t,t);gl.uniform2f(uniforms.art,W,H);gl.uniform3f(uniforms.flare,...flare);
@@ -172,15 +174,21 @@ gl_FragColor=vec4(c,1.);}`;
   gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,canvas.width,view.open);
   petals.forEach((petal,i)=>{
    const p=petal;p.age+=dt;
-   const settle=Math.min(1,p.age/3),step=dt*MOTION.drift*settle;
-   p.x+=p.speed*flow*step;p.y+=(p.rise+p.sway*Math.sin(p.age*p.pace+p.phase))*step;p.angle+=p.turn*step;
+   const settle=Math.min(1,p.age/3),step=dt*MOTION.drift*settle,wind=gust(t,p.x,p.y),calm=1-wind;
+   // A gust carries the petal off and lifts it. In a lull it slows and sinks, rocking from side to side like a falling leaf.
+   p.swing+=(1.5+1.3*wind)*dt*settle;p.roll+=(.35+2.1*wind)*dt*settle;p.angle+=p.turn*(.25+1.6*wind)*step;
+   const low=view.top+p.length*.3,high=view.bottom-p.length*.3,home=Math.min(high,Math.max(low,p.home));
+   const goX=(24+205*wind)*p.near+30*calm*Math.cos(p.swing),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.16;
+   // Air drag: speed catches up with the wind over about half a second.
+   const drag=Math.min(1,dt*2);p.vx+=(goX-p.vx)*drag;p.vy+=(goY-p.vy)*drag;
+   p.x+=p.vx*step;p.y+=p.vy*step;
    if(p.x-p.length>view.x+view.w){petals[i]=entry(p);return;}
-   // Ease back before leaving the open sky, and head the other way.
-   const low=view.top+p.length*.25,high=view.bottom-p.length*.25;
-   if(p.y<low){p.y+=(low-p.y)*Math.min(1,step*.5);p.rise=Math.abs(p.rise);}
-   if(p.y>high){p.y+=(high-p.y)*Math.min(1,step*.5);p.rise=-Math.abs(p.rise);}
-   // Rock and gently foreshorten, as if the petal were turning in the air.
-   const angle=p.angle+p.rock*(Math.sin(p.age*.7+p.phase)-Math.sin(p.phase)*(1-settle)),half=p.length*.54,thin=half*(1-.38*settle*(.5-.5*Math.cos(p.age*.8)));
+   // Ease back before leaving the open sky.
+   if(p.y<low)p.y+=(low-p.y)*Math.min(1,step*1.2);
+   if(p.y>high)p.y+=(high-p.y)*Math.min(1,step*1.2);
+   // Tilt with the swing, dip or lift the nose along the path, and foreshorten while turning over.
+   const heading=.45*settle*Math.atan2(p.vy,60+Math.abs(p.vx));
+   const angle=p.angle+heading+p.rock*(.55+.45*calm)*(Math.sin(p.swing)-Math.sin(p.start)*(1-settle)),half=p.length*.54,thin=half*(1-.5*(.5-.5*Math.cos(p.roll)));
    const c=Math.cos(angle),s=Math.sin(angle);
    quad([[-half,-thin],[half,-thin],[-half,thin],[half,thin]].map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c]),p.kind/3,(p.kind+1)/3);
   });
