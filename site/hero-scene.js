@@ -9,6 +9,8 @@
  // drift is how fast loose petals travel, sway how far blossoms lean on their stems, flutter how much petal tips tremble,
  // breeze how far the packed flowers behind them lean.
  const MOTION={petals:11,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
+ // How often a returning petal flies high enough to pass behind the name. The rest keep to the open sky below it.
+ const HIGH=.12;
  // Petals closer together than this drift apart.
  const SPACE=520;
  // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
@@ -90,7 +92,7 @@ gl_FragColor=vec4(c,1.);}`;
  const across=(a,b)=>{const span=lap(),d=(a.x-b.x)%span;return d>span/2?d-span:d<-span/2?d+span:d;};
  // It returns at the emptiest of a few random heights, judged against the petals closest to it.
  function entry(gone){
-  const low=view.top+gone.length*.3,high=view.bottom-gone.length*.3,next=newPetal([gone.x-lap(),low,gone.length,Math.floor(random(0,3))]);let room=-1;
+  const up=Math.random()<HIGH,low=(up?view.top:view.sky)+gone.length*(up?.3:.6),high=up?view.sky:view.bottom-gone.length*.3,next=newPetal([gone.x-lap(),low,gone.length,Math.floor(random(0,3))]);let room=-1;
   for(let i=0;i<6;i++){const at=random(low,high),gap=Math.min(...petals.map(p=>p===gone?Infinity:Math.hypot(across(next,p)*.7,p.y-at)));if(gap>room){room=gap;next.y=next.home=at;}}
   return next;
  }
@@ -116,8 +118,9 @@ gl_FragColor=vec4(c,1.);}`;
   const top=Math.min(h,Math.max(0,(band?.offsetHeight||0)-letters));
   // On phones the picture runs on below the hero, which crops it; petals keep to the part that shows.
   const shown=Math.min(h,hero.clientHeight);
-  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,bottom:(H-vh)*position[1]+shown/scale};
-  for(const p of petals)if(p.y<view.top+p.length*.4)p.y=view.top+p.length*random(.4,1.6);
+  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,sky:(H-vh)*position[1]+Math.min(h,band?.offsetHeight||0)/scale,bottom:(H-vh)*position[1]+shown/scale};
+  // Petals painted up behind the name start there, then settle into the open sky.
+  for(const p of petals){if(p.y<view.top+p.length*.4)p.y=view.top+p.length*random(.4,1.6);if(p.age<1&&p.home<view.sky)p.home=random(view.sky+p.length*.6,(view.sky+view.bottom)/2);}
   gl.uniform4f(uniforms.view,view.x,view.y,1/vw,1/vh);
  }
  function quad([a,b,c,d],u0,u1){
@@ -195,7 +198,7 @@ gl_FragColor=vec4(c,1.);}`;
    p.swing+=(1.5+1.3*wind)*dt*settle;p.roll+=(.35+2.1*wind)*dt*settle;p.angle+=p.turn*(.25+1.6*wind)*step;
    const low=view.top+p.length*.3,high=view.bottom-p.length*.3,home=Math.min(high,Math.max(low,p.home));
    const [apartX,apartY]=spread(p);
-   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+75*apartY;
+   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+(p.home>view.sky&&p.y<view.sky+p.length*.5?45:0)+75*apartY;
    // Air drag: speed catches up with the wind over about half a second.
    const drag=Math.min(1,dt*2);p.vx+=(goX-p.vx)*drag;p.vy+=(goY-p.vy)*drag;
    p.x+=p.vx*step;p.y+=p.vy*step;
