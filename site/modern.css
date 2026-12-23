@@ -649,4 +649,5 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 .scene-hero .hero-motion .icon-play,.scene-hero .hero-motion.is-paused .icon-pause{display:none}
 .scene-hero .hero-motion.is-paused .icon-play{display:inline}
 .home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
+@media(max-aspect-ratio:1/1){.scene-hero .hero-copy{bottom:39%}}
 @media(max-width:700px){.scene-hero h1{font-size:clamp(46px,15vw,84px)}.scene-hero .hero-subtitle{font-size:clamp(15px,4.3vw,19px)}.scene-hero .hero-motion{right:16px;bottom:16px}}

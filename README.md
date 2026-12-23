@@ -44,6 +44,10 @@ The preview is local to your computer. These commands and GitHub pushes do not p
 
 After editing shared copy, navigation, templates, or styles, run `npm run build` to update all generated pages and their stylesheet/script revisions. Do not edit generated secondary-page HTML directly.
 
+## Design skill
+
+`.claude/skills/hallmark/` is a copy of [Hallmark](https://github.com/Nutlope/hallmark) 2.0.0 (MIT, commit `04977e1`), a design skill for Claude Code. Use `/hallmark audit <path>` for a report or `/hallmark redesign <path>` to rebuild a page. It is a development aid and is not part of the published site.
+
 ## Routes and interactions
 
 - `/`: animated introduction, all four case-study cards and shared footer.
