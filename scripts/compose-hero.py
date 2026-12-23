@@ -156,16 +156,47 @@ def rounded(points,centre):
     p=np.array([centre,*points],np.float32)
     for _ in range(3):p=np.stack([p*.75+np.roll(p,-1,0)*.25,p*.25+np.roll(p,-1,0)*.75],1).reshape(-1,2) # Chaikin
     return p
-pieces=[];flowers=[]
-for (px,py),core,petals in BLOSSOMS:
-    parts=[]
+raw=[];pieces=[];flowers=[] # raw: as painted, to recognise a blossom. pieces: made whole, to draw it.
+petal_like=((src.min(2)>150)&(src[...,2]>215)).astype(np.float32)*free # blue is the first channel, red the last
+def whole(shape,centre,core):
+    """Complete a petal: colour hidden or background parts from the petal itself. Returns it with how much was really visible."""
+    ys,xs=np.where(shape>.02);y0,y1,x0,x1=max(ys.min()-6,0),min(ys.max()+7,H),max(xs.min()-6,0),min(xs.max()+7,W)
+    a=shape[y0:y1,x0:x1];near=np.hypot(xx-centre[0],yy-centre[1])[y0:y1,x0:x1]<core*1.15
+    ok=np.maximum(petal_like[y0:y1,x0:x1],near*free[y0:y1,x0:x1]*(src[y0:y1,x0:x1,2]-src[y0:y1,x0:x1,1]<32))
+    ok=cv2.erode((ok>.9).astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32)*(a>.5)
+    known=petal_like[y0:y1,x0:x1]*ok # stems and stamens must not tint the filled part
+    filled=fill(src[y0:y1,x0:x1],1-known);k=blur(ok,1.6)[...,None]*ok[...,None]
+    return x0,y0,np.dstack([src[y0:y1,x0:x1]*k+(filled+brush[y0:y1,x0:x1]*.5)*(1-k),a]),float(ok[a>.9].mean())
+def borrow(p,frm,to,centre):
+    """Turn and scale a complete petal of the same blossom into the place of a hidden one."""
+    x0,y0,img=p;a0,r0=np.arctan2(frm[1],frm[0]),np.hypot(*frm);a1,r1=np.arctan2(to[1],to[0]),np.hypot(*to)
+    k=np.clip(r1/r0,.75,1.3);t=a1-a0;R=np.array([[np.cos(t),-np.sin(t)],[np.sin(t),np.cos(t)]])*k
+    h_,w_=img.shape[:2];q=(R@(np.array([[x0,x0+w_,x0,x0+w_],[y0,y0,y0+h_,y0+h_]],float)-np.array(centre)[:,None]))+np.array(centre)[:,None]
+    o=np.floor(q.min(1)).astype(int);e=np.ceil(q.max(1)).astype(int);T=np.column_stack([R,R@(np.array([x0,y0])-centre)+centre-o])
+    colour=cv2.warpAffine(img[...,:3],T,tuple(e-o),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    return int(o[0]),int(o[1]),np.dstack([colour,cv2.warpAffine(img[...,3],T,tuple(e-o),flags=cv2.INTER_LINEAR)])
+for n,((px,py),core,petals) in enumerate(BLOSSOMS):
+    parts=[];seen=[];tips=[np.mean(o,0)-(px,py) for o in petals]
     for outline in petals:
         m0=np.zeros((H,W),np.uint8);cv2.fillPoly(m0,[rounded(outline,(px,py)).astype(np.int32)],1)
-        m0=cv2.dilate(m0,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))
-        parts.append(len(pieces));pieces.append(cut(blur(m0.astype(np.float32),1.6),free))
-    middle=step(core+5,core-7,np.hypot(xx-px,yy-py));parts.append(len(pieces));pieces.append(cut(middle,free))
-    tips=[np.mean(o,0)-(px,py) for o in petals]
+        m0=blur(cv2.dilate(m0,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(7,7))).astype(np.float32),1.1)
+        parts.append(len(raw));raw.append(cut(m0,free));x0,y0,p,part=whole(m0,(px,py),core);pieces.append((x0,y0,p));seen.append(part)
+    for q,part in enumerate(seen):
+        if part>=.62:continue
+        # the most similar petal in length, out of those that are clearly visible
+        best=min((o for o in range(len(seen)) if seen[o]>=min(.85,max(seen))),key=lambda o:abs(np.log(np.hypot(*tips[o])/np.hypot(*tips[q]))))
+        pieces[parts[q]]=borrow(pieces[parts[best]],tips[best],tips[q],(px,py));print('blossom',n,'petal',q,'borrowed from',best)
+    middle=step(core+5,core-7,np.hypot(xx-px,yy-py));parts.append(len(raw));raw.append(cut(middle,free));pieces.append(cut(middle,free))
     flowers.append({'c':[px,py],'parts':parts,'dir':[round(float(np.arctan2(t[1],t[0])),3) for t in tips]})
+def placed(p,M,wid,hgt):
+    """One piece moved by M: its window on the canvas and its pixels there, or nothing if it is off the canvas."""
+    x0,y0,p=p;ph,pw=p.shape[:2]
+    q=M@np.array([[x0,x0+pw,x0,x0+pw],[y0,y0,y0+ph,y0+ph],[1,1,1,1]]);bx,by=np.floor(q.min(1)).astype(int);ex,ey=np.ceil(q.max(1)).astype(int)
+    l,t,r_,b_=max(bx,0),max(by,0),min(ex,wid),min(ey,hgt)
+    if r_-l<8 or b_-t<8:return None
+    T=M.copy();T[:,2]=M@np.array([x0,y0,1])-(bx,by);colour=cv2.warpAffine(p[...,:3],T,(ex-bx,ey-by),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
+    a=cv2.warpAffine(p[...,3],T,(ex-bx,ey-by),flags=cv2.INTER_LINEAR).clip(0,1)
+    return (slice(t,b_),slice(l,r_)),colour[t-by:b_-by,l-bx:r_-bx],a[t-by:b_-by,l-bx:r_-bx]
 def detach(name,img,al,plate):
     """Find blossoms that are fully visible, take them off the picture and paint in what is behind."""
     hgt,wid=img.shape[:2];taken=np.zeros((hgt,wid),np.float32);found=[]
@@ -173,28 +204,44 @@ def detach(name,img,al,plate):
         for k,f in enumerate(flowers):
             c=M@np.array([*f['c'],1])
             if not(-60<c[0]<wid+60 and -60<c[1]<hgt+60):continue
-            good=[];areas=[]
+            good=[]
             for i in f['parts']:
-                x0,y0,p=pieces[i];ph,pw=p.shape[:2]
-                q=(M@np.array([[x0,x0+pw,x0,x0+pw],[y0,y0,y0+ph,y0+ph],[1,1,1,1]]));bx,by=np.floor(q.min(1)).astype(int);ex,ey=np.ceil(q.max(1)).astype(int)
-                T=M.copy();T[:,2]=M@np.array([x0,y0,1])-(bx,by);out=cv2.warpAffine(p,T,(ex-bx,ey-by),flags=cv2.INTER_CUBIC)
-                l,t=max(bx,0),max(by,0);rr_,bb=min(ex,wid),min(ey,hgt)
-                if rr_-l<8 or bb-t<8:continue
-                out=out[t-by:bb-by,l-bx:rr_-bx];a=out[...,3].clip(0,1);solid=a>.9
-                if solid.sum()<120 or (p[...,3]>.9).sum()*.55>solid.sum()/abs(np.linalg.det(M[:,:2])):continue
-                if np.abs(out[...,:3]-img[t:bb,l:rr_]).mean(2)[solid].mean()>6 or taken[t:bb,l:rr_][solid].mean()>.06:continue
-                good.append(i);areas.append((t,bb,l,rr_,a))
-            if f['parts'][-1] not in good or len(good)<3:continue
-            for t,bb,l,rr_,a in areas:np.maximum(taken[t:bb,l:rr_],a,out=taken[t:bb,l:rr_])
-            found.append({'f':k,'m':[round(float(v),4) for v in M.T.reshape(-1)],'p':[f['parts'].index(i) for i in good]})
+                q=placed(raw[i],M,wid,hgt)
+                if not q:continue
+                at,colour,a=q;solid=a>.9
+                if solid.sum()<120 or (raw[i][2][...,3]>.9).sum()*.55>solid.sum()/abs(np.linalg.det(M[:,:2])):continue
+                if np.abs(colour-img[at]).mean(2)[solid].mean()<=6:good.append(i)
+            if len(good)<3:continue
+            # A blossom moves with all its petals, except ones the painting's own edge cuts through.
+            use=[i for i in f['parts'] if i in good or (pieces[i][0]>0 and pieces[i][1]>0 and pieces[i][0]+pieces[i][2].shape[1]<W and pieces[i][1]+pieces[i][2].shape[0]<H)]
+            use=[i for i in use if placed(pieces[i],M,wid,hgt)]
+            for i in use:
+                at,_,a=placed(pieces[i],M,wid,hgt);np.maximum(taken[at],a,out=taken[at])
+            found.append({'f':k,'M':M,'use':use,'m':[round(float(v),4) for v in M.T.reshape(-1)],'p':[f['parts'].index(i) for i in use]})
     # Clear a little past each petal so no rim of it stays behind. Its place shows the open sky
     # near the edge of the bouquet and soft flower colour further in.
-    gone=cv2.dilate((taken>.04).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15)))
-    solid=(al>.6).astype(np.float32);inside=step(.55,.8,fill(np.dstack([solid]*3),gone)[...,0])
+    gone=cv2.dilate((taken>.04).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(11,11)))
+    # Background showing right beside a petal is already correct, so leave it as painted.
+    warm=(img.min(2)<168)&(img[...,1]<196)
+    gone=np.where((taken<.04)&((al<.12)|warm)&(cv2.dilate(((al>.12)&~warm).astype(np.uint8),np.ones((3,3)))<1),0,gone).astype(np.float32)
+    # Scraps of a lifted blossom that its outlines missed go too.
+    count,label,stats,_=cv2.connectedComponentsWithStats(((al>.3)&(gone<.5)).astype(np.uint8));beside=set(np.unique(label[cv2.dilate(gone,np.ones((9,9)))>.5]))
+    scraps=np.isin(label,[k for k in range(1,count) if stats[k,4]<2200 and k in beside]).astype(np.float32)
+    gone=np.maximum(gone,cv2.dilate(scraps,np.ones((9,9))))
+    dusk=warm&(al>.6) # the dark ground low in the painting
+    solid=((al>.6)&(scraps<.5)&~dusk).astype(np.float32);near=fill(np.dstack([solid,dusk.astype(np.float32),solid*0]),gone)
+    inside=step(.55,.8,near[...,0]);ground=(near[...,1]/np.maximum(1-near[...,0],.02)).clip(0,1)[...,None]
     leaf=fill(img,np.maximum(gone,((al<.9)|(img.min(2)<178)).astype(np.float32)))
+    plate=plate*(1-ground)+fill(img,1-dusk*(gone<.5))*ground
     backing=plate*(1-inside[...,None])+leaf*inside[...,None];soft=blur(gone,1.5)[...,None]
     save(f'{name}-bed.webp',backing*soft+img*(1-soft),86)
     behind=al*(1-soft[...,0])+inside*soft[...,0]
+    # The still picture is the same blossoms at rest, so the animation can start from it unseen.
+    img[:]=backing*soft+img*(1-soft)
+    for f in reversed(found):
+        for i in f['use']:
+            at,colour,a=placed(pieces[i],f['M'],wid,hgt);img[at]=img[at]*(1-a[...,None])+colour*a[...,None]
+    for f in found:del f['M'],f['use']
     print(name,'blossoms',len(found),'petals',sum(len(f['p'])-1 for f in found));return found,behind
 
 # --- portrait: the painting itself, petals lifted, gaps covered ---
