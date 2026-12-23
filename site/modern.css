@@ -679,8 +679,8 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 /* Blossoms along the very bottom of every page. They rise up around the footer text without touching it, and run the full width of the window. */
 .site-footer .footer-layout{position:relative;z-index:1}
 footer.site-footer.wrap{padding-bottom:0}
-.footer-garden{position:relative;left:50%;width:100vw;margin-top:max(-190px,calc(34px - 12.4vw));transform:translateX(-50%);overflow:hidden;pointer-events:none}
-.footer-garden img{display:block;width:100%;height:clamp(200px,22.5vw,440px);object-fit:cover;object-position:50% 0}
-@media(max-width:700px){.footer-garden{margin-top:-19px}.footer-garden img{height:180px;object-position:0 0}}
+.footer-garden{position:relative;left:50%;width:100vw;margin-top:max(-42px,calc(52px - 6.6vw));transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.footer-garden img{display:block;width:100%;height:max(170px,18.84vw);object-fit:cover;object-position:50% 0}
+@media(max-width:700px){.footer-garden{margin-top:14px}.footer-garden img{height:170px;object-position:0 0}}
 /* Always-visible scrollbars make 100vw slightly wider than the page; clip it so nothing scrolls sideways. */
 html,body{overflow-x:clip}
