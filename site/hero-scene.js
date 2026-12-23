@@ -15,7 +15,7 @@
   wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1]]},
   tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0]]},
  };
- const canvas=hero.querySelector('.hero-canvas'),button=hero.querySelector('.hero-motion');
+ const canvas=hero.querySelector('.hero-canvas'),band=hero.querySelector('.hero-band'),button=hero.querySelector('.hero-motion');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
  const textures={};
  let gl,uniforms,petals=[],shape='',blossoms,scene,failed=false,loading=false;
@@ -81,7 +81,10 @@ gl_FragColor=vec4(c,1.);}`;
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   gl.viewport(0,0,canvas.width,canvas.height);
   const {size:[W,H],position}=ART[shape],scale=Math.max(w/W,h/H),vw=w/scale,vh=h/scale;
-  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh};
+  // Floating petals stay below the band, so they never blot out part of the name.
+  const top=Math.min(h,band?.offsetHeight||0);
+  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,open:Math.round((h-top)*ratio)};
+  for(const p of petals)if(p.y<view.top+p.length*.4)p.y=view.top+p.length*random(.4,1.6);
   gl.uniform4f(uniforms.view,view.x,view.y,1/vw,1/vh);
  }
  function quad([a,b,c,d],u0,u1){
@@ -144,16 +147,18 @@ gl_FragColor=vec4(c,1.);}`;
   quad([[0,0],[W,0],[0,H],[W,H]],0,1);
   gl.uniform1f(uniforms.petal,1);gl.bindTexture(gl.TEXTURE_2D,textures.blossoms);drawBlossoms(t,ease);
   gl.uniform1f(uniforms.petal,.96);gl.bindTexture(gl.TEXTURE_2D,textures.petals);
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,canvas.width,view.open);
   petals.forEach((petal,i)=>{
    const p=petal;p.age+=dt;
    const settle=Math.min(1,p.age/3),step=dt*MOTION.drift*settle;
    p.x+=p.speed*gust*step;p.y+=(p.fall+15*Math.sin(p.age*.55+p.phase))*step;p.angle+=p.turn*step;
-   if(p.x-p.length>view.x+view.w){petals[i]=newPetal([view.x-p.length*.6,view.y+view.h*random(.06,.72),p.length,Math.floor(random(0,3))]);return;}
+   if(p.x-p.length>view.x+view.w){petals[i]=newPetal([view.x-p.length*.6,view.top+(view.y+view.h-view.top)*random(.03,.6),p.length,Math.floor(random(0,3))]);return;}
    // Rock and gently foreshorten, as if the petal were turning in the air.
    const angle=p.angle+p.rock*(Math.sin(p.age*.7+p.phase)-Math.sin(p.phase)*(1-settle)),half=p.length*.54,thin=half*(1-.38*settle*(.5-.5*Math.cos(p.age*.8)));
    const c=Math.cos(angle),s=Math.sin(angle);
    quad([[-half,-thin],[half,-thin],[-half,thin],[half,thin]].map(([x,y])=>[p.x+x*c-y*s,p.y+x*s+y*c]),p.kind/3,(p.kind+1)/3);
   });
+  gl.disable(gl.SCISSOR_TEST);
  }
  function tick(now){
   frame=requestAnimationFrame(tick);

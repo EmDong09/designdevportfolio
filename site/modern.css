@@ -630,27 +630,32 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 
 .case-page .aspect-rationale>article>.aspect-design-image{margin-top:24px}
 
-/* Home hero: an animated painting that fills the first screen below the navigation. */
-/* Rounded card on the page grid, matching the case study thumbnails. It fills the first screen with an even gap above and below. */
-.scene-hero{--hero-ink:#32134d;--hero-gap:24px;position:relative;height:calc(100vh - var(--site-header-height) - var(--hero-gap)*2);height:calc(100svh - var(--site-header-height) - var(--hero-gap)*2);min-height:440px;margin-top:var(--hero-gap);padding:0;overflow:hidden;isolation:isolate;border-radius:13px;box-shadow:var(--soft-shadow);background:#b9a4ea}
+/* Home hero: an animated painting fills the first screen. A solid band continues the navigation, with the name cut out of it so the painting shows through. */
+.home-page{--nav-surface:#f7f8fa}
+.home-page .header.wrap{background:var(--nav-surface);border-bottom-color:transparent}
+.scene-hero{--hero-ink:#32134d;position:relative;width:100%;height:calc(100vh - var(--site-header-height));height:calc(100svh - var(--site-header-height));min-height:440px;padding:0;overflow:hidden;background:#b9a4ea}
 .scene-hero .hero-still,.scene-hero .hero-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
 /* Keep these positions in step with ART in hero-scene.js. */
 .scene-hero .hero-still{object-fit:cover;object-position:50% 80%}
 @media(min-aspect-ratio:1/1){.scene-hero .hero-still{object-position:50% 75%}}
 .scene-hero .hero-canvas{opacity:0;transition:opacity 1s ease;pointer-events:none}
 .scene-hero .hero-canvas.is-live{opacity:1}
-.scene-hero .hero-copy{position:absolute;z-index:1;inset:auto 0 30%;padding:0 22px;text-align:center}
-.scene-hero h1{margin:0 auto;max-width:none;font-size:clamp(52px,8.4vw,132px);line-height:1;letter-spacing:-.035em;color:var(--hero-ink)}
-.scene-hero .hero-subtitle{display:block;margin-top:clamp(12px,1.5vw,20px);font-size:clamp(16px,1.7vw,25px);line-height:1.4;color:var(--hero-ink)}
-.scene-hero .hero-motion{position:absolute;z-index:1;right:24px;bottom:24px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #32134d66;border-radius:50%;background:#ffe9f3cc;color:var(--hero-ink);cursor:pointer;transition:background .2s ease}
+.scene-hero .hero-band{position:absolute;z-index:1;inset:0 0 auto}
+.scene-hero h1{max-width:none;margin:0;padding:clamp(14px,3vw,44px) 22px clamp(16px,2.4vw,36px);background:var(--nav-surface);font-size:inherit;line-height:1.4;letter-spacing:0}
+.scene-hero .hero-subtitle{display:block;margin:0;font-size:clamp(15px,1.4vw,20px);line-height:1.4;color:var(--hero-ink)}
+/* Overlap by a pixel so no hairline of painting shows between the two parts of the band. */
+.scene-hero .hero-cutout{display:block;width:100%;height:auto;margin-top:-1px}
+.scene-hero .hero-plate{fill:var(--nav-surface)}
+/* In the mask, black opens a letter and white keeps it closed. */
+.scene-hero .hero-letter{fill:#000;transition:fill .28s ease}
+.home-intro-boot .hero-letter,.scene-hero .hero-letter.is-closed{fill:#fff;transition:none}
+.scene-hero .hero-cutout-stack{display:none}
+.scene-hero .hero-motion{position:absolute;z-index:1;right:max(56px,calc((100% - 1280px)/2));bottom:28px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #32134d66;border-radius:50%;background:#ffe9f3cc;color:var(--hero-ink);cursor:pointer;transition:background .2s ease}
 .scene-hero .hero-motion[hidden]{display:none}
 .scene-hero .hero-motion:hover{background:#fff}
 .scene-hero .hero-motion:focus-visible{outline:2px solid var(--hero-ink);outline-offset:3px}
 .scene-hero .hero-motion path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .scene-hero .hero-motion .icon-play,.scene-hero .hero-motion.is-paused .icon-pause{display:none}
 .scene-hero .hero-motion.is-paused .icon-play{display:inline}
-/* On big landscape screens, stop growing before the painting's side blossoms get cropped away. */
-@media(min-aspect-ratio:1/1){.scene-hero{max-height:840px}}
-.home-page .scene-hero+.work.section{padding-top:clamp(28px,3vw,40px)}
-@media(max-aspect-ratio:1/1){.scene-hero .hero-copy{bottom:39%}}
-@media(max-width:700px){.scene-hero{--hero-gap:16px;border-radius:11px}.scene-hero h1{font-size:clamp(46px,15vw,84px)}.scene-hero .hero-subtitle{font-size:clamp(15px,4.3vw,19px)}.scene-hero .hero-motion{right:16px;bottom:16px}}
+.home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
+@media(max-width:700px){.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}.scene-hero .hero-motion{right:16px;bottom:16px}}

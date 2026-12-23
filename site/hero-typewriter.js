@@ -66,6 +66,10 @@
   }
   return units;
  });
+ // The home name is cut out of the band above the painting: open each letter as it is typed.
+ const cutouts=[...document.querySelectorAll('.scene-hero .hero-cutout')].map(svg=>[...svg.querySelectorAll('.hero-letter')]);
+ const typedLetters=steps.filter(step=>step.character.trim());
+ cutouts.flat().forEach(letter=>letter.classList.add('is-closed'));
  // A slower character cadence; the subtitle fades in with the pills.
  let elapsed=0;
  const typingEvents=lineSteps.flatMap((units,line)=>{
@@ -84,6 +88,7 @@
   if(immediate)document.body.classList.add('home-entry-instant');
   clearCarets();
   steps.forEach(step=>step.element.classList.add('is-typed'));
+  cutouts.flat().forEach(letter=>letter.classList.remove('is-closed'));
   pills.forEach(pill=>{pill.classList.remove('typing-pending');pill.inert=false;});
   heading.classList.remove('is-typing','is-entering');
   revealPage();
@@ -111,6 +116,8 @@
   const at=typingEvents[index].at;
   while(index<typingEvents.length&&typingEvents[index].at===at){
    const step=typingEvents[index++];step.element.classList.add('is-typed');
+   const letter=typedLetters.findIndex(typed=>typed.element===step.element);
+   cutouts.forEach(letters=>letters[letter]?.classList.remove('is-closed'));
    if(step.character.trim()){
     lineCarets.get(step.line)?.classList.remove('type-current');
     lineCarets.set(step.line,step.element);step.element.classList.add('type-current');
