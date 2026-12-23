@@ -682,4 +682,4 @@ footer.site-footer.wrap{padding-bottom:0}
 .footer-garden img{display:block;width:100%;height:clamp(200px,22.5vw,440px);object-fit:cover;object-position:50% 0}
 @media(max-width:700px){.footer-garden img{height:180px;object-position:0 0}}
 /* Always-visible scrollbars make 100vw slightly wider than the page; clip it so nothing scrolls sideways. */
-body{overflow-x:clip}
+html,body{overflow-x:clip}
