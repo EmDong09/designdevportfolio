@@ -11,6 +11,8 @@
  const MOTION={petals:11,drift:1,breeze:6,flutter:1,sway:1,flare:1,clouds:11};
  // How often a returning petal flies high enough to pass behind the name. The rest keep to the open sky below it.
  const HIGH=.12;
+ // Where in the wind's cycle the scene opens: a gust is already crossing the screen, so nothing hangs still at first.
+ const OPENING=13.4;
  // Petals closer together than this drift apart.
  const SPACE=520;
  // Evening shade over the sky behind the name: colour, strength, and where it starts and has fully eased out, from 0 (top) to 1.
@@ -128,7 +130,7 @@ gl_FragColor=vec4(c,1.);}`;
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  }
  // How hard the wind blows at a spot, from 0 to 1. Gusts roll in from the left with uneven lulls between them.
- function gust(t,x,y){const q=t-x*.0021+y*.0006,g=.5+.5*Math.sin(q*.62+1.1*Math.sin(q*.27));return g*g;}
+ function gust(t,x,y){const q=t+OPENING-x*.0021+y*.0006,g=.5+.5*Math.sin(q*.62+1.1*Math.sin(q*.27));return g*g;}
  // Turn the blossom list into a small bendable grid per petal, back to front.
  const GRID=5;
  function arrange(){
@@ -179,7 +181,7 @@ gl_FragColor=vec4(c,1.);}`;
   gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,scene.count,gl.UNSIGNED_SHORT,0);
  }
  function render(dt){
-  const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/3);
+  const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/.8);
   // The flare swells about every ten seconds and never quite repeats.
   const swell=.5-.5*Math.cos(t*.62),glow=MOTION.flare*(.75*swell*swell+.25*(.5-.5*Math.cos(t*.27)));
   gl.uniform1f(uniforms.t,t);gl.uniform2f(uniforms.art,W,H);gl.uniform3f(uniforms.flare,...flare);
@@ -193,7 +195,7 @@ gl_FragColor=vec4(c,1.);}`;
   gl.uniform1f(uniforms.petal,.96);gl.bindTexture(gl.TEXTURE_2D,textures.petals);
   petals.forEach((petal,i)=>{
    const p=petal;p.age+=dt;
-   const settle=Math.min(1,p.age/3),step=dt*MOTION.drift*settle,wind=gust(t,p.x,p.y),calm=1-wind;
+   const settle=Math.min(1,p.age/.6),step=dt*MOTION.drift*settle,wind=gust(t,p.x,p.y),calm=1-wind;
    // A gust carries the petal off and lifts it. In a lull it slows and sinks, rocking from side to side like a falling leaf.
    p.swing+=(1.5+1.3*wind)*dt*settle;p.roll+=(.35+2.1*wind)*dt*settle;p.angle+=p.turn*(.25+1.6*wind)*step;
    const low=view.top+p.length*.3,high=view.bottom-p.length*.3,home=Math.min(high,Math.max(low,p.home));
@@ -225,7 +227,7 @@ gl_FragColor=vec4(c,1.);}`;
    if(!gl)setup();
    blossoms||=await fetch('/assets/hero/blossoms.json').then(response=>response.json());
    await Promise.all([`${wanted}-bed`,'blossoms',`${wanted}-mask`,`${wanted}-clouds`,'petals'].map(texture));
-   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);arrange();resize();render(0);}
+   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);for(const p of petals)p.vx=150*gust(time,p.x,p.y)*p.near;arrange();resize();render(0);}
   }catch{failed=true;}
   loading=false;update();
  }

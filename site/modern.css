@@ -83,7 +83,7 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 .home-page .project-preview>div{border-radius:inherit}
 
 /* Reveal the rest of the homepage together with the image capsules. */
-.home-page .home-entry-target{transition:opacity 1.2s ease}
+.home-page .home-entry-target{transition:opacity .75s ease}
 .home-page.home-entry-pending .home-entry-target{transition:none}
 .home-page.home-entry-instant .home-entry-target,.home-page.home-entry-instant .hero-description{transition:none!important}
 @media(prefers-reduced-motion:reduce){.home-page .home-entry-target{transition:none!important}}
@@ -640,7 +640,7 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 /* Keep these positions in step with ART in hero-scene.js. */
 .scene-hero .hero-still{object-fit:cover;object-position:50% 80%}
 @media(min-aspect-ratio:1/1){.scene-hero .hero-still{object-position:50% 75%}}
-.scene-hero .hero-canvas{opacity:0;transition:opacity 1s ease;pointer-events:none}
+.scene-hero .hero-canvas{opacity:0;transition:opacity .35s ease;pointer-events:none}
 .scene-hero .hero-canvas.is-live{opacity:1}
 /* On phones the painting stops at 82% of its height, before the dark ground. The picture keeps its size and the hero crops it. */
 @media(max-width:700px) and (max-aspect-ratio:1/1){.scene-hero{height:calc((100vh - var(--site-header-height))*.82);height:calc((100svh - var(--site-header-height))*.82);min-height:500px}.scene-hero .hero-still,.scene-hero .hero-canvas{inset:0 0 auto;height:calc(100%/.82)}}

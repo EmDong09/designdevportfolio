@@ -112,7 +112,7 @@
  }
  function typeNext(){
   if(complete)return;
-  if(index>=typingEvents.length){timer=setTimeout(revealPills,450);return;}
+  if(index>=typingEvents.length){timer=setTimeout(revealPills,120);return;}
   const at=typingEvents[index].at;
   while(index<typingEvents.length&&typingEvents[index].at===at){
    const step=typingEvents[index++];step.element.classList.add('is-typed');
