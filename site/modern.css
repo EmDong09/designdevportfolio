@@ -656,3 +656,7 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 .scene-hero .hero-cutout-stack{display:none}
 .home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
 @media(max-width:700px){.scene-hero .hero-cutout{width:calc(100% - 44px)}.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
+
+/* Secondary text stays quieter than headings but readable (at least 4.5:1); footer links are comfortable to tap. */
+.home-page .project-description,.site-footer .footer-column h2,.site-footer .footer-placeholder{color:#63635e}
+@media(max-width:700px),(pointer:coarse){.site-footer .footer-column nav>a,.site-footer .footer-placeholder,.site-footer .footer-email{min-height:44px;min-width:44px}}
