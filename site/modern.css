@@ -108,6 +108,8 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 .header nav a[data-nav-label]{display:inline-grid;grid-template-areas:'label';align-items:center;justify-items:start}
 .header nav a[data-nav-label]::before{content:attr(data-nav-label);grid-area:label;font-weight:700;visibility:hidden;pointer-events:none}
 .header nav a[data-nav-label]>span{grid-area:label}
+/* Room is reserved for the bold label; keep the last link flush with the page edge. */
+.header nav a[data-nav-label]:last-child{justify-items:end}
 
 
 
@@ -644,11 +646,13 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 .scene-hero h1{max-width:none;margin:0;padding:clamp(14px,3vw,44px) 22px clamp(16px,2.4vw,36px);background:var(--nav-surface);font-size:inherit;line-height:1.4;letter-spacing:0}
 .scene-hero .hero-subtitle{display:block;margin:0;font-size:clamp(15px,1.4vw,20px);line-height:1.4;color:var(--hero-ink)}
 /* Overlap by a pixel so no hairline of painting shows between the two parts of the band. */
-.scene-hero .hero-cutout{display:block;width:100%;height:auto;margin-top:-1px}
+/* The letters span exactly the navigation and the case study grid; the plate runs past them to both screen edges. */
+.scene-hero .hero-cutout{display:block;width:min(calc(100% - 112px),1280px);height:auto;margin:-1px auto 0;overflow:visible}
+@media(max-width:1000px){.scene-hero .hero-cutout{width:calc(100% - 64px)}}
 .scene-hero .hero-plate{fill:var(--nav-surface)}
 /* In the mask, black opens a letter and white keeps it closed. */
 .scene-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .home-intro-boot .hero-letter,.scene-hero .hero-letter.is-closed{fill:#fff;transition:none}
 .scene-hero .hero-cutout-stack{display:none}
 .home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
-@media(max-width:700px){.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
+@media(max-width:700px){.scene-hero .hero-cutout{width:calc(100% - 44px)}.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
