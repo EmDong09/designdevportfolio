@@ -15,11 +15,11 @@
   wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1]]},
   tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0]]},
  };
- const canvas=hero.querySelector('.hero-canvas'),band=hero.querySelector('.hero-band'),button=hero.querySelector('.hero-motion');
+ const canvas=hero.querySelector('.hero-canvas'),band=hero.querySelector('.hero-band');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
  const textures={};
  let gl,uniforms,petals=[],shape='',blossoms,scene,failed=false,loading=false;
- let onScreen=true,paused=false,frame=0,last=0,time=0,view;
+ let onScreen=true,frame=0,last=0,time=0,view;
 
  const VERTEX=`attribute vec4 a;attribute float light;uniform vec4 view;varying vec2 uv,p;varying float lit;
 void main(){uv=a.zw;p=a.xy;lit=light;gl_Position=vec4((a.x-view.x)*view.z*2.-1.,1.-(a.y-view.y)*view.w*2.,0.,1.);}`;
@@ -180,14 +180,11 @@ gl_FragColor=vec4(c,1.);}`;
  function update(){
   const wanted=landscape.matches?'wide':'tall';
   if(!failed&&!loading&&shape!==wanted){load(wanted);}
-  const visible=!failed&&shape===wanted,run=visible&&!reduced.matches&&!paused&&onScreen&&!document.hidden;
-  canvas.classList.toggle('is-live',visible);button.hidden=!visible||reduced.matches;
+  const visible=!failed&&shape===wanted,run=visible&&!reduced.matches&&onScreen&&!document.hidden;
+  canvas.classList.toggle('is-live',visible);
   if(run&&!frame){last=performance.now();frame=requestAnimationFrame(tick);}
   if(!run&&frame){cancelAnimationFrame(frame);frame=0;}
  }
- button.addEventListener('click',()=>{
-  paused=!paused;button.classList.toggle('is-paused',paused);button.setAttribute('aria-label',paused?'Play animation':'Pause animation');update();
- });
  canvas.addEventListener('webglcontextlost',fail);
  document.addEventListener('visibilitychange',update);
  for(const query of [reduced,landscape])query.addEventListener?.('change',update);

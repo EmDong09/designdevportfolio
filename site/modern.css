@@ -650,12 +650,5 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 .scene-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .home-intro-boot .hero-letter,.scene-hero .hero-letter.is-closed{fill:#fff;transition:none}
 .scene-hero .hero-cutout-stack{display:none}
-.scene-hero .hero-motion{position:absolute;z-index:1;right:max(56px,calc((100% - 1280px)/2));bottom:28px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #32134d66;border-radius:50%;background:#ffe9f3cc;color:var(--hero-ink);cursor:pointer;transition:background .2s ease}
-.scene-hero .hero-motion[hidden]{display:none}
-.scene-hero .hero-motion:hover{background:#fff}
-.scene-hero .hero-motion:focus-visible{outline:2px solid var(--hero-ink);outline-offset:3px}
-.scene-hero .hero-motion path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.scene-hero .hero-motion .icon-play,.scene-hero .hero-motion.is-paused .icon-pause{display:none}
-.scene-hero .hero-motion.is-paused .icon-play{display:inline}
 .home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
-@media(max-width:700px){.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}.scene-hero .hero-motion{right:16px;bottom:16px}}
+@media(max-width:700px){.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
