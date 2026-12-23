@@ -642,23 +642,36 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 @media(min-aspect-ratio:1/1){.scene-hero .hero-still{object-position:50% 75%}}
 .scene-hero .hero-canvas{opacity:0;transition:opacity 1s ease;pointer-events:none}
 .scene-hero .hero-canvas.is-live{opacity:1}
+/* On phones the painting stops at 82% of its height, before the dark ground. The picture keeps its size and the hero crops it. */
+@media(max-width:700px) and (max-aspect-ratio:1/1){.scene-hero{height:calc((100vh - var(--site-header-height))*.82);height:calc((100svh - var(--site-header-height))*.82);min-height:500px}.scene-hero .hero-still,.scene-hero .hero-canvas{inset:0 0 auto;height:calc(100%/.82)}}
 .scene-hero .hero-band{position:absolute;z-index:1;inset:0 0 auto}
 /* Evening shade on the still picture. The animation draws its own (SHADE in hero-scene.js) and covers this; keep them alike. */
 .scene-hero picture::after{content:'';position:absolute;inset:0 0 auto;height:82%;pointer-events:none;background:linear-gradient(rgb(97 71 188/0.660) 12.0%,rgb(97 71 188/0.657) 19.3%,rgb(97 71 188/0.637) 26.7%,rgb(97 71 188/0.592) 34.0%,rgb(97 71 188/0.521) 41.3%,rgb(97 71 188/0.431) 48.7%,rgb(97 71 188/0.330) 56.0%,rgb(97 71 188/0.229) 63.3%,rgb(97 71 188/0.139) 70.7%,rgb(97 71 188/0.068) 78.0%,rgb(97 71 188/0.023) 85.3%,rgb(97 71 188/0.003) 92.7%,rgb(97 71 188/0.000) 100.0%)}
+@media(max-width:700px) and (max-aspect-ratio:1/1){.scene-hero picture::after{height:100%}}
 .scene-hero h1{max-width:none;margin:0;padding:clamp(14px,3vw,44px) 22px clamp(16px,2.4vw,36px);background:var(--nav-surface);font-size:inherit;line-height:1.4;letter-spacing:0}
-.scene-hero .hero-subtitle{display:block;margin:0;font-size:clamp(15px,1.4vw,20px);line-height:1.4;color:var(--hero-ink)}
+.scene-hero h1{padding-inline:0}
+/* The tagline is the clear second step after the name, and starts on the same left edge. */
+.scene-hero .hero-subtitle{display:block;margin:0 auto;font-size:clamp(23px,2vw,29px);font-weight:500;line-height:1.25;letter-spacing:-.015em;text-align:left;color:var(--hero-ink)}
+/* On very narrow phones it breaks between the two phrases, never inside one. */
+.scene-hero .hero-phrase{white-space:nowrap}
 /* Overlap by a pixel so no hairline of painting shows between the two parts of the band. */
 /* The letters span exactly the navigation and the case study grid; the plate runs past them to both screen edges. */
-.scene-hero .hero-cutout{display:block;width:min(calc(100% - 112px),1280px);height:auto;margin:-1px auto 0;overflow:visible}
-@media(max-width:1000px){.scene-hero .hero-cutout{width:calc(100% - 64px)}}
+.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:min(calc(100% - 112px),1280px)}
+.scene-hero .hero-cutout{display:block;height:auto;margin:-1px auto 0;overflow:visible}
+@media(max-width:1000px){.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:calc(100% - 64px)}}
 .scene-hero .hero-plate{fill:var(--nav-surface)}
 /* In the mask, black opens a letter and white keeps it closed. */
 .scene-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .home-intro-boot .hero-letter,.scene-hero .hero-letter.is-closed{fill:#fff;transition:none}
 .scene-hero .hero-cutout-stack{display:none}
 .home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
-@media(max-width:700px){.scene-hero .hero-cutout{width:calc(100% - 44px)}.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
+@media(max-width:700px){.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:calc(100% - 44px)}.scene-hero .hero-subtitle{font-size:clamp(15px,4vw,19px);letter-spacing:-.02em}.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
 
 /* Secondary text stays quieter than headings but readable (at least 4.5:1); footer links are comfortable to tap. */
 .home-page .project-description,.site-footer .footer-column h2,.site-footer .footer-placeholder{color:#63635e}
 @media(max-width:700px),(pointer:coarse){.site-footer .footer-column nav>a,.site-footer .footer-placeholder,.site-footer .footer-email{min-height:44px;min-width:44px}}
+
+/* The logo stays quieter than the page's own title, and the menu is easy to read. Same on every page. */
+.header .wordmark{font-size:22px}.header .wordmark-logo{flex-basis:28px;width:28px;height:28px}
+.header nav a{color:#4b4b52}
+@media(max-width:700px){.header .wordmark{font-size:20px}.header .wordmark-logo{flex-basis:24px;width:24px;height:24px}}

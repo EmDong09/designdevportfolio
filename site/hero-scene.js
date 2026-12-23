@@ -80,12 +80,12 @@ gl_FragColor=vec4(c,1.);}`;
  const newPetal=([x,y,length,kind])=>({x,y,length,kind,speed:random(38,70)*(.6+length/300),rise:random(-9,9),sway:random(9,24),pace:random(.22,.5),phase:random(0,6),rock:random(.16,.34),turn:random(-.05,.05),angle:0,age:0});
  // A new petal enters at the emptiest of a few random heights, so they stay scattered over the whole sky.
  function entry(gone){
-  const low=view.top+gone.length*.3,high=view.y+view.h-gone.length*.3;let y=low,room=-1;
+  const low=view.top+gone.length*.3,high=view.bottom-gone.length*.3;let y=low,room=-1;
   for(let i=0;i<4;i++){const at=random(low,high),gap=Math.min(...petals.map(p=>p===gone?Infinity:Math.abs(p.y-at)));if(gap>room){room=gap;y=at;}}
   return newPetal([view.x-gone.length*random(.6,2.2),y,gone.length,Math.floor(random(0,3))]);
  }
  function resize(){
-  const w=hero.clientWidth,h=hero.clientHeight;if(!w||!h||!shape)return;
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!shape)return;
   // Cap the resolution; soft painting does not need every pixel of a dense screen.
   const ratio=Math.min(window.devicePixelRatio||1,2,Math.sqrt(3.2e6/(w*h)));
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
@@ -93,7 +93,9 @@ gl_FragColor=vec4(c,1.);}`;
   const {size:[W,H],position}=ART[shape],scale=Math.max(w/W,h/H),vw=w/scale,vh=h/scale;
   // Floating petals stay below the band, so they never blot out part of the name.
   const top=Math.min(h,band?.offsetHeight||0);
-  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,open:Math.round((h-top)*ratio)};
+  // On phones the picture runs on below the hero, which crops it; petals keep to the part that shows.
+  const shown=Math.min(h,hero.clientHeight);
+  view={x:(W-vw)*position[0],y:(H-vh)*position[1],w:vw,h:vh,top:(H-vh)*position[1]+top/scale,bottom:(H-vh)*position[1]+shown/scale,open:Math.round((h-top)*ratio)};
   for(const p of petals)if(p.y<view.top+p.length*.4)p.y=view.top+p.length*random(.4,1.6);
   gl.uniform4f(uniforms.view,view.x,view.y,1/vw,1/vh);
  }
@@ -164,7 +166,7 @@ gl_FragColor=vec4(c,1.);}`;
    p.x+=p.speed*gust*step;p.y+=(p.rise+p.sway*Math.sin(p.age*p.pace+p.phase))*step;p.angle+=p.turn*step;
    if(p.x-p.length>view.x+view.w){petals[i]=entry(p);return;}
    // Ease back before leaving the open sky, and head the other way.
-   const low=view.top+p.length*.25,high=view.y+view.h-p.length*.25;
+   const low=view.top+p.length*.25,high=view.bottom-p.length*.25;
    if(p.y<low){p.y+=(low-p.y)*Math.min(1,step*.5);p.rise=Math.abs(p.rise);}
    if(p.y>high){p.y+=(high-p.y)*Math.min(1,step*.5);p.rise=-Math.abs(p.rise);}
    // Rock and gently foreshorten, as if the petal were turning in the air.
