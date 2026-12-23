@@ -73,6 +73,6 @@ The broad design references were belleduffner.com, jessicahsu.design/about, and 
 Build and JavaScript syntax checks pass. Local route and asset checks cover all eight pages. Sidebar state was checked in code for its reveal, section selection, footer and mobile behavior. Visual/keyboard browser and viewport QA remain unverified because local browser-agent access was blocked by a saved permission setting; these checks are not an accessibility certification.
 
 
-The shared footer uses `scripts/templates/shared-footer.html` for its Links and Contact columns. Its email is supplied in `site/content.js`; optional résumé, LinkedIn and Instagram URLs populate real links only when provided. The homepage has its hero, full case-study card grid and footer. All four sample project images and titles open dedicated pages, with no overlay buttons.
+The shared footer uses `scripts/templates/shared-footer.html` for its Links and Contact columns. Its email is supplied in `site/content.js`; optional LinkedIn and GitHub URLs populate real links only when provided. The homepage has its hero, full case-study card grid and footer. All four sample project images and titles open dedicated pages, with no overlay buttons.
 
 The hero entrance replays on homepage refresh and direct entry. Internal navigation returns to a fully loaded page. Once typing finishes, the subtitle, individual cards and footer reveal in a top-to-bottom cascade. Work in the main navigation points to `/#work`.
