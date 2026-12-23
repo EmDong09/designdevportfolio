@@ -5,8 +5,11 @@ the wide version rearranges the same sky and blossoms. Only needed when the
 artwork changes: pip install opencv-python-headless numpy && python3 scripts/compose-hero.py
 """
 from pathlib import Path
+import json, sys
 import cv2, numpy as np
 ROOT=Path(__file__).resolve().parent
+sys.path.insert(0,str(ROOT/'hero'))
+from blossoms import BLOSSOMS
 OUT=ROOT.parent/'site/assets/hero'; OUT.mkdir(parents=True,exist_ok=True)
 src=cv2.imread(str(ROOT/'hero/painting.jpg')).astype(np.float32)
 H,W=src.shape[:2]
@@ -87,6 +90,7 @@ def trim(colour,inside,band):
     marks=np.zeros(solid.shape,np.int32);marks[depth>band]=2;marks[depth<=3]=1
     cv2.watershed(cv2.GaussianBlur(colour,(0,0),1.2).clip(0,255).astype(np.uint8),marks)
     return cv2.GaussianBlur((marks==2).astype(np.float32),(0,0),1.1)
+laid=[] # where each patch of the painting ended up, so its blossoms can be found again
 def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1),band=75):
     """Copy a patch of blossoms from the painting. keep=(left,right,bottom) leaves that side untrimmed, for screen edges."""
     x,y,w,h=box;c=src[y:y+h,x:x+w];a=free[y:y+h,x:x+w]
@@ -96,6 +100,7 @@ def paste(dst,alpha_map,box,at,scale=1.,flip=False,mask=None,angle=0,keep=(0,0,1
     a=a*(trim(wide_c,rough,band)[:h,l:l+w] if band else rough[:h,l:l+w])
     if flip:a=a[:,::-1];c=c[:,::-1]
     M=cv2.getRotationMatrix2D((0,0),angle,scale);M[:,2]=(at[0],at[1]);size=(dst.shape[1],dst.shape[0])
+    laid.append(M@np.array([[-1 if flip else 1,0,x+w-1 if flip else -x],[0,1,-y],[0,0,1]],np.float64))
     a=cv2.warpAffine(np.ascontiguousarray(a),M,size,flags=cv2.INTER_CUBIC).clip(0,1)
     c=cv2.warpAffine(np.ascontiguousarray(c),M,size,flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
     dst[:]=dst*(1-a[...,None])+c*a[...,None];np.maximum(alpha_map,a,out=alpha_map)
@@ -104,11 +109,11 @@ def one(dst,al,at,scale,flip=False,angle=0):paste(dst,al,(1050,1185,185,175),at,
 
 def save(name,img,q):
     ok,buf=cv2.imencode('.webp',img.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,q]);(OUT/name).write_bytes(buf);print(name,img.shape[1],img.shape[0],len(buf)//1024,'KB')
-def finish(name,img,al,horizon):
+def finish(name,img,al,horizon,behind):
     save(f'{name}.webp',img,88)
     # mask, half size: green is how far the breeze moves each spot, red is where the clouds stay still
     sway=blur(cv2.dilate(al,np.ones((23,23))),14)
-    still=np.maximum(al,step(*horizon,np.arange(img.shape[0],dtype=np.float32))[:,None])
+    still=np.maximum(behind,step(*horizon,np.arange(img.shape[0],dtype=np.float32))[:,None])
     save(f'{name}-mask.webp',cv2.resize(cv2.merge([still*0,sway*255,still*255]),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),101)
 def strip(name,first,second,start,join,rows):
     """Loop of clouds without their broad colour, stored around mid grey. second takes over from first, then wraps back to it."""
@@ -142,16 +147,66 @@ clouds=clouds*(1-below)+np.roll(clouds,600,axis=0)*below
 cluster=blur(poly((770,690),(900,600),(1060,640),(1080,860),(960,920),(780,900)),45)[...,None]
 second=clouds*(1-cluster)+np.roll(clouds,(500,-40),axis=(0,1))*cluster
 
+# --- blossoms cut into petals ---
+def cut(shape,a,room=6):
+    """Crop one piece of the painting with soft edges."""
+    ys,xs=np.where(shape>.02);x0,x1,y0,y1=max(xs.min()-room,0),min(xs.max()+room,W-1),max(ys.min()-room,0),min(ys.max()+room,H-1)
+    return x0,y0,np.dstack([src[y0:y1+1,x0:x1+1],(shape*a)[y0:y1+1,x0:x1+1]])
+def rounded(points,centre):
+    p=np.array([centre,*points],np.float32)
+    for _ in range(3):p=np.stack([p*.75+np.roll(p,-1,0)*.25,p*.25+np.roll(p,-1,0)*.75],1).reshape(-1,2) # Chaikin
+    return p
+pieces=[];flowers=[]
+for (px,py),core,petals in BLOSSOMS:
+    parts=[]
+    for outline in petals:
+        m0=np.zeros((H,W),np.uint8);cv2.fillPoly(m0,[rounded(outline,(px,py)).astype(np.int32)],1)
+        m0=cv2.dilate(m0,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9)))
+        parts.append(len(pieces));pieces.append(cut(blur(m0.astype(np.float32),1.6),free))
+    middle=step(core+5,core-7,np.hypot(xx-px,yy-py));parts.append(len(pieces));pieces.append(cut(middle,free))
+    tips=[np.mean(o,0)-(px,py) for o in petals]
+    flowers.append({'c':[px,py],'parts':parts,'dir':[round(float(np.arctan2(t[1],t[0])),3) for t in tips]})
+def detach(name,img,al,plate):
+    """Find blossoms that are fully visible, take them off the picture and paint in what is behind."""
+    hgt,wid=img.shape[:2];taken=np.zeros((hgt,wid),np.float32);found=[]
+    for M in reversed(laid):
+        for k,f in enumerate(flowers):
+            c=M@np.array([*f['c'],1])
+            if not(-60<c[0]<wid+60 and -60<c[1]<hgt+60):continue
+            good=[];areas=[]
+            for i in f['parts']:
+                x0,y0,p=pieces[i];ph,pw=p.shape[:2]
+                q=(M@np.array([[x0,x0+pw,x0,x0+pw],[y0,y0,y0+ph,y0+ph],[1,1,1,1]]));bx,by=np.floor(q.min(1)).astype(int);ex,ey=np.ceil(q.max(1)).astype(int)
+                T=M.copy();T[:,2]=M@np.array([x0,y0,1])-(bx,by);out=cv2.warpAffine(p,T,(ex-bx,ey-by),flags=cv2.INTER_CUBIC)
+                l,t=max(bx,0),max(by,0);rr_,bb=min(ex,wid),min(ey,hgt)
+                if rr_-l<8 or bb-t<8:continue
+                out=out[t-by:bb-by,l-bx:rr_-bx];a=out[...,3].clip(0,1);solid=a>.9
+                if solid.sum()<120 or (p[...,3]>.9).sum()*.55>solid.sum()/abs(np.linalg.det(M[:,:2])):continue
+                if np.abs(out[...,:3]-img[t:bb,l:rr_]).mean(2)[solid].mean()>6 or taken[t:bb,l:rr_][solid].mean()>.06:continue
+                good.append(i);areas.append((t,bb,l,rr_,a))
+            if f['parts'][-1] not in good or len(good)<3:continue
+            for t,bb,l,rr_,a in areas:np.maximum(taken[t:bb,l:rr_],a,out=taken[t:bb,l:rr_])
+            found.append({'f':k,'m':[round(float(v),4) for v in M.T.reshape(-1)],'p':[f['parts'].index(i) for i in good]})
+    # Clear a little past each petal so no rim of it stays behind. Its place shows the open sky
+    # near the edge of the bouquet and soft flower colour further in.
+    gone=cv2.dilate((taken>.04).astype(np.float32),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(15,15)))
+    solid=(al>.6).astype(np.float32);inside=step(.55,.8,fill(np.dstack([solid]*3),gone)[...,0])
+    leaf=fill(img,np.maximum(gone,((al<.9)|(img.min(2)<178)).astype(np.float32)))
+    backing=plate*(1-inside[...,None])+leaf*inside[...,None];soft=blur(gone,1.5)[...,None]
+    save(f'{name}-bed.webp',backing*soft+img*(1-soft),86)
+    behind=al*(1-soft[...,0])+inside*soft[...,0]
+    print(name,'blossoms',len(found),'petals',sum(len(f['p'])-1 for f in found));return found,behind
+
 # --- portrait: the painting itself, petals lifted, gaps covered ---
 tall=src*(1-petal_hole[...,None])+sky*petal_hole[...,None]
 hb=blur(cv2.dilate(big,np.ones((7,7))),2.5)[...,None];tall=tall*(1-hb)+sky*hb
-al=free.copy()
+al=free.copy();laid.append(np.eye(3)[:2])
 paste(tall,al,(1180,1080,320,440),(-6,1110),1.05,flip=True,keep=(0,1,0))
 paste(tall,al,(400,1420,480,300),(170,1385),.95,keep=(0,0,0))
 one(tall,al,(250,1330),1.05,angle=14);one(tall,al,(868,1258),.98,flip=True,angle=-8)
 one(tall,al,(918,1352),.6,angle=18)
 strip('tall',clouds,np.roll(second,-160,axis=0),1220,(1220,1490),1240)
-finish('tall',tall,al,(1060,1230))
+tall_blossoms,behind=detach('tall',tall,al,sky);finish('tall',tall,al,(1060,1230),behind);laid.clear()
 
 # --- wide: the same sky stretched where it is soft, blossoms framing both sides ---
 w,h=2400,1350
@@ -166,7 +221,7 @@ place=lambda img,top:cv2.warpAffine(img,np.float32([[ZOOM,0,0],[0,ZOOM,-top*ZOOM
 loop=strip('wide',place(clouds*(1-.3*cluster),200),place(second,420),1130,(1430,1700),h)
 wide=wash(colour,300,130)+loop[:,:w]
 wide[:,:int(W*ZOOM)]+=place(lift,200)
-al=np.zeros((h,w),np.float32)
+plate=wide.copy();al=np.zeros((h,w),np.float32)
 base=h-1690
 # darker blossoms far behind, laid straight onto the sky
 far=(step(176,162,G)*(1-cv2.dilate(m,np.ones((7,7))))*poly((440,1185),(860,1185),(860,1400),(440,1430))>.5).astype(np.uint8)
@@ -185,7 +240,7 @@ paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130)
 paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
 for at,sc,flip,angle in(((95,1385),1.,True,8),((250,1330),1.05,False,14),((420,1405),.9,False,-14),((1010,1372),.88,True,10),((1690,1330),.95,False,16),((1800,1235),.8,True,-8)):
     one(wide,al,(at[0],base+at[1]),sc,flip,angle)
-finish('wide',wide,al,(840,1000))
+wide_blossoms,behind=detach('wide',wide,al,plate);finish('wide',wide,al,(840,1000),behind)
 
 # --- petal strip, 3 cells of 256 ---
 strip=np.zeros((256,768,4),np.float32)
@@ -193,3 +248,16 @@ for i,s in enumerate(sprites):
     f=236/max(s.shape[:2]);pm=s.copy();pm[...,:3]*=pm[...,3:]/255;pm=cv2.resize(pm,None,fx=f,fy=f,interpolation=cv2.INTER_CUBIC).clip(0,255)
     c=pm.copy();c[...,:3]=np.where(pm[...,3:]>0,pm[...,:3]/np.maximum(pm[...,3:],1)*255,0);ph,pw=c.shape[:2];oy,ox=(256-ph)//2,(256-pw)//2+i*256;strip[oy:oy+ph,ox:ox+pw]=c
 save('petals.webp',strip,92)
+
+# --- petal atlas and where every blossom goes ---
+aw=1024;x=y=row_h=0;cells=[]
+order=sorted(range(len(pieces)),key=lambda i:-pieces[i][2].shape[0]);spots={}
+for i in order:
+    ph,pw=pieces[i][2].shape[:2]
+    if x+pw+2>aw:x=0;y+=row_h+2;row_h=0
+    spots[i]=(x,y);x+=pw+2;row_h=max(row_h,ph)
+atlas=np.zeros((y+row_h,aw,4),np.float32)
+for i,(x0,y0,p) in enumerate(pieces):
+    ax,ay=spots[i];ph,pw=p.shape[:2];atlas[ay:ay+ph,ax:ax+pw]=p*[1,1,1,255];cells.append([ax,ay,pw,ph,int(x0),int(y0)])
+save('blossoms.webp',atlas,90)
+(OUT/'blossoms.json').write_text(json.dumps({'size':[aw,atlas.shape[0]],'cells':cells,'flowers':flowers,'wide':wide_blossoms,'tall':tall_blossoms},separators=(',',':')))

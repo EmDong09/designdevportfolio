@@ -1,12 +1,14 @@
 // Brings the hero painting to life with WebGL: clouds drift by, petals float past,
-// the blossoms sway in a light breeze and the lens flare slowly glows.
+// each blossom nods while its petals lift one by one, and the lens flare slowly glows.
 // The still image underneath stays visible if any of this cannot run.
 (() => {
  const hero=document.querySelector('.scene-hero');
  if(!hero)return;
  // Tune the feel here. Sizes and speeds are in artwork pixels.
  // clouds is pixels per second; the loop takes about four minutes and has no seam.
- const MOTION={petals:9,drift:1,breeze:7,flare:1,clouds:11};
+ // flutter is how much single petals lift and turn, nod how far whole blossoms tip,
+ // breeze how much the packed flowers behind them stir.
+ const MOTION={petals:9,drift:1,breeze:2.5,flutter:1,nod:1,flare:1,clouds:11};
  // loop is the width and height of the repeating cloud strip.
  // flare is the pale circle in the sky: x, y, radius. petals: x, y, length, which petal.
  const ART={
@@ -16,23 +18,15 @@
  const canvas=hero.querySelector('.hero-canvas'),button=hero.querySelector('.hero-motion');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
  const textures={};
- let gl,uniforms,petals=[],shape='',failed=false,loading=false;
+ let gl,uniforms,petals=[],shape='',blossoms,scene,failed=false,loading=false;
  let onScreen=true,paused=false,frame=0,last=0,time=0,view;
 
- const VERTEX=`attribute vec4 a;uniform vec4 view;varying vec2 uv;
-void main(){uv=a.zw;gl_Position=vec4((a.x-view.x)*view.z*2.-1.,1.-(a.y-view.y)*view.w*2.,0.,1.);}`;
- const FRAGMENT=`precision highp float;varying vec2 uv;uniform sampler2D map,mask,clouds;uniform vec2 art,loop;uniform vec3 flare;uniform float t,breeze,glow,petal,drift;
+ const VERTEX=`attribute vec4 a;attribute float light;uniform vec4 view;varying vec2 uv,p;varying float lit;
+void main(){uv=a.zw;p=a.xy;lit=light;gl_Position=vec4((a.x-view.x)*view.z*2.-1.,1.-(a.y-view.y)*view.w*2.,0.,1.);}`;
+ const FRAGMENT=`precision highp float;varying vec2 uv,p;varying float lit;uniform sampler2D map,mask,clouds;uniform vec2 art,loop;uniform vec3 flare;uniform float t,breeze,glow,petal,drift;
 // The strip carries two spare columns on each side so its ends blend when it wraps.
 vec3 cloud(vec2 p){return texture2D(clouds,vec2((mod(p.x,loop.x)+2.)/(loop.x+4.),p.y/loop.y)).rgb;}
-void main(){
-if(petal>0.){gl_FragColor=texture2D(map,uv)*petal;return;}
-vec2 p=uv*art;
-vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
-float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
-vec2 d=vec2(sin(p.x*.0065+p.y*.004-t*.95)+.55*sin(p.x*.017-p.y*.013-t*1.45+1.),.5*sin(p.x*.011+p.y*.009-t*1.15+2.)+.25*sin(p.x*.023-t*1.7));
-vec2 s=uv+d*m/art;vec3 c=texture2D(map,s).rgb;
-// Swap the painted clouds for the same clouds further along, except behind flowers and near the horizon.
-c=clamp(c+(1.-texture2D(mask,s).r)*(cloud(s*art-vec2(drift,0.))-cloud(s*art)),0.,1.);
+float shine(){
 vec2 q=(p-flare.xy)/flare.z;float r=length(q);
 float f=smoothstep(1.03,.9,r)*(.05+.17*glow);
 f+=exp(-pow((r-.97)/.05,2.))*.16*glow;
@@ -41,7 +35,16 @@ f+=exp(-abs(q.y)*16.)*exp(-abs(q.x)*.75)*.2*glow*glow;
 f+=smoothstep(.3,.24,length(q-vec2(2.1,.95)))*.09*glow;
 f+=smoothstep(.17,.12,length(q-vec2(3.,1.36)))*.12*glow;
 f+=smoothstep(.55,.5,length(q-vec2(4.3,1.95)))*.05*glow;
-c=1.-(1.-c)*(1.-min(f,1.)*vec3(1.,.93,.86));
+return min(f,1.);}
+void main(){
+if(petal>0.){vec4 k=texture2D(map,uv)*petal;k.rgb=min(k.rgb*lit,k.a);gl_FragColor=vec4(k.a-(k.a-k.rgb)*(1.-shine()*vec3(1.,.93,.86)),k.a);return;}
+vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
+float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
+vec2 d=vec2(sin(p.x*.0065+p.y*.004-t*.95)+.55*sin(p.x*.017-p.y*.013-t*1.45+1.),.5*sin(p.x*.011+p.y*.009-t*1.15+2.)+.25*sin(p.x*.023-t*1.7));
+vec2 s=uv+d*m/art;vec3 c=texture2D(map,s).rgb;
+// Swap the painted clouds for the same clouds further along, except behind flowers and near the horizon.
+c=clamp(c+(1.-texture2D(mask,s).r)*(cloud(s*art-vec2(drift,0.))-cloud(s*art)),0.,1.);
+c=1.-(1.-c)*(1.-shine()*vec3(1.,.93,.86));
 c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.99,78.23)))*43758.5)-.5)/255.;
 gl_FragColor=vec4(c,1.);}`;
 
@@ -57,7 +60,7 @@ gl_FragColor=vec4(c,1.);}`;
   uniforms=Object.fromEntries(['view','art','flare','t','breeze','glow','petal','mask','clouds','loop','drift'].map(name=>[name,gl.getUniformLocation(program,name)]));
   gl.uniform1i(uniforms.mask,1);gl.uniform1i(uniforms.clouds,2);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
-  const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);
+  for(const [name,count,start] of [['a',4,0],['light',1,16]]){const at=gl.getAttribLocation(program,name);gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,count,gl.FLOAT,false,20,start);}
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
  }
@@ -82,8 +85,51 @@ gl_FragColor=vec4(c,1.);}`;
   gl.uniform4f(uniforms.view,view.x,view.y,1/vw,1/vh);
  }
  function quad([a,b,c,d],u0,u1){
-  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...a,u0,0,...b,u1,0,...c,u0,1,...d,u1,1]),gl.DYNAMIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([...a,u0,0,1,...b,u1,0,1,...c,u0,1,1,...d,u1,1,1]),gl.DYNAMIC_DRAW);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+ }
+ // Turn the blossom list into a small bendable grid per petal, back to front.
+ const GRID=5;
+ function arrange(){
+  const {size:[aw,ah],cells,flowers}=blossoms,items=[],index=[];
+  for(const {f,m,p} of [...blossoms[shape]].reverse()){
+   const {c,parts,dir}=flowers[f],phase=random(0,6.28),pace=random(.85,1.15);
+   const cx=m[0]*c[0]+m[2]*c[1]+m[4],cy=m[1]*c[0]+m[3]*c[1]+m[5];
+   for(const part of p){
+    const [ax,ay,w,h,x0,y0]=cells[parts[part]],middle=part===parts.length-1,points=[];
+    // The petal's own direction once its blossom has been turned or mirrored.
+    const dx=Math.cos(dir[part]||0),dy=Math.sin(dir[part]||0),ux=m[0]*dx+m[2]*dy,uy=m[1]*dx+m[3]*dy,n=Math.hypot(ux,uy);
+    let reach=1;
+    for(let j=0;j<=GRID;j++)for(let i=0;i<=GRID;i++){
+     const sx=w*i/GRID,sy=h*j/GRID,X=x0+sx-c[0],Y=y0+sy-c[1],x=m[0]*X+m[2]*Y,y=m[1]*X+m[3]*Y;
+     const along=(x*ux+y*uy)/n;reach=Math.max(reach,along);points.push([x,y,along,(ax+sx)/aw,(ay+sy)/ah]);
+    }
+    const first=items.length*(GRID+1)**2;
+    for(let j=0;j<GRID;j++)for(let i=0;i<GRID;i++){const k=first+j*(GRID+1)+i;index.push(k,k+1,k+GRID+1,k+1,k+GRID+2,k+GRID+1);}
+    items.push({cx,cy,ux:ux/n,uy:uy/n,middle,points,reach,phase,pace,own:random(0,6.28),beat:random(1.3,2.3),loose:random(.7,1.25)});
+   }
+  }
+  scene={items,count:index.length,vertices:new Float32Array(items.length*(GRID+1)**2*5),buffer:scene?.buffer||gl.createBuffer()};
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,scene.buffer);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(index),gl.STATIC_DRAW);
+ }
+ function drawBlossoms(t,ease){
+  const {items,vertices:v}=scene;let k=0;
+  for(const b of items){
+   // Gusts roll across from the left, so neighbours answer one after another.
+   const wind=.55+.45*Math.sin(t*.8-b.cx*.0035+b.cy*.001),nod=MOTION.nod*ease;
+   const tip=nod*(.03*wind*Math.sin(t*1.05*b.pace+b.phase)+.018*wind),ct=Math.cos(tip),st=Math.sin(tip);
+   const mx=nod*(4*wind+2*Math.sin(t*.9*b.pace+b.phase)),my=nod*2*Math.sin(t*.75*b.pace+b.phase+1);
+   const flutter=b.middle?0:MOTION.flutter*ease*b.loose*(.35+.65*wind);
+   const lift=flutter*(.5+.5*Math.sin(t*b.beat+b.own)),turn=flutter*.15*Math.sin(t*b.beat*.8+b.own*1.7);
+   for(const [x,y,along,u,w] of b.points){
+    // Nothing moves at the root; the tip folds towards the viewer and curls a moment later.
+    const s=Math.min(1,Math.max(0,along/b.reach)),bend=s*s*(3-2*s);
+    const fold=-lift*.26*bend*along,angle=turn*bend+flutter*.1*s*s*Math.sin(t*b.beat+b.own-1.1),ca=Math.cos(angle),sa=Math.sin(angle);
+    const px=x+b.ux*fold,py=y+b.uy*fold,qx=px*ca-py*sa,qy=px*sa+py*ca;
+    v[k++]=b.cx+mx+qx*ct-qy*st;v[k++]=b.cy+my+qx*st+qy*ct;v[k++]=u;v[k++]=w;v[k++]=1+bend*lift*(.07-.2*(1-s));
+   }
+  }
+  gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);gl.drawElements(gl.TRIANGLES,scene.count,gl.UNSIGNED_SHORT,0);
  }
  function render(dt){
   const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/3),gust=.8+.25*Math.sin(t*.31)+.15*Math.sin(t*.73+1);
@@ -94,8 +140,9 @@ gl_FragColor=vec4(c,1.);}`;
   gl.uniform2f(uniforms.loop,...loop);gl.uniform1f(uniforms.drift,(MOTION.clouds*Math.max(0,t-1.5+1.5*Math.exp(-t/1.5)))%loop[0]);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-mask`]);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-clouds`]);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[shape]);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-bed`]);
   quad([[0,0],[W,0],[0,H],[W,H]],0,1);
+  gl.uniform1f(uniforms.petal,1);gl.bindTexture(gl.TEXTURE_2D,textures.blossoms);drawBlossoms(t,ease);
   gl.uniform1f(uniforms.petal,.96);gl.bindTexture(gl.TEXTURE_2D,textures.petals);
   petals.forEach((petal,i)=>{
    const p=petal;p.age+=dt;
@@ -118,8 +165,9 @@ gl_FragColor=vec4(c,1.);}`;
   loading=true;
   try{
    if(!gl)setup();
-   await Promise.all([wanted,`${wanted}-mask`,`${wanted}-clouds`,'petals'].map(texture));
-   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);resize();render(0);}
+   blossoms||=await fetch('/assets/hero/blossoms.json').then(response=>response.json());
+   await Promise.all([`${wanted}-bed`,'blossoms',`${wanted}-mask`,`${wanted}-clouds`,'petals'].map(texture));
+   if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);arrange();resize();render(0);}
   }catch{failed=true;}
   loading=false;update();
  }
