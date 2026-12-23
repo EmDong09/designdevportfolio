@@ -629,3 +629,25 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 @media(max-width:700px){.case-learning-cards{grid-template-columns:1fr;gap:20px}.case-learning-cards>article{padding:18px}}
 
 .case-page .aspect-rationale>article>.aspect-design-image{margin-top:24px}
+
+/* Home hero: an animated scene that fills the first screen below the navigation. */
+.scene-hero{position:relative;width:100%;height:calc(100vh - var(--site-header-height));height:calc(100svh - var(--site-header-height));min-height:440px;padding:0;overflow:hidden;background:#cfe34a;text-align:left}
+.scene-hero .hero-still,.scene-hero .hero-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
+.scene-hero .hero-still{object-fit:cover;object-position:61% 58%}
+.scene-hero .hero-canvas{opacity:0;transition:opacity .8s ease;pointer-events:none}
+.scene-hero .hero-canvas.is-live{opacity:1}
+/* A wash of the meadow colour keeps the name readable over grass and flowers. */
+.scene-hero::after{content:'';position:absolute;inset:auto 0 0;height:28%;background:linear-gradient(to top,#dcec6299 0,#dcec6266 50%,#dcec6200);pointer-events:none}
+.scene-hero .hero-copy{position:absolute;z-index:1;inset:auto 0 0;padding:0 max(56px,calc((100% - 1280px)/2)) clamp(28px,5vh,52px)}
+.scene-hero h1{margin:0;max-width:none;font-size:clamp(56px,7.6vw,120px);line-height:1;letter-spacing:-.035em;color:#12301b}
+.scene-hero .hero-name{margin-left:-.05em}
+.scene-hero .hero-subtitle{display:block;margin-top:clamp(10px,1.4vw,18px);font-size:clamp(17px,1.7vw,24px);line-height:1.4;color:#12301b}
+.scene-hero .hero-motion{position:absolute;z-index:1;right:max(56px,calc((100% - 1280px)/2));bottom:clamp(28px,5vh,52px);display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid #12301b66;border-radius:50%;background:#f4fb8c80;color:#12301b;cursor:pointer;transition:background .2s ease}
+.scene-hero .hero-motion[hidden]{display:none}
+.scene-hero .hero-motion:hover{background:#f4fb8c}
+.scene-hero .hero-motion:focus-visible{outline:2px solid #12301b;outline-offset:3px}
+.scene-hero .hero-motion path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scene-hero .hero-motion .icon-play,.scene-hero .hero-motion.is-paused .icon-pause{display:none}
+.scene-hero .hero-motion.is-paused .icon-play{display:inline}
+.home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
+@media(max-width:700px){.scene-hero .hero-copy{padding-inline:22px}.scene-hero .hero-motion{top:16px;right:16px;bottom:auto}.scene-hero h1{font-size:clamp(50px,16vw,84px)}.scene-hero .hero-subtitle{font-size:clamp(15px,4.3vw,19px)}}

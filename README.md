@@ -29,9 +29,13 @@ The preview is local to your computer. These commands and GitHub pushes do not p
 
 - `site/index.html`: editable homepage. Shared navigation, contact and footer markup live in `scripts/templates/`.
 - `site/content.js`: editable identity, sample projects, About copy, FAQs, tools, case-study narratives/metadata, and Playground studies. The supplied email is configured; optional résumé and social URLs remain empty until provided.
-- `site/modern.css`: shared modern visual theme, loaded after structural styles. Includes reduced card radii, black pill buttons, centered serif headings, and hover tilts for the hero pills.
+- `site/modern.css`: shared modern visual theme, loaded after structural styles. Includes reduced card radii, black pill buttons, and the home hero layout.
 - `site/style.css`: shared structure and original artwork styling.
-- `site/hero-typewriter.js`: headline entrance. Text types at a continuous pace, then the pills fade and expand into the lines; reduced-motion preferences skip the animation.
+- `site/hero-typewriter.js`: headline entrance. The name types at a continuous pace, then the subtitle fades in; reduced-motion preferences skip the animation.
+- `site/hero-scene.js`: animated home hero (WebGL). Swing, wind and leaf amounts are in `MOTION` at the top. It pauses offscreen, has a pause button, and leaves the still image in place for reduced motion or when WebGL is unavailable.
+- `site/hero-layout.js`: artwork size and the position of each hero sprite.
+- `site/assets/hero/`: hero artwork layers. `ground`, `meadow`, `front`, `canopyBack` and `canopyFront` are full 2000 × 1250 layers; the rest are sprites. To use hand-painted art, replace files under the same names, adjust `hero-layout.js` if a sprite moves, and replace `still.webp` with a flattened version.
+- `scripts/paint-hero.mjs`: regenerates the current coded artwork from `scripts/hero/painter.js` (needs Playwright). It overwrites `site/assets/hero/`, so do not run it after adding hand-painted layers.
 - `site/project-art.js` and `site/app.js`: shared artwork, project links and collection filters.
 - `site/about.css`, `site/work.css`, `site/playground.css`, and `site/case-study.css`: page-specific structure.
 - `site/about-pills.css`, `site/about-pill-physics.js`, and `site/about-pills.js`: responsive About landing layout, capsule collision bodies, and one-time drop animation. Edit `about.pills` in `site/content.js` to swap placeholder fills for images.
@@ -68,4 +72,4 @@ Build and JavaScript syntax checks pass. Local route and asset checks cover all 
 
 The shared footer uses `scripts/templates/shared-footer.html` for its Links and Contact columns. Its email is supplied in `site/content.js`; optional résumé, LinkedIn and Instagram URLs populate real links only when provided. The homepage has its hero, full case-study card grid and footer. All four sample project images and titles open dedicated pages, with no overlay buttons.
 
-The hero entrance replays on homepage refresh and direct entry. Internal navigation returns to a fully loaded page. Once typing finishes, the pills, individual cards and footer reveal in a top-to-bottom cascade. Work in the main navigation points to `/#work`.
+The hero entrance replays on homepage refresh and direct entry. Internal navigation returns to a fully loaded page. Once typing finishes, the subtitle, individual cards and footer reveal in a top-to-bottom cascade. Work in the main navigation points to `/#work`.
