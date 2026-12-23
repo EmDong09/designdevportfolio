@@ -1,15 +1,17 @@
-// Brings the hero painting to life with WebGL: petals drift past, the blossoms
-// sway in a light breeze and the lens flare slowly glows.
+// Brings the hero painting to life with WebGL: clouds drift by, petals float past,
+// the blossoms sway in a light breeze and the lens flare slowly glows.
 // The still image underneath stays visible if any of this cannot run.
 (() => {
  const hero=document.querySelector('.scene-hero');
  if(!hero)return;
  // Tune the feel here. Sizes and speeds are in artwork pixels.
- const MOTION={petals:9,drift:1,breeze:7,flare:1};
+ // clouds is pixels per second; the loop takes about four minutes and has no seam.
+ const MOTION={petals:9,drift:1,breeze:7,flare:1,clouds:11};
+ // loop is the width and height of the repeating cloud strip.
  // flare is the pale circle in the sky: x, y, radius. petals: x, y, length, which petal.
  const ART={
-  wide:{size:[2400,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1]]},
-  tall:{size:[1500,2000],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0]]},
+  wide:{size:[2400,1350],loop:[2584,1350],position:[.5,.75],flare:[563,506,171],petals:[[1850,300,185,0],[1690,610,175,1],[1000,760,205,2],[330,560,230,1],[1270,170,120,0],[560,900,150,0],[2090,800,250,2],[90,250,130,2],[1430,960,140,1]]},
+  tall:{size:[1500,2000],loop:[2450,1240],position:[.5,.8],flare:[490,640,150],petals:[[1228,615,172,0],[1124,911,168,1],[730,1112,205,2],[250,980,150,1],[560,360,120,0],[1010,1370,240,2],[330,1440,230,0]]},
  };
  const canvas=hero.querySelector('.hero-canvas'),button=hero.querySelector('.hero-motion');
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),landscape=window.matchMedia('(min-aspect-ratio: 1/1)');
@@ -19,14 +21,18 @@
 
  const VERTEX=`attribute vec4 a;uniform vec4 view;varying vec2 uv;
 void main(){uv=a.zw;gl_Position=vec4((a.x-view.x)*view.z*2.-1.,1.-(a.y-view.y)*view.w*2.,0.,1.);}`;
- const FRAGMENT=`precision highp float;varying vec2 uv;uniform sampler2D map,sway;uniform vec2 art;uniform vec3 flare;uniform float t,breeze,glow,petal;
+ const FRAGMENT=`precision highp float;varying vec2 uv;uniform sampler2D map,mask,clouds;uniform vec2 art,loop;uniform vec3 flare;uniform float t,breeze,glow,petal,drift;
+// The strip carries two spare columns on each side so its ends blend when it wraps.
+vec3 cloud(vec2 p){return texture2D(clouds,vec2((mod(p.x,loop.x)+2.)/(loop.x+4.),p.y/loop.y)).rgb;}
 void main(){
 if(petal>0.){gl_FragColor=texture2D(map,uv)*petal;return;}
 vec2 p=uv*art;
 vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
-float m=texture2D(sway,uv).r*breeze*edge.x*edge.y;
+float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
 vec2 d=vec2(sin(p.x*.0065+p.y*.004-t*.95)+.55*sin(p.x*.017-p.y*.013-t*1.45+1.),.5*sin(p.x*.011+p.y*.009-t*1.15+2.)+.25*sin(p.x*.023-t*1.7));
-vec3 c=texture2D(map,uv+d*m/art).rgb;
+vec2 s=uv+d*m/art;vec3 c=texture2D(map,s).rgb;
+// Swap the painted clouds for the same clouds further along, except behind flowers and near the horizon.
+c=clamp(c+(1.-texture2D(mask,s).r)*(cloud(s*art-vec2(drift,0.))-cloud(s*art)),0.,1.);
 vec2 q=(p-flare.xy)/flare.z;float r=length(q);
 float f=smoothstep(1.03,.9,r)*(.05+.17*glow);
 f+=exp(-pow((r-.97)/.05,2.))*.16*glow;
@@ -48,8 +54,8 @@ gl_FragColor=vec4(c,1.);}`;
   gl.linkProgram(program);
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('Shader failed');
   gl.useProgram(program);
-  uniforms=Object.fromEntries(['view','art','flare','t','breeze','glow','petal','sway'].map(name=>[name,gl.getUniformLocation(program,name)]));
-  gl.uniform1i(uniforms.sway,1);
+  uniforms=Object.fromEntries(['view','art','flare','t','breeze','glow','petal','mask','clouds','loop','drift'].map(name=>[name,gl.getUniformLocation(program,name)]));
+  gl.uniform1i(uniforms.mask,1);gl.uniform1i(uniforms.clouds,2);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
   const a=gl.getAttribLocation(program,'a');gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,4,gl.FLOAT,false,0,0);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
@@ -80,12 +86,14 @@ gl_FragColor=vec4(c,1.);}`;
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  }
  function render(dt){
-  const {size:[W,H],flare}=ART[shape],t=time,ease=Math.min(1,t/3),gust=.8+.25*Math.sin(t*.31)+.15*Math.sin(t*.73+1);
+  const {size:[W,H],flare,loop}=ART[shape],t=time,ease=Math.min(1,t/3),gust=.8+.25*Math.sin(t*.31)+.15*Math.sin(t*.73+1);
   // The flare swells about every ten seconds and never quite repeats.
   const swell=.5-.5*Math.cos(t*.62),glow=MOTION.flare*(.75*swell*swell+.25*(.5-.5*Math.cos(t*.27)));
   gl.uniform1f(uniforms.t,t);gl.uniform2f(uniforms.art,W,H);gl.uniform3f(uniforms.flare,...flare);
   gl.uniform1f(uniforms.breeze,MOTION.breeze*gust*ease);gl.uniform1f(uniforms.glow,glow);gl.uniform1f(uniforms.petal,0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-sway`]);
+  gl.uniform2f(uniforms.loop,...loop);gl.uniform1f(uniforms.drift,(MOTION.clouds*Math.max(0,t-1.5+1.5*Math.exp(-t/1.5)))%loop[0]);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-mask`]);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,textures[`${shape}-clouds`]);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,textures[shape]);
   quad([[0,0],[W,0],[0,H],[W,H]],0,1);
   gl.uniform1f(uniforms.petal,.96);gl.bindTexture(gl.TEXTURE_2D,textures.petals);
@@ -110,7 +118,7 @@ gl_FragColor=vec4(c,1.);}`;
   loading=true;
   try{
    if(!gl)setup();
-   await Promise.all([wanted,`${wanted}-sway`,'petals'].map(texture));
+   await Promise.all([wanted,`${wanted}-mask`,`${wanted}-clouds`,'petals'].map(texture));
    if(!failed){shape=wanted;petals=ART[shape].petals.slice(0,MOTION.petals).map(newPetal);resize();render(0);}
   }catch{failed=true;}
   loading=false;update();

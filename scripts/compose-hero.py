@@ -104,10 +104,43 @@ def one(dst,al,at,scale,flip=False,angle=0):paste(dst,al,(1050,1185,185,175),at,
 
 def save(name,img,q):
     ok,buf=cv2.imencode('.webp',img.clip(0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,q]);(OUT/name).write_bytes(buf);print(name,img.shape[1],img.shape[0],len(buf)//1024,'KB')
-def finish(name,img,al):
+def finish(name,img,al,horizon):
     save(f'{name}.webp',img,88)
-    # sway map: how far each spot may move, small and blurred
-    s=blur(cv2.dilate(al,np.ones((23,23))),14);save(f'{name}-sway.webp',cv2.resize(cv2.merge([s*255]*3),None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),80)
+    # mask, half size: green is how far the breeze moves each spot, red is where the clouds stay still
+    sway=blur(cv2.dilate(al,np.ones((23,23))),14)
+    still=np.maximum(al,step(*horizon,np.arange(img.shape[0],dtype=np.float32))[:,None])
+    save(f'{name}-mask.webp',cv2.resize(cv2.merge([still*0,sway*255,still*255]),None,fx=.5,fy=.5,interpolation=cv2.INTER_AREA),101)
+def strip(name,first,second,start,join,rows):
+    """Loop of clouds without their broad colour, stored around mid grey. second takes over from first, then wraps back to it."""
+    n=second.shape[1];end=start+n;fade=join[1]-join[0];period=end-fade;x=np.arange(end,dtype=np.float32)
+    ramp=lambda a,b:(lambda t:t*t*(3-2*t))(step(a,b,x))[None,:,None]
+    a=np.zeros((rows,end,3),np.float32);b=a.copy();a[:,:first.shape[1]]=first[:rows];b[:,start:]=second[:rows]
+    k=ramp(*join);loop=a*(1-k)+b*k;t=ramp(period,end)[:,period:]
+    loop[:,:fade]=loop[:,period:]*(1-t)+loop[:,:fade]*t;loop=loop[:,:period]
+    save(f'{name}-clouds.webp',np.concatenate([loop[:,-2:],loop,loop[:,:2]],1)+128,86);print(name,'cloud loop',period)
+    return loop
+
+# --- clouds: the sky minus its broad colour ---
+clouds=sky-wash(sky,190,190)
+# The pale lens circle belongs to the camera, not the sky, so it must not drift. Measure
+# its lightening across the rim at each angle and lift it off.
+cx,cy,rad=490,640,150
+polar=cv2.warpPolar(clouds,(200,720),(cx,cy),200,cv2.WARP_POLAR_LINEAR)
+rim=np.median(polar[:,130:143],1)-np.median(polar[:,157:170],1)
+rim=np.concatenate([rim]*3);bell=np.hanning(91)/np.hanning(91).sum()
+rim=np.stack([np.convolve(rim[:,c],bell,'same') for c in range(3)],1)[720:1440]
+rr=np.hypot(xx-cx,yy-cy);turn=((np.degrees(np.arctan2(yy-cy,xx-cx))%360)*2).astype(int)%720
+lift=rim.clip(0,None).astype(np.float32)[turn]*(np.clip(rr/rad,0,1)*step(rad+3,rad-4,rr))[...,None]
+clouds=clouds-lift
+# repaint the thin rim itself with neighbouring colour and brushwork
+ring=((rr>rad-17)&(rr<rad+15)).astype(np.float32);soft=blur(ring,4)[...,None]
+clouds=clouds*(1-soft)+(fill(clouds,ring)+brush[:,::-1])*soft
+# rows with background blossoms are swapped for clean sky from higher up
+below=step(1080,1170,yy)[...,None]
+clouds=clouds*(1-below)+np.roll(clouds,600,axis=0)*below
+# the boldest cluster should appear once: the second stretch gets wisps from the top of the sky instead
+cluster=blur(poly((770,690),(900,600),(1060,640),(1080,860),(960,920),(780,900)),45)[...,None]
+second=clouds*(1-cluster)+np.roll(clouds,(500,-40),axis=(0,1))*cluster
 
 # --- portrait: the painting itself, petals lifted, gaps covered ---
 tall=src*(1-petal_hole[...,None])+sky*petal_hole[...,None]
@@ -117,7 +150,8 @@ paste(tall,al,(1180,1080,320,440),(-6,1110),1.05,flip=True,keep=(0,1,0))
 paste(tall,al,(400,1420,480,300),(170,1385),.95,keep=(0,0,0))
 one(tall,al,(250,1330),1.05,angle=14);one(tall,al,(868,1258),.98,flip=True,angle=-8)
 one(tall,al,(918,1352),.6,angle=18)
-finish('tall',tall,al)
+strip('tall',clouds,np.roll(second,-160,axis=0),1220,(1220,1490),1240)
+finish('tall',tall,al,(1060,1230))
 
 # --- wide: the same sky stretched where it is soft, blossoms framing both sides ---
 w,h=2400,1350
@@ -128,16 +162,10 @@ ZOOM=1.15
 sy=np.interp(np.arange(h),[0,1010,h],[120,1230,1420]).astype(np.float32)
 sx=np.linspace(0,W-1,w,dtype=np.float32)
 colour=cv2.remap(sky,np.tile(sx[None],(h,1)),np.tile(sy[:,None],(1,w)),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
-clouds=sky-wash(sky,190,190)
-# the boldest cloud cluster should appear once: calm it a little, and in the second
-# stretch swap it for wisps from the top of the sky
-cluster=blur(poly((770,690),(900,600),(1060,640),(1080,860),(960,920),(780,900)),45)[...,None]
-second=clouds*(1-cluster)+np.roll(clouds,(500,-40),axis=(0,1))*cluster
-clouds=clouds*(1-.3*cluster)
-place=lambda img,left,top:cv2.warpAffine(img,np.float32([[ZOOM,0,left],[0,ZOOM,-top*ZOOM]]),(w,h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT)
-gx,gy=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
-join=step(1430,1700,gx+gy*.35-150);join=(join*join*(3-2*join))[...,None] # slanted, like the clouds
-wide=wash(colour,300,130)+place(clouds,0,200)*(1-join)+place(second,w-W*ZOOM,420)*join
+place=lambda img,top:cv2.warpAffine(img,np.float32([[ZOOM,0,0],[0,ZOOM,-top*ZOOM]]),(int(W*ZOOM),h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT)
+loop=strip('wide',place(clouds*(1-.3*cluster),200),place(second,420),1130,(1430,1700),h)
+wide=wash(colour,300,130)+loop[:,:w]
+wide[:,:int(W*ZOOM)]+=place(lift,200)
 al=np.zeros((h,w),np.float32)
 base=h-1690
 # darker blossoms far behind, laid straight onto the sky
@@ -148,7 +176,7 @@ for x0,y0,size,flip in((640,870,1.,False),(1370,900,.86,True)):
     a=far[1170:1450,430:880];c=tone[1170:1450,430:880]
     if flip:a=a[:,::-1];c=c[:,::-1]
     a=cv2.resize(a,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)[...,None];c=cv2.resize(c,None,fx=size,fy=size,interpolation=cv2.INTER_AREA)
-    spot=wide[y0:y0+a.shape[0],x0:x0+a.shape[1]];spot[:]=spot*(1-a)+c*a
+    spot=wide[y0:y0+a.shape[0],x0:x0+a.shape[1]];spot[:]=spot*(1-a)+c*a;np.maximum(al[y0:y0+a.shape[0],x0:x0+a.shape[1]],a[...,0],out=al[y0:y0+a.shape[0],x0:x0+a.shape[1]])
 def row(at,dy,scale=1.,flip=False):paste(wide,al,(390,1330,870,670),(at,base+1330+dy),scale,flip)
 for at,dy,flip in((250,-20,True),(900,-60,False),(1480,-30,True)):row(at,dy,1.,flip)
 for at,dy,flip in((60,70,False),(560,40,False),(1180,50,True),(1700,60,False)):row(at,dy,1.06,flip)
@@ -157,7 +185,7 @@ paste(wide,al,(1010,780,490,1220),(w-511,base+770),1.05,keep=(0,1,1),band=130)
 paste(wide,al,(1180,1080,320,440),(-10,base+1110),1.05,flip=True,keep=(0,1,0))
 for at,sc,flip,angle in(((95,1385),1.,True,8),((250,1330),1.05,False,14),((420,1405),.9,False,-14),((1010,1372),.88,True,10),((1690,1330),.95,False,16),((1800,1235),.8,True,-8)):
     one(wide,al,(at[0],base+at[1]),sc,flip,angle)
-finish('wide',wide,al)
+finish('wide',wide,al,(840,1000))
 
 # --- petal strip, 3 cells of 256 ---
 strip=np.zeros((256,768,4),np.float32)

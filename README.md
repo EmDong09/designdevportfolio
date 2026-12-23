@@ -32,8 +32,8 @@ The preview is local to your computer. These commands and GitHub pushes do not p
 - `site/modern.css`: shared modern visual theme, loaded after structural styles. Includes reduced card radii, black pill buttons, and the home hero layout.
 - `site/style.css`: shared structure and original artwork styling.
 - `site/hero-typewriter.js`: headline entrance. The name types at a continuous pace, then the subtitle fades in; reduced-motion preferences skip the animation.
-- `site/hero-scene.js`: animated home hero (WebGL) made from Emily's painting: drifting petals, blossoms in a breeze, and a glowing lens flare. Amounts are in `MOTION` at the top. It pauses offscreen, has a pause button, and shows a still frame for reduced motion.
-- `site/assets/hero/`: `wide` (landscape screens) and `tall` (portrait screens), a `-sway` map for each showing what the breeze moves, and the `petals` strip.
+- `site/hero-scene.js`: animated home hero (WebGL) made from Emily's painting: drifting clouds and petals, blossoms in a breeze, and a glowing lens flare. Amounts are in `MOTION` at the top. It pauses offscreen, has a pause button, and shows a still frame for reduced motion.
+- `site/assets/hero/`: `wide` (landscape screens) and `tall` (portrait screens), for each a looping `-clouds` strip and a `-mask` (green: what the breeze moves, red: where clouds stay still), and the `petals` strip.
 - `scripts/compose-hero.py`: rebuilds those images from `scripts/hero/painting.jpg`. Only needed when the artwork changes.
 - `site/project-art.js` and `site/app.js`: shared artwork, project links and collection filters.
 - `site/about.css`, `site/work.css`, `site/playground.css`, and `site/case-study.css`: page-specific structure.
