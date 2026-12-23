@@ -31,6 +31,16 @@
  });
 }
 
+// The home navigation gets its bottom line as soon as the page scrolls.
+{
+ const header=document.querySelector('.home-page .header');
+ if(header){
+  const update=()=>header.classList.toggle('is-scrolled',window.scrollY>0);
+  update();
+  window.addEventListener('scroll',update,{passive:true});
+ }
+}
+
 // Shared optional navigation, contact destinations, and footer behavior.
 {
   const { email, linkedin, resume } = window.portfolioContent;
