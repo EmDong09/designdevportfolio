@@ -64,6 +64,9 @@ m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE
 low=step(1560,1680,yy+26*np.sin(xx*.013)+16*np.sin(xx*.031))
 blossom=np.maximum(blur(m,1.2),low)
 hole=np.maximum.reduce([petal_hole,big,cv2.dilate((stems>.3).astype(np.float32),np.ones((15,15))),cv2.dilate((m>.05).astype(np.float32),np.ones((9,9)))])
+# background blossoms on the right are laid in with the flowers, so clear them from the sky
+rose=(step(40,60,R-G)*step(195,175,G)*poly((1225,1000),(1500,1000),(1500,1330),(1225,1330))>.4).astype(np.float32)
+hole=np.maximum(hole,cv2.dilate(rose,np.ones((21,21))))
 sky=fill(src,hole)
 def wash(img,sx,sy):
     """Broad colour only, with the clouds and brushwork blurred away."""
@@ -118,15 +121,23 @@ finish('tall',tall,al)
 
 # --- wide: the same sky stretched where it is soft, blossoms framing both sides ---
 w,h=2400,1350
-# Broad colour runs the full sunset, squeezed to fit. Clouds and texture sit on top
-# at one even scale, so nothing is stretched sideways.
-ZOOM,TOP=1.6,330
-sy=np.interp(np.arange(h),[0,270,620,1010,h],[60,400,800,1230,1420]).astype(np.float32)
+# Broad colour runs the full sunset, squeezed slightly to fit. Clouds and texture sit
+# on top close to their painted size. The painting is narrower than the screen, so a
+# second stretch of its sky, taken from lower down, carries on where the first ends.
+ZOOM=1.15
+sy=np.interp(np.arange(h),[0,1010,h],[120,1230,1420]).astype(np.float32)
 sx=np.linspace(0,W-1,w,dtype=np.float32)
 colour=cv2.remap(sky,np.tile(sx[None],(h,1)),np.tile(sy[:,None],(1,w)),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE)
 clouds=sky-wash(sky,190,190)
-clouds=cv2.warpAffine(clouds,np.float32([[ZOOM,0,0],[0,ZOOM,-TOP*ZOOM]]),(w,h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT)
-wide=wash(colour,300,130)+clouds
+# the boldest cloud cluster should appear once: calm it a little, and in the second
+# stretch swap it for wisps from the top of the sky
+cluster=blur(poly((770,690),(900,600),(1060,640),(1080,860),(960,920),(780,900)),45)[...,None]
+second=clouds*(1-cluster)+np.roll(clouds,(500,-40),axis=(0,1))*cluster
+clouds=clouds*(1-.3*cluster)
+place=lambda img,left,top:cv2.warpAffine(img,np.float32([[ZOOM,0,left],[0,ZOOM,-top*ZOOM]]),(w,h),flags=cv2.INTER_LANCZOS4,borderMode=cv2.BORDER_REFLECT)
+gx,gy=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32))
+join=step(1430,1700,gx+gy*.35-150);join=(join*join*(3-2*join))[...,None] # slanted, like the clouds
+wide=wash(colour,300,130)+place(clouds,0,200)*(1-join)+place(second,w-W*ZOOM,420)*join
 al=np.zeros((h,w),np.float32)
 base=h-1690
 # darker blossoms far behind, laid straight onto the sky
