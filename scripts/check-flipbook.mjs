@@ -43,7 +43,7 @@ const book=await setup();
 const fixedPages=book.root.querySelectorAll('.journal-stack-leaf').map(element=>({element,src:element.querySelector('.journal-image').attributes.src}));
 assert.equal(book.requests.size,3,'The middle spread preloads only its adjacent photos');
 assert.equal(book.animations.length,0,'The book is already open, with no entrance animation');
-assert.match(book.root.querySelector('.journal-spread').querySelector('.journal-image').attributes.src,/spread-06/,'The restaurant photo is the default middle spread');
+assert.match(book.root.querySelector('.journal-spread').querySelector('.journal-image').attributes.src,/spread-15/,'The portrait with the cat is the default middle spread');
 assert.equal(book.status.textContent,'Spread 7 of 14','Open in the middle of the finite book');
 for(const side of ['left','right'])assert(book.root.querySelector(`.journal-stack-${side}`).querySelectorAll('.journal-stack-leaf').some(leaf=>!leaf.hidden),'The middle has page bundles on both sides');
 for(let i=0;i<6;i++){book.previous();await flush();await book.finish();}
