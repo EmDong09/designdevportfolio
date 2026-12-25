@@ -37,7 +37,7 @@
 
 /* A soft warm edge marks what can be picked up: the book and the polaroids. It sits behind each piece, cut to the
    piece's painted outline, and brightens and fades slowly in place. */
-.glow{--edge:#f3dcb8;--light:#ffc07d;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
+.glow{--edge:#fff6cf;--light:#fff2a8;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
 .picnic-book .glow{left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);height:calc(772/652*100%)}
 .polaroid-card .glow{left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%)}
 .glow::before,.glow::after{content:'';position:absolute;inset:0}
