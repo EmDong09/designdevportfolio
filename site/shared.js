@@ -17,17 +17,18 @@
  const wordmark=document.querySelector('.header .wordmark');
  wordmark?.addEventListener('click',event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  // Already home: stay on the page, so the painting keeps moving and only the name types out again.
+  if(window.replayHomeIntro){
+   event.preventDefault();
+   history.replaceState(null,'','/');
+   window.replayHomeIntro();
+   return;
+  }
   try{
    sessionStorage.removeItem('emily-portfolio:skip-intro');
    sessionStorage.setItem('emily-portfolio:replay-intro','1');
    sessionStorage.setItem('emily-portfolio:home-top','1');
   }catch{}
-  if(window.location.pathname==='/'||window.location.pathname==='/index.html'){
-   event.preventDefault();
-   history.replaceState(null,'','/');
-   window.scrollTo({top:0,left:0,behavior:'instant'});
-   window.location.reload();
-  }
  });
 }
 

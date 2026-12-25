@@ -137,3 +137,31 @@
  // The letters are windows onto the painting, so open them once it is there.
  (window.artReady||Promise.resolve()).then(()=>{if(!complete)timer=setTimeout(typeNext,100);});
 })();
+
+// Clicking the logo on the home page: return to the top and type the name out again, without reloading.
+window.replayHomeIntro=(()=>{
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const cutouts=[...document.querySelectorAll('.scene-hero .hero-cutout')].map(svg=>[...svg.querySelectorAll('.hero-letter')]);
+ const subtitle=document.querySelector('.scene-hero .hero-subtitle');
+ let running=false;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ return async()=>{
+  window.scrollTo({top:0,left:0,behavior:reduced.matches?'instant':'smooth'});
+  // Leave the first typing alone if it is still going.
+  if(running||reduced.matches||!subtitle||document.body.classList.contains('home-entry-pending'))return;
+  running=true;
+  const fade=subtitle.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease',fill:'forwards'});
+  cutouts.flat().forEach(letter=>letter.classList.add('is-clearing'));
+  await wait(340);
+  // From further down the page, start once the name is in view.
+  for(let i=0;i<40&&window.scrollY>40;i++)await wait(50);
+  for(let i=0;i<cutouts[0].length;i++){
+   cutouts.forEach(letters=>letters[i]?.classList.remove('is-clearing'));
+   await wait(65);
+  }
+  await wait(200);
+  fade.cancel();
+  subtitle.animate([{opacity:0},{opacity:1}],{duration:750,easing:'ease'});
+  running=false;
+ };
+})();
