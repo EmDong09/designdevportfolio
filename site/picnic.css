@@ -51,7 +51,9 @@
 .book-area.is-half,.book-area.is-shown{opacity:1}
 .book-area.is-shown{pointer-events:auto}
 .book-area .journal-orbit{margin:0;padding:12px 0 24px;--journal-available-height:calc(100svh - 190px)}
-.book-area .journal-orbit .journal-frame{width:min(62vw,calc(var(--journal-available-height)*1.2));outline-offset:8px}
+.book-area{--book-width:min(62vw,calc(max(180px,calc(100svh - var(--site-header-height) - 200px))*1.2))}
+@media(max-height:600px){.book-area{--book-width:min(62vw,calc(max(100px,calc(100svh - var(--site-header-height) - 150px))*1.2))}}
+.book-area .journal-orbit .journal-frame{width:var(--book-width);outline-offset:8px}
 .picnic-view:not(.is-open) .journal-frame{outline:0}
 /* Until the pages have settled, only the right-hand page and the flipping leaves are there. */
 .book-area .journal-stack,.book-area .journal-progress,.book-area .journal-spine{transition:opacity .3s}
@@ -99,5 +101,13 @@
  .card-slot{width:min(78vw,38svh)}
  .card-text p,.card-text ul{font-size:16px}
  .book-area .journal-orbit .journal-frame{width:min(80vw,calc((100svh - 190px)*.6))}
+}
+/* On wider screens the close button sits just above the open piece, in line with its right edge. */
+@media(min-width:768px){
+ .picnic-view .picnic-close{order:-1}
+ .card-area{row-gap:20px}
+ .card-area .picnic-close{justify-self:end}
+ .book-area{gap:8px}
+ .book-area .picnic-close{transform:translateX(calc(var(--book-width)*.63 - 50%))}
 }
 @media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}}
