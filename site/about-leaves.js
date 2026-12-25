@@ -17,8 +17,9 @@
   ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   scale=Math.max(w/2400,.4);
   const box=hero.getBoundingClientRect(),picture=painting.getBoundingClientRect(),top=title.getBoundingClientRect().top-box.top;
-  const start=picture.top-box.top,stacked=picture.left-box.left<1;
-  view={w:w/scale,top:top/scale,sky:(stacked?start:start+picture.height*.1)/scale,bottom:(start+picture.height*.72)/scale};
+  const stacked=picture.left-box.left<1,words=hero.querySelector('.about-hero-text').getBoundingClientRect();
+  const start=(stacked?words.bottom:picture.top)-box.top,tall=picture.bottom-box.top-start;
+  view={w:w/scale,top:top/scale,sky:(stacked?start:start+tall*.1)/scale,bottom:(start+tall*.72)/scale};
  }
  function make(x,y,length,kind){
   const swing=random(0,6.28);

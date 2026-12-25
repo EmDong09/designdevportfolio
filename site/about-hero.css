@@ -4,15 +4,18 @@
 .about-hero-frame{container-type:inline-size}
 .about-hero-copy{position:relative;width:calc(var(--edge) + var(--title) + var(--gutter));margin-bottom:var(--below);padding-top:var(--top)}
 .about-title{position:relative;padding-left:var(--edge)}
-.about-title::before{content:'';position:absolute;inset:0;background:linear-gradient(#0a5fd640,#0a5fd60a),url(/assets/about/title-sky.webp) 50% 0/cover}
 /* White between the letters and the painting. */
 .about-title::after{content:'';position:absolute;z-index:2;inset:0 0 0 calc(var(--edge) + var(--title) - 1px);background:var(--paper)}
 .about-cutout{position:relative;z-index:2;display:block;width:var(--title);height:auto;overflow:visible}
 .about-plate{fill:var(--paper)}
 .about-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .about-entry-boot .about-hero .hero-letter,.about-hero .hero-letter.is-closed{fill:#fff;transition:none}
-.about-painting{position:absolute;inset:var(--top) 0 var(--below) calc(var(--edge) + var(--title) + var(--gutter))}
-.about-painting img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
+/* The painting carries on behind the white: past its left edge the same sky continues, mirrored so the edges meet, at the same scale and height. The letters open onto it. */
+.about-painting,.about-painting-beyond{position:absolute;inset:var(--top) 0 var(--below) 50%}
+.about-painting-beyond{inset-inline:0 50%;transform:scaleX(-1)}
+/* A little deeper blue at the top of both, so the letters read clearly on white. */
+.about-painting::after,.about-painting-beyond::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(10 95 214/.36),rgb(10 95 214/.3) 28%,rgb(10 95 214/0) 62%)}
+.about-painting img,.about-painting-beyond img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 35%}
 .about-leaves{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;clip-path:inset(var(--top) 0 var(--below));pointer-events:none}
 /* The last line sits just inside the painting's bottom edge, so its descenders do not hang below. */
 .about-hero-text{position:relative;z-index:2;margin-top:-1px;padding:clamp(36px,6.5svh,60px) var(--gutter) 10px var(--edge);background:var(--paper)}
@@ -25,11 +28,14 @@
 @container (max-width:1000px){.about-hero{--edge:32px;--gutter:32px}}
 @container (max-width:900px){.about-hero-text .about-degree{display:block}.about-hero-text .about-dot{display:none}}
 @container (max-width:700px){
- .about-hero{--edge:22px;--title:calc(100cqw - 44px);--gutter:22px;--top:4px;--below:0px;display:flex;flex-direction:column;min-height:calc(100svh - var(--site-header-height))}
+ .about-hero{--edge:22px;--title:calc(100cqw - 44px);--gutter:22px;--top:4px;--below:0px;min-height:calc(100svh - var(--site-header-height));padding-bottom:320px}
  .about-hero-copy{width:100%}
  .about-hero-text{padding-block:32px 26px}
- .about-painting{position:relative;inset:auto;order:1;flex:1 0 300px}
- .about-painting img{position:absolute;inset:0;object-position:62% 100%}
+ /* Stacked: one painting runs from the title down to the bottom, with white over its middle. */
+ .about-painting{inset:var(--top) 0 0}
+ .about-painting-beyond{display:none}
+ .about-painting img{object-position:45% 100%}
+ .about-painting::after{background:linear-gradient(rgb(10 95 214/.36),rgb(10 95 214/0) 30%)}
  .about-hero-text .about-lead{font-size:19px}
  .about-hero-text .about-bio{margin-top:20px}
 }
