@@ -33,8 +33,7 @@
 .polaroid:focus-visible .polaroid-paper{outline:3px solid #1a5fb4;outline-offset:4px}
 .polaroid-shadows{left:calc(450/1840*100%);top:calc(380/1400*100%);width:calc(540/1840*100%);height:auto;pointer-events:none}
 @media(hover:hover){
- .picnic-book:hover,.polaroid:hover{transform:scale(1.07)}
- .polaroid:hover{z-index:5}
+ .picnic-book:hover,.polaroid:hover{transform:scale(1.07);z-index:5}
  .polaroid:hover .polaroid-raised{visibility:visible}
  .polaroid:hover .polaroid-rest{visibility:hidden}
 }
