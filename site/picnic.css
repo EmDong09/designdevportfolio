@@ -36,15 +36,14 @@
 .polaroid-logo.is-wide img{width:60cqw;height:auto}
 
 /* A soft warm edge marks what can be picked up: the book and the polaroids. It sits behind each piece, cut to the
-   piece's painted outline. A brighter light runs around it with a fading tail: a turning wedge of --light. */
+   piece's painted outline. The polaroids' edge stays still; on the book a brighter
+   light runs around it with a fading tail: a turning wedge of --light. */
 .glow{--edge:#f3dcb8;--light:#fbc487;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
 .picnic-book .glow{left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);height:calc(772/652*100%)}
 .polaroid-card .glow{left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%)}
 .glow::before{content:'';position:absolute;inset:0;background:var(--edge);opacity:.6;transition:opacity .3s}
 .glow i{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;background:conic-gradient(transparent 50%,var(--light) 94%,transparent);animation:glow-trail 5s linear infinite}
-.polaroid[data-involvement="atlas-digital"] .glow i{animation-delay:-1.4s}
-.polaroid[data-involvement="mae-magazine"] .glow i{animation-delay:-2.7s}
-.polaroid[data-involvement="michigan-daily"] .glow i{animation-delay:-3.9s}
+.polaroid .glow::before{opacity:.85}
 @keyframes glow-trail{to{transform:rotate(1turn)}}
 .picnic-book[data-out] .glow{opacity:0}
 
