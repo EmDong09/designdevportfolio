@@ -1,24 +1,23 @@
-/* About hero: the title is cut out of a white plate so the sky shows through, beside the autumn painting.
-   The letters have the same shapes as the name on the home page. Title and text fill one half, the painting the other. */
-.about-hero{--top:20px;--below:40px;--edge:max(56px,calc(50cqw - 640px));--gutter:48px;--title:calc(50cqw - var(--edge) - var(--gutter));--ink:#0c2f5e;display:flow-root;position:relative;isolation:isolate;overflow:clip;background:var(--paper)}
+/* About hero: the autumn painting fills the first screen. A white panel comes in from the left edge to the middle, centered top to bottom,
+   with the title cut out of it (same letters as the name on the home page) so the painting shows through. */
 .about-hero-frame{container-type:inline-size}
-.about-hero-copy{position:relative;width:calc(var(--edge) + var(--title) + var(--gutter));margin-bottom:var(--below);padding-top:var(--top)}
+.about-hero{--edge:max(56px,calc(50cqw - 640px));--gutter:48px;--pad:clamp(36px,5.5svh,56px);--title:calc(50cqw - var(--edge) - var(--gutter));--ink:#0c2f5e;position:relative;isolation:isolate;display:flex;align-items:center;min-height:calc(100vh - var(--site-header-height));min-height:calc(100svh - var(--site-header-height));padding-block:48px;overflow:clip;background:#8cc4f5}
+.about-painting,.about-leaves{position:absolute;left:0;top:0;width:100%;height:100%}
+.about-painting img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 60%}
+.about-leaves{z-index:1;pointer-events:none}
+.about-hero-copy{position:relative;width:calc(var(--edge) + var(--title) + var(--gutter))}
+/* The panel is built from white pieces around the letters, overlapping by a pixel so no painting shows between them. */
+.about-hero-copy::before{content:'';position:relative;z-index:2;display:block;height:var(--pad);margin-bottom:-1px;background:var(--paper)}
 .about-title{position:relative;padding-left:var(--edge)}
-/* White between the letters and the painting. */
+/* Behind the letters only, the sky is deepened in two steps so they read clearly on white and keep the brushwork. Leaves pass above the shade. */
+.about-title::before,.about-title-shade{content:'';position:absolute;inset:0;background:#696ee1;mix-blend-mode:color-burn}
+.about-title-shade{background:#98c6ff;mix-blend-mode:multiply}
 .about-title::after{content:'';position:absolute;z-index:2;inset:0 0 0 calc(var(--edge) + var(--title) - 1px);background:var(--paper)}
 .about-cutout{position:relative;z-index:2;display:block;width:var(--title);height:auto;overflow:visible}
 .about-plate{fill:var(--paper)}
 .about-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .about-entry-boot .about-hero .hero-letter,.about-hero .hero-letter.is-closed{fill:#fff;transition:none}
-/* The painting carries on behind the white: past its left edge the same sky continues, mirrored so the edges meet, at the same scale and height. The letters open onto it. */
-.about-painting,.about-painting-beyond{position:absolute;inset:var(--top) 0 var(--below) 50%}
-.about-painting-beyond{inset-inline:0 50%;transform:scaleX(-1)}
-/* A little deeper blue at the top of both, so the letters read clearly on white. */
-.about-painting::after,.about-painting-beyond::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(10 95 214/.36),rgb(10 95 214/.3) 28%,rgb(10 95 214/0) 62%)}
-.about-painting img,.about-painting-beyond img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 35%}
-.about-leaves{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;clip-path:inset(var(--top) 0 var(--below));pointer-events:none}
-/* The last line sits just inside the painting's bottom edge, so its descenders do not hang below. */
-.about-hero-text{position:relative;z-index:2;margin-top:-1px;padding:clamp(36px,6.5svh,60px) var(--gutter) 10px var(--edge);background:var(--paper)}
+.about-hero-text{position:relative;z-index:2;margin-top:-1px;padding:clamp(34px,5.6svh,54px) var(--gutter) var(--pad) var(--edge);background:var(--paper)}
 .about-hero-text p{max-width:var(--title);margin:0;text-box:trim-both cap alphabetic}
 .about-hero-text .about-lead{font-size:clamp(17px,calc(var(--title)*.0425),26px);font-weight:500;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
 .about-hero-text .about-degree{white-space:nowrap}
@@ -27,16 +26,12 @@
 @supports not (text-box:trim-both cap alphabetic){.about-hero-text .about-lead{margin-block:-.3em}.about-hero-text .about-bio{margin-block:calc(clamp(22px,3.4svh,30px) - .15em) -.45em}}
 @container (max-width:1000px){.about-hero{--edge:32px;--gutter:32px}}
 @container (max-width:900px){.about-hero-text .about-degree{display:block}.about-hero-text .about-dot{display:none}}
+/* On phones the panel needs almost the full width; a strip of painting stays visible on the right. */
 @container (max-width:700px){
- .about-hero{--edge:22px;--title:calc(100cqw - 44px);--gutter:22px;--top:4px;--below:0px;min-height:calc(100svh - var(--site-header-height));padding-bottom:320px}
- .about-hero-copy{width:100%}
- .about-hero-text{padding-block:32px 26px}
- /* Stacked: one painting runs from the title down to the bottom, with white over its middle. */
- .about-painting{inset:var(--top) 0 0}
- .about-painting-beyond{display:none}
- .about-painting img{object-position:45% 100%}
- .about-painting::after{background:linear-gradient(rgb(10 95 214/.36),rgb(10 95 214/0) 30%)}
- .about-hero-text .about-lead{font-size:19px}
+ .about-hero{--edge:22px;--gutter:20px;--pad:26px;--title:calc(100cqw - 64px);padding-block:64px}
+ .about-painting img{object-position:50% 100%}
+ .about-hero-text{padding-top:28px}
+ .about-hero-text .about-lead{font-size:18px}
  .about-hero-text .about-bio{margin-top:20px}
 }
 

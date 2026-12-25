@@ -1,12 +1,11 @@
 // Leaves ride the same breeze as the petals on the home page (see hero-scene.js).
-// They pass behind the white plate, so they also show through the letters of the title.
+// They pass behind the white panel, so they also show through the letters of the title.
 (()=>{
  const hero=document.querySelector('.about-hero'),canvas=hero?.querySelector('.about-leaves'),pen=canvas?.getContext('2d');
  if(!pen)return;
  // HIGH is the share of leaves that fly above the open sky, SPACE how far apart they keep, OPENING where in the wind's cycle the page starts.
  const HIGH=.15,SPACE=430,OPENING=1,CELL=200,KINDS=11;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
- const title=hero.querySelector('.about-title'),painting=hero.querySelector('.about-painting');
  const random=(low,high)=>low+Math.random()*(high-low);
  const sprites=new Image();
  let leaves=[],view,scale=1,ratio=1,time=0,last=0,frame=0,ready=false,onScreen=true;
@@ -16,10 +15,8 @@
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   scale=Math.max(w/2400,.4);
-  const box=hero.getBoundingClientRect(),picture=painting.getBoundingClientRect(),top=title.getBoundingClientRect().top-box.top;
-  const stacked=picture.left-box.left<1,words=hero.querySelector('.about-hero-text').getBoundingClientRect();
-  const start=(stacked?words.bottom:picture.top)-box.top,tall=picture.bottom-box.top-start;
-  view={w:w/scale,top:top/scale,sky:(stacked?start:start+tall*.1)/scale,bottom:(start+tall*.72)/scale};
+  // Leaves fly mostly across the sky and the treetops.
+  view={w:w/scale,top:h*.01/scale,sky:h*.1/scale,bottom:h*.72/scale};
  }
  function make(x,y,length,kind){
   const swing=random(0,6.28);
