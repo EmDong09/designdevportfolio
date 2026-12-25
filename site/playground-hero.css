@@ -18,10 +18,14 @@
 .play-painting img{position:absolute;left:calc(50% - var(--scale)*750);top:calc(var(--plate) - var(--scale)*(450 + var(--first)));display:block;width:calc(var(--scale)*1500);max-width:none;height:auto}
 /* A deeper blue behind the letters, easing into the painting's own sky. */
 .play-painting::after{content:'';position:absolute;inset:0;background:linear-gradient(#07639ae6 0,#0f70a8e0 calc(var(--plate)*.5),#1c7fb8db calc(var(--plate) - var(--under)),#4a9fd38c var(--plate),#6db1de4d calc(var(--plate) + var(--view)*.12),#94c6e81a calc(var(--plate) + var(--view)*.24),#fff0 calc(var(--plate) + var(--view)*.36))}
+/* The flare in the painting's sky: a brighter copy of just that light (780 by 550 of the painting's rows, from 520 across and 250 down), fading in and out. */
+.play-flare{position:absolute;left:calc(50% - var(--scale)*230);top:calc(var(--plate) + var(--scale)*(250 - var(--first)));display:block;width:calc(var(--scale)*780);max-width:none;height:auto;opacity:0;pointer-events:none;animation:play-flare 2.6s ease-in-out infinite alternate;animation-play-state:paused}
+.play-flare.is-live{animation-play-state:running}
+@keyframes play-flare{from{opacity:0}to{opacity:1}}
 .play-snow{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease;pointer-events:none}
 .play-snow.is-live{opacity:1}
 /* White until the painting is ready (art-ready.js), then it fades in whole. */
-.art-wait .play-painting,.art-wait .play-snow{opacity:0;transition:none}
+.art-wait .play-painting,.art-wait .play-snow,.art-wait .play-flare{opacity:0;transition:none}
 /* The white top: strips above, beside and below the letters, which are cut out of the plate between them. */
 .play-hero-copy{position:absolute;z-index:2;inset:0 0 auto;height:var(--plate);overflow:clip}
 .play-hero-copy::before,.play-hero-copy::after{content:'';position:absolute;inset:0 0 auto;background:var(--paper);height:calc(var(--pad) + var(--line) + var(--space) - var(--round))}

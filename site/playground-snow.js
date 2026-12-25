@@ -1,7 +1,7 @@
 // Let the painting's own snow fall. Each flake was lifted out of the painting and starts exactly where it was painted,
 // so the first frame, which is also what a paused page shows, is the painting itself.
 (()=>{
- const hero=document.querySelector('.play-hero'),canvas=hero?.querySelector('.play-snow'),image=hero?.querySelector('.play-painting img'),button=document.querySelector('[data-arc-pause]');
+ const hero=document.querySelector('.play-hero'),canvas=hero?.querySelector('.play-snow'),flare=hero?.querySelector('.play-flare'),image=hero?.querySelector('.play-painting img'),button=document.querySelector('[data-arc-pause]');
  if(!canvas||!button)return;
  const pen=canvas.getContext('2d'),sheet=new Image();
  // The painted snow repeats after 995 rows, so the fall can loop without a seam. SKY is the extended sky above the painting.
@@ -31,9 +31,10 @@
   frame=0;time+=last?Math.min(.05,(now-last)/1000):0;last=now;
   draw();update();
  }
- // The Pause button stops the snow together with the artwork, and it starts paused for reduced motion.
+ // The Pause button stops the snow and the flare together with the artwork, and it starts paused for reduced motion.
  function update(){
   const run=ready&&onScreen&&!document.hidden&&button.getAttribute('aria-pressed')!=='true';
+  flare?.classList.toggle('is-live',run);
   if(run&&!frame)frame=requestAnimationFrame(tick);
   if(!run){cancelAnimationFrame(frame);frame=0;last=0;}
  }
