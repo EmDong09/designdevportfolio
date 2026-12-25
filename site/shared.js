@@ -21,6 +21,8 @@
   if(window.replayHomeIntro){
    event.preventDefault();
    history.replaceState(null,'','/');
+   // Changing the address this way is silent, so tell the menu that Work is no longer the current section.
+   window.dispatchEvent(new HashChangeEvent('hashchange'));
    window.replayHomeIntro();
    return;
   }
