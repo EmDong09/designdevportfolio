@@ -19,6 +19,7 @@ window.portfolioContent = {
 /** @type {AboutContent} Editable sample copy; confirm personal details and tools before removing notices. */
 window.portfolioContent.about = {
   title: 'About Me',
+  greeting: 'Hi there!',
   pills: [
     {id:'pill-1',src:'/assets/about-pill-bench.webp',alt:'Emily sitting beneath an autumn tree',fill:'#bdc9da'},
     {id:'pill-2',src:'/assets/about-pill-mirror.webp',alt:'Emily wearing a cap in a mirror',fill:'#d4c8df'},

@@ -1,7 +1,8 @@
 // Open the title's letters one by one, then reveal the supporting copy and remaining sections together.
 (()=>{
  const copy=document.querySelector('.about-hero-copy');
- const units=[...copy?.querySelectorAll('.hero-letter')??[]];
+ // Only the title in use: one line on wide screens, two on phones.
+ const units=[...copy?.querySelectorAll('.about-cutout')??[]].filter(cutout=>cutout.getClientRects().length).flatMap(cutout=>[...cutout.querySelectorAll('.hero-letter')]);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  if(!units.length||motion.matches){document.documentElement.classList.remove('about-entry-boot');return;}
  units.forEach(letter=>letter.classList.add('is-closed'));

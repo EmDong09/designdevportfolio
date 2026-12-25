@@ -1,5 +1,5 @@
 // Leaves ride the same breeze as the petals on the home page (see hero-scene.js).
-// They pass behind the white panel, so they also show through the letters of the title.
+// They pass behind the white top, so they also show through the letters of the title.
 (()=>{
  const hero=document.querySelector('.about-hero'),canvas=hero?.querySelector('.about-leaves'),pen=canvas?.getContext('2d');
  if(!pen)return;
@@ -15,8 +15,9 @@
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   scale=Math.max(w/2400,.4);
-  // Leaves fly mostly across the sky and the treetops.
-  view={w:w/scale,top:h*.01/scale,sky:h*.1/scale,bottom:h*.72/scale};
+  // Most leaves fly over the open painting; a few pass higher, behind the title.
+  const start=hero.querySelector('.about-hero-copy').offsetHeight;
+  view={w:w/scale,top:20/scale,sky:start/scale,bottom:(start+(h-start)*.8)/scale};
  }
  function make(x,y,length,kind){
   const swing=random(0,6.28);
