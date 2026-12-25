@@ -2,7 +2,7 @@
 
 The current portfolio for Emily Dong, a University of Michigan student studying User Experience Design + Art and Design. It includes Home, Work, Playground, About, and four dedicated sample case-study pages.
 
-This version uses HTML, CSS, and JavaScript with original SVG/CSS artwork. Matter.js is the only runtime dependency and powers the About-page pill pile. The build copies it locally, so the site does not require a CDN. The earlier React application has been removed from the current source tree.
+This version uses HTML, CSS, and JavaScript with original SVG/CSS artwork. It has no runtime dependencies. The earlier React application has been removed from the current source tree.
 
 ## Preview and build
 
@@ -37,7 +37,7 @@ The preview is local to your computer. These commands and GitHub pushes do not p
 - `scripts/compose-hero.py`: rebuilds those files from `scripts/hero/painting.jpg`, using the petal outlines in `scripts/hero/blossoms.py`. Only needed when the artwork changes.
 - `site/project-art.js` and `site/app.js`: shared artwork, project links and collection filters.
 - `site/about.css`, `site/work.css`, `site/playground.css`, and `site/case-study.css`: page-specific structure.
-- `site/about-pills.css`, `site/about-pill-physics.js`, and `site/about-pills.js`: responsive About landing layout, capsule collision bodies, and one-time drop animation. Edit `about.pills` in `site/content.js` to swap placeholder fills for images.
+- `scripts/picnic.mjs`, `site/picnic.css`, and `site/picnic.js`: the picnic on the About page. The polaroids show `about.involvements` from `site/content.js`, and the book opens the photo flipbook.
 - `scripts/build-*.mjs`: generators for About, Work, Playground, and case-study pages.
 - `scripts/templates/playground-experiments.html`: interactive panels for the gallery previews.
 - `scripts/serve.mjs`: local-only development and production preview server.

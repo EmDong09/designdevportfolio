@@ -136,7 +136,7 @@ const SPREAD_FOCAL_POINTS = [
    element.style.transform=finalTransform;element.style.opacity=String(toOpacity);
   });
  }
- function paint(){pair(spread,index);fan();dots.forEach((dot,i)=>dot.classList.toggle('is-current',i===index));status.textContent=`Spread ${index+1} of ${SPREADS.length}`;}
+ function paint(){pair(spread,index);fan();dots.forEach((dot,i)=>dot.classList.toggle('is-current',i===index));status.textContent=`Spread ${index+1} of ${SPREADS.length}`;root.dataset.journalIndex=index;}
  function neighbors(){
   // Full-size photos load only for the current and adjacent spreads.
   // Preview leaves show only pages that exist before or after this spread.
@@ -226,6 +226,8 @@ const SPREAD_FOCAL_POINTS = [
    ready=true;paint();neighbors();syncControls();
   }
  }
+ // Reopening the book always starts from the middle.
+ root.addEventListener('journal-middle',()=>{if(busy||!ready)return;index=Math.floor((SPREADS.length-1)/2);paint();neighbors();syncControls();});
  // The book starts out closed, so measure its pages again once it is open.
  if(window.ResizeObserver)new ResizeObserver(()=>{if(!busy)fan();}).observe(root);
  fan();syncControls();start();

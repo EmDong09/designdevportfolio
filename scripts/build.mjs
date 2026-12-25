@@ -2,10 +2,6 @@ import {headerFor} from './header.mjs';
 import {readFile,writeFile,cp,mkdir,rm,readdir} from 'node:fs/promises';
 import {themeLink,pageFade} from './theme.mjs';
 import {createHash} from 'node:crypto';
-// Serve the installed physics library locally, with its license.
-await mkdir(new URL('../site/vendor/matter/',import.meta.url),{recursive:true});
-await cp(new URL('../node_modules/matter-js/build/matter.min.js',import.meta.url),new URL('../site/vendor/matter/matter.min.js',import.meta.url));
-await cp(new URL('../node_modules/matter-js/LICENSE',import.meta.url),new URL('../site/vendor/matter/LICENSE',import.meta.url));
 // Home is hand-authored; secondary pages are generated from the shared shell/content.
 const homePath=new URL('../site/index.html',import.meta.url);
 let home=await readFile(homePath,'utf8');

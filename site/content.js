@@ -20,11 +20,6 @@ window.portfolioContent = {
 window.portfolioContent.about = {
   title: 'About Me',
   greeting: 'Hi there!',
-  pills: [
-    {id:'pill-1',src:'/assets/about-pill-bench.webp',alt:'Emily sitting beneath an autumn tree',fill:'#bdc9da'},
-    {id:'pill-2',src:'/assets/about-pill-mirror.webp',alt:'Emily wearing a cap in a mirror',fill:'#d4c8df'},
-    {id:'pill-3',src:'/assets/about-pill-chinatown.webp',alt:'Emily in a lantern-lined Chinatown street',fill:'#aebfc0'}
-  ],
   degrees: ['BSI in User Experience Design','BA in Art & Design'],
   bio: 'I started in fine arts, then expanded into graphic and UI/UX design to bring my creativity to the digital experiences people use. I still design like an artist, with a close eye on color and composition, and I use research and other people’s perspectives to make my work more enjoyable and intuitive.',
   placeholderNotice: 'This page is taking shape; some details are placeholders.',
