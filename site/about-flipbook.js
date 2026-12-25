@@ -4,6 +4,7 @@ const SPREADS = [
  '/assets/journal/spread-03.webp',
  '/assets/journal/spread-04.webp',
  '/assets/journal/spread-11.webp',
+ '/assets/journal/spread-15.webp',
  '/assets/journal/spread-12.webp',
  '/assets/journal/spread-06.webp',
  '/assets/journal/spread-05.webp',
@@ -16,7 +17,7 @@ const SPREADS = [
 ];
 // Both page halves share a crop so each photograph stays continuous across the spine.
 const SPREAD_FOCAL_POINTS = [
- '0% 50%', '62% 50%', '50% 60%', '50% 60%', '50% 62%', '58% 50%', '50% 62%', '50% 50%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
+ '0% 50%', '62% 50%', '50% 60%', '50% 60%', '50% 50%', '50% 62%', '58% 50%', '50% 62%', '50% 50%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
 ];
 // The book opens here, however many spreads sit on either side.
 const MIDDLE_SPREAD = SPREADS.indexOf('/assets/journal/spread-06.webp');
