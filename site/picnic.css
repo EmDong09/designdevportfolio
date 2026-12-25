@@ -43,7 +43,9 @@
 .glow::before,.glow::after{content:'';position:absolute;inset:0}
 .glow::before{background:var(--edge);opacity:.25;transition:opacity .3s}
 .glow::after{background:var(--light);opacity:0;animation:glow-pulse 1.5s ease-in-out infinite alternate}
-@keyframes glow-pulse{to{opacity:1}}
+@keyframes glow-pulse{to{opacity:var(--peak,1)}}
+.picnic-book .glow{--light:#ffee94}
+.polaroid .glow{--peak:.6}
 .picnic-book[data-out] .glow{opacity:0}
 
 .polaroid:focus-visible{outline:0;z-index:5}
