@@ -13,10 +13,15 @@
 .picnic-item.is-low{filter:drop-shadow(calc(3*var(--u)) calc(4*var(--u)) calc(2*var(--u)) #10182866) drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(6*var(--u)) #1018283d)}
 .picnic-item.is-tall{filter:drop-shadow(calc(4*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #1018286b) drop-shadow(calc(10*var(--u)) calc(13*var(--u)) calc(10*var(--u)) #10182847)}
 
+.picnic-loose img{display:block;width:100%;height:auto}
+@media(max-width:1180px){.picnic-loose.is-far{display:none}}
+@media(max-width:915px){.picnic-loose{display:none}}
+
 .picnic-book,.polaroid{border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-.picnic-book{left:calc(884/1840*100%);top:calc(355/1400*100%);width:calc(477/1840*100%);aspect-ratio:477/652;filter:drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #10182873) drop-shadow(calc(13*var(--u)) calc(15*var(--u)) calc(13*var(--u)) #10182852)}
+.picnic-book{left:calc(884/1840*100%);top:calc(355/1400*100%);width:calc(477/1840*100%);aspect-ratio:477/652}
+.picnic-book .book-closed{position:relative;filter:drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #10182873) drop-shadow(calc(13*var(--u)) calc(15*var(--u)) calc(13*var(--u)) #10182852)}
 .picnic-book img{display:block;width:100%;height:auto}
-.picnic-book[data-out] img{visibility:hidden}
+.picnic-book[data-out] .book-closed{visibility:hidden}
 .picnic-book:focus-visible{outline:3px solid #1a5fb4;outline-offset:4px}
 
 /* The polaroids are the drawing's own pixels in the drawing's own place. A raised one swaps to the same paper
@@ -29,11 +34,19 @@
 .polaroid-logo{position:absolute;display:grid;place-items:center}
 .polaroid-logo img{display:block;max-width:none;width:auto;height:42cqw}
 .polaroid-logo.is-wide img{width:60cqw;height:auto}
+
+/* A soft gold edge marks what can be picked up: the book and the polaroids. It sits behind each piece. */
+.picnic-book .book-glow{position:absolute;left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);max-width:none}
+.polaroid-card>.polaroid-glow{inset:auto;left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%);max-width:none}
+.book-glow,.polaroid-glow{opacity:.8;transition:opacity .3s}
+.picnic-book[data-out] .book-glow{opacity:0}
+
 .polaroid:focus-visible{outline:0;z-index:5}
 .polaroid:focus-visible .polaroid-paper{outline:3px solid #1a5fb4;outline-offset:4px}
 .polaroid-shadows{left:calc(450/1840*100%);top:calc(380/1400*100%);width:calc(540/1840*100%);height:auto;pointer-events:none}
 @media(hover:hover){
  .picnic-book:hover,.polaroid:hover{transform:scale(1.07);z-index:5}
+ .picnic-book:hover .book-glow,.polaroid:hover .polaroid-glow{opacity:1}
  .polaroid:hover .polaroid-raised{visibility:visible}
  .polaroid:hover .polaroid-rest{visibility:hidden}
 }

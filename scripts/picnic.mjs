@@ -16,6 +16,19 @@ const PIECES=[
  {name:'ginkgo3',x:1480,y:862,w:193,h:322,height:'flat',phone:[775,1330,205]},
  {name:'leaf3',x:1665,y:883,w:121,h:111,height:'flat',phone:[680,1580,135]}
 ];
+// Loose leaves and stars on the white either side of the blanket, on wide screens only. Same drawings, turned:
+// x and y are the middle of the piece on the 1840x1400 stage. `far` ones need more room.
+const LOOSE=[
+ {name:'ginkgo2',x:-50,y:345,w:132,h:135,turn:-35},
+ {name:'leaf3',x:-235,y:215,w:115,h:105,turn:150,far:true},
+ {name:'leaf2',x:35,y:790,w:65,h:155,turn:62},
+ {name:'ginkgo1',x:-215,y:665,w:184,h:173,turn:62,far:true},
+ {name:'leaf3',x:-20,y:1190,w:121,h:111,turn:35},
+ {name:'ginkgo1',x:1900,y:300,w:184,h:173,turn:112},
+ {name:'star1',x:1815,y:585,w:68,h:65,turn:-10},
+ {name:'ginkgo2',x:2065,y:765,w:125,h:128,turn:25,far:true},
+ {name:'leaf2',x:1850,y:1130,w:68,h:163,turn:78}
+];
 // Back to front. `paper` is the frame's own size and tilt inside its picture; `photo` is the picture area as
 // percentages of the paper (left, top, right, bottom).
 const POLAROIDS=[
@@ -29,11 +42,12 @@ const phoneSpot=p=>[(p.x-GROUP.x)*GROUP.scale+GROUP.left,(p.y-GROUP.y)*GROUP.sca
 
 export function picnic({involvements,flipbook,text,url}){
  const pieces=PIECES.map(({name,x,y,w,h,height,phone})=>`<img class="picnic-item is-${height}" src="/assets/picnic/${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" style="--x:${x-STAGE.x};--y:${y-STAGE.y};--w:${w};--mx:${phone[0]};--my:${phone[1]};--mw:${phone[2]}">`).join('');
+ const loose=LOOSE.map(({name,x,y,w,h,turn,far})=>`<span class="picnic-item picnic-loose is-${name.startsWith('star')?'low':'flat'}${far?' is-far':''}" style="--x:${x-w/2};--y:${y-h/2};--w:${w}"><img src="/assets/picnic/${name}.webp" alt="" width="${w}" height="${h}" loading="lazy" decoding="async" style="transform:rotate(${turn}deg)"></span>`).join('');
  const shown=POLAROIDS.map(spot=>({spot,item:involvements.find(item=>item.id===spot.id)})).filter(({item})=>item);
  const cards=shown.map(({spot:p,item})=>{
   const [mx,my,mw]=phoneSpot(p),[left,top,right,bottom]=p.photo,base=`/assets/picnic/${p.id}`;
-  return `<button type="button" class="polaroid" data-involvement="${p.id}" data-tilt="${p.paper.tilt}" aria-label="${text(item.organization)}" aria-haspopup="dialog" style="--x:${p.x-STAGE.x};--y:${p.y-STAGE.y};--w:${p.w};--h:${p.h};--mx:${mx};--my:${my};--mw:${mw}"><span class="polaroid-card" style="--w:${p.w};--h:${p.h};--pw:${p.paper.w};--ph:${p.paper.h};--tilt:${p.paper.tilt}deg"><img class="polaroid-rest" src="${base}.webp" alt="" loading="lazy" decoding="async"><img class="polaroid-raised" src="${base}-raised.webp" alt="" loading="lazy" decoding="async"><span class="polaroid-paper"><span class="polaroid-logo${p.wide?' is-wide':''}" style="inset:${top}% ${+(100-right).toFixed(2)}% ${+(100-bottom).toFixed(2)}% ${left}%"><img src="${p.logo||url(item.image.src)}" alt="" loading="lazy" decoding="async"></span></span></span></button>`;
+  return `<button type="button" class="polaroid" data-involvement="${p.id}" data-tilt="${p.paper.tilt}" aria-label="${text(item.organization)}" aria-haspopup="dialog" style="--x:${p.x-STAGE.x};--y:${p.y-STAGE.y};--w:${p.w};--h:${p.h};--mx:${mx};--my:${my};--mw:${mw}"><span class="polaroid-card" style="--w:${p.w};--h:${p.h};--pw:${p.paper.w};--ph:${p.paper.h};--tilt:${p.paper.tilt}deg"><img class="polaroid-glow" src="${base}-glow.webp" alt="" loading="lazy" decoding="async"><img class="polaroid-rest" src="${base}.webp" alt="" loading="lazy" decoding="async"><img class="polaroid-raised" src="${base}-raised.webp" alt="" loading="lazy" decoding="async"><span class="polaroid-paper"><span class="polaroid-logo${p.wide?' is-wide':''}" style="inset:${top}% ${+(100-right).toFixed(2)}% ${+(100-bottom).toFixed(2)}% ${left}%"><img src="${p.logo||url(item.image.src)}" alt="" loading="lazy" decoding="async"></span></span></span></button>`;
  }).join('');
  const details=shown.map(({item})=>`<template data-for="${text(item.id)}"><h3>${item.url?`<a href="${url(item.url)}">${text(item.organization)}</a>`:text(item.organization)}</h3><ul>${item.roles.map(role=>`<li>${text(role.title)}${role.dates?` <span>· ${text(role.dates)}</span>`:''}</li>`).join('')}</ul><p>${text(item.description)}</p></template>`).join('');
- return `<section id="picnic" class="picnic" aria-labelledby="picnic-heading"><h2 id="picnic-heading" class="visually-hidden">Campus involvements and life journal</h2><div class="picnic-stage"><picture class="picnic-cloth"><source media="(max-width:700px)" srcset="/assets/picnic/blanket-tall.webp" width="1050" height="1320"><img src="/assets/picnic/blanket.webp" alt="" width="1320" height="1050" decoding="async"></picture>${pieces}<button type="button" class="picnic-book" aria-haspopup="dialog" aria-label="Open My Life, a book of photos"><img src="/assets/picnic/book.webp" alt="" width="477" height="652" decoding="async"></button><img class="polaroid-shadows" src="/assets/picnic/polaroid-shadows.webp" alt="" loading="lazy" decoding="async">${cards}</div>${details}<dialog class="picnic-view" aria-label="Opened from the picnic blanket"><div class="picnic-veil"></div><div class="book-area" hidden>${flipbook}</div><div class="card-area" hidden><div class="card-slot"></div><div class="card-text"></div></div><button type="button" class="picnic-close" aria-label="Close and put it back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></dialog></section>`;
+ return `<section id="picnic" class="picnic" aria-labelledby="picnic-heading"><h2 id="picnic-heading" class="visually-hidden">Campus involvements and life journal</h2><div class="picnic-stage"><picture class="picnic-cloth"><source media="(max-width:700px)" srcset="/assets/picnic/blanket-tall.webp" width="1050" height="1320"><img src="/assets/picnic/blanket.webp" alt="" width="1320" height="1050" decoding="async"></picture>${loose}${pieces}<button type="button" class="picnic-book" aria-haspopup="dialog" aria-label="Open My Life, a book of photos"><img class="book-glow" src="/assets/picnic/book-glow.webp" alt="" width="597" height="772" decoding="async"><img class="book-closed" src="/assets/picnic/book.webp" alt="" width="477" height="652" decoding="async"></button><img class="polaroid-shadows" src="/assets/picnic/polaroid-shadows.webp" alt="" loading="lazy" decoding="async">${cards}</div>${details}<dialog class="picnic-view" aria-label="Opened from the picnic blanket"><div class="picnic-veil"></div><div class="book-area" hidden>${flipbook}</div><div class="card-area" hidden><div class="card-slot"></div><div class="card-text"></div></div><button type="button" class="picnic-close" aria-label="Close and put it back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></dialog></section>`;
 }

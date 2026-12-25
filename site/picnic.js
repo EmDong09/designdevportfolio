@@ -40,7 +40,7 @@
  function cover(){
   const fly=document.createElement('div'),body=document.createElement('div'),c=coverCorners(),w=c[1][0]-c[0][0],h=c[3][1]-c[0][1];
   fly.className='fly';body.className='fly is-body';for(const el of[fly,body]){el.style.width=w+'px';el.style.height=h+'px';}
-  const drawn=book.querySelector('img').cloneNode(),r=book.getBoundingClientRect(),front=document.createElement('i'),back=document.createElement('i');
+  const drawn=book.querySelector('.book-closed').cloneNode(),r=book.getBoundingClientRect(),front=document.createElement('i'),back=document.createElement('i');
   drawn.style.cssText=`width:${r.width}px;height:${r.height}px;filter:${getComputedStyle(book).filter};transform:${unlay(w,h,COVER.map(([x,y])=>[x*r.width,y*r.height]))}`;
   back.className='back book-board is-left';front.append(coverArt);fly.append(front,back);body.append(drawn);view.append(body,fly);
   // The thick spine and page edges draw in behind the leather case, instead of vanishing.
