@@ -5,6 +5,8 @@
  --edge:max(56px,calc(50cqw - 640px));--ink:#0b3354;
  --pad:clamp(14px,3cqw,44px);--line:calc(clamp(23px,2cqw,29px)*1.25);--space:clamp(18px,2.35cqw,34px);--under:clamp(20px,2.1cqw,30px);
  --letters:calc((100cqw - 2*var(--edge))*.13978);
+ /* Round letters reach a little past the flat ones. The plate covers this much around them, so the strips stay clear of the curves. */
+ --round:calc(var(--letters)*.03);
  --plate:calc(var(--pad) + var(--line) + var(--space) + var(--letters) + var(--under));
  /* The painting fills the rest of the first screen, but always stays tall enough to show the valley. */
  --screen:calc(100vh - var(--site-header-height));--screen:calc(100svh - var(--site-header-height));
@@ -22,8 +24,8 @@
 .art-wait .play-painting,.art-wait .play-snow{opacity:0;transition:none}
 /* The white top: strips above, beside and below the letters, which are cut out of the plate between them. */
 .play-hero-copy{position:absolute;z-index:2;inset:0 0 auto;height:var(--plate);overflow:clip}
-.play-hero-copy::before,.play-hero-copy::after{content:'';position:absolute;inset:0 0 auto;background:var(--paper);height:calc(var(--pad) + var(--line) + var(--space) + 1px)}
-.play-hero-copy::after{inset:auto 0 0;height:calc(var(--under) + 1px)}
+.play-hero-copy::before,.play-hero-copy::after{content:'';position:absolute;inset:0 0 auto;background:var(--paper);height:calc(var(--pad) + var(--line) + var(--space) - var(--round))}
+.play-hero-copy::after{inset:auto 0 0;height:calc(var(--under) - var(--round))}
 .play-tagline{position:absolute;z-index:1;left:var(--edge);top:var(--pad);margin:0;font-size:calc(var(--line)/1.25);font-weight:500;line-height:var(--line);letter-spacing:-.015em;white-space:nowrap;color:var(--ink);transition:opacity .8s ease}
 .is-opening .play-tagline{opacity:0;transition:none}
 .play-cutout{position:absolute;left:var(--edge);top:calc(var(--pad) + var(--line) + var(--space));display:block;width:calc(100cqw - 2*var(--edge));height:var(--letters);overflow:visible}
@@ -35,7 +37,7 @@
 @container (max-width:1000px){.play-hero{--edge:32px}}
 /* Phones stack the title on two lines, like the name on the home page. */
 @container (max-width:700px){
- .play-hero{--edge:22px;--pad:14px;--line:calc(clamp(14px,4cqw,19px)*1.25);--space:12px;--under:22px;--letters:calc((100cqw - 44px)*.51718);--first:226;--view:min(102cqw,560px)}
+ .play-hero{--edge:22px;--pad:14px;--line:calc(clamp(14px,4cqw,19px)*1.25);--space:12px;--under:22px;--letters:calc((100cqw - 44px)*.51718);--round:calc(var(--letters)*.014);--first:226;--view:min(102cqw,560px)}
  .play-tagline{letter-spacing:-.02em}
  .play-cutout-line{display:none}
  .play-cutout-stack{display:block}
