@@ -1,6 +1,5 @@
 // Original photo proportions are retained; focal points crop each full spread to 6:5.
 const SPREADS = [
- '/assets/journal/spread-01.webp',
  '/assets/journal/spread-03.webp',
  '/assets/journal/spread-04.webp',
  '/assets/journal/spread-16.webp',
@@ -16,7 +15,7 @@ const SPREADS = [
 ];
 // Both page halves share a crop so each photograph stays continuous across the spine.
 const SPREAD_FOCAL_POINTS = [
- '0% 50%', '62% 50%', '50% 60%', '50% 50%', '58% 50%', '50% 62%', '50% 62%', '50% 50%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
+ '62% 50%', '50% 60%', '50% 50%', '58% 50%', '50% 62%', '50% 62%', '50% 50%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
 ];
 // The book opens here, however many spreads sit on either side.
 const MIDDLE_SPREAD = SPREADS.indexOf('/assets/journal/spread-12.webp');
