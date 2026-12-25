@@ -57,46 +57,39 @@ document.querySelector('#reset-type').addEventListener('click',()=>{words.value=
  dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const bounds=dialog.getBoundingClientRect();if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();});
 }
 
-// Match the landing title's typing rhythm without shifting the gallery layout.
+// Open the title's letters one by one, as on the home and About pages, then reveal the line above them and the motion control.
 (()=>{
- const heading=document.querySelector('#play-title');
+ const root=document.documentElement,copy=document.querySelector('.play-hero-copy'),controls=document.querySelector('.arc-controls');
+ // Only the title in use: one line on wide screens, two on phones.
+ const letters=[...copy.querySelectorAll('.play-cutout')].filter(cutout=>cutout.getClientRects().length).flatMap(cutout=>[...cutout.querySelectorAll('.hero-letter')]);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- if(!heading || motion.matches){document.documentElement.classList.remove('play-entry-boot');return;}
- const controls=document.querySelector('.arc-controls');
- controls?.classList.add('play-controls-pending');
- if(controls)controls.inert=true;
- const text=heading.textContent;
- heading.setAttribute('aria-label',text);
- const characters=Array.from(text).map(character=>{
-  const span=document.createElement('span');
-  span.className='play-type-unit';span.textContent=character;
-  span.setAttribute('aria-hidden','true');
-  return span;
- });
- heading.replaceChildren(...characters);
- document.documentElement.classList.remove('play-entry-boot');
- let index=0,timer,done=false;
+ if(!letters.length||motion.matches){root.classList.remove('play-entry-boot');return;}
+ letters.forEach(letter=>letter.classList.add('is-closed'));
+ copy.classList.add('is-opening');controls.classList.add('play-controls-pending');controls.inert=true;
+ root.classList.remove('play-entry-boot');
+ let index=0,timer=0,done=false;
  function finish(){
   if(done)return;
   done=true;clearTimeout(timer);
-  heading.textContent=text;
-  controls?.classList.remove('play-controls-pending');
-  if(controls)controls.inert=false;
+  letters.forEach(letter=>letter.classList.remove('is-closed'));
+  copy.classList.remove('is-opening');controls.classList.remove('play-controls-pending');controls.inert=false;
   document.removeEventListener('keydown',onKey);
   document.removeEventListener('visibilitychange',onVisibility);
   motion.removeEventListener('change',finish);
   window.removeEventListener('pagehide',finish);
+  window.removeEventListener('resize',finish);
  }
  function onKey(event){if(event.key==='Tab'||event.key==='Escape')finish();}
  function onVisibility(){if(document.hidden)finish();}
  function next(){
-  if(index===characters.length){finish();return;}
-  const span=characters[index++];span.classList.add('is-typed');
-  timer=setTimeout(next,/[,.!?]/.test(span.textContent)?90:span.textContent===' '?44:65);
+  if(index===letters.length){timer=setTimeout(finish,200);return;}
+  letters[index++].classList.remove('is-closed');timer=setTimeout(next,65);
  }
  document.addEventListener('keydown',onKey);
  document.addEventListener('visibilitychange',onVisibility);
  motion.addEventListener('change',finish);
  window.addEventListener('pagehide',finish);
- timer=setTimeout(next,100);
+ window.addEventListener('resize',finish);
+ // The letters are windows onto the painted sky, so open them once it is there.
+ (window.artReady||Promise.resolve()).then(()=>{if(!done)timer=setTimeout(next,100);});
 })();

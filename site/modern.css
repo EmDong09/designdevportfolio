@@ -200,10 +200,6 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .playground-page .pin-button{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
 .playground-page .pin-caption{padding:10px 0 0}
 
-#play-title .play-type-unit{visibility:hidden}
-#play-title .play-type-unit.is-typed{visibility:visible}
-@media(prefers-reduced-motion:reduce){#play-title .play-type-unit{visibility:visible}}
-
 /* Keep the portrait centered on Emily's face within the inline oval. */
 .capsule-portrait{background:#c7c8ce}
 .capsule-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
@@ -691,6 +687,6 @@ html,body{overflow-x:clip}
  /* Keep the old page up until the new one's pictures are ready (scripts/theme.mjs). The menu answers the click at once. */
  .page-holding::view-transition-old(*){animation-play-state:paused}
  .page-holding::view-transition-old(site-header){animation-play-state:running}
- .page-holding :is(.scene-hero,.scene-hero picture,.about-painting){transition:none}
+ .page-holding :is(.scene-hero,.scene-hero picture,.about-painting,.play-painting){transition:none}
 }
 @keyframes page-fade-out{to{opacity:0}}

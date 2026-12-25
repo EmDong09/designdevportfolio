@@ -1,0 +1,47 @@
+/* Playground hero, built like the home page: a line and the title cut out of the white top, with the winter painting below.
+   The painting and the sky behind the letters are one picture: 450 rows of extended sky, then Emily's painting. */
+.play-hero-frame{container-type:inline-size}
+.play-hero{
+ --edge:max(56px,calc(50cqw - 640px));--ink:#0b3354;
+ --pad:clamp(14px,3cqw,44px);--line:calc(clamp(23px,2cqw,29px)*1.25);--space:clamp(18px,2.35cqw,34px);--under:clamp(20px,2.1cqw,30px);
+ --letters:calc((100cqw - 2*var(--edge))*.13978);
+ --plate:calc(var(--pad) + var(--line) + var(--space) + var(--letters) + var(--under));
+ /* The painting fills the rest of the first screen, but always stays tall enough to show the valley. */
+ --screen:calc(100vh - var(--site-header-height));--screen:calc(100svh - var(--site-header-height));
+ --view:max(calc(var(--screen) - var(--plate)),clamp(320px,34cqw,1400px));
+ /* Rows of the painting left out above its top edge, and the scale: across the full width, or larger when the space is tall. */
+ --first:282;--scale:max(calc(100cqw/1500),calc(var(--view)/(1000 - var(--first))));
+ position:relative;isolation:isolate;height:calc(var(--plate) + var(--view));overflow:clip;background:var(--paper)}
+.play-painting{position:absolute;inset:0;overflow:clip;transition:opacity .4s ease}
+.play-painting img{position:absolute;left:calc(50% - var(--scale)*750);top:calc(var(--plate) - var(--scale)*(450 + var(--first)));display:block;width:calc(var(--scale)*1500);max-width:none;height:auto}
+/* A deeper blue behind the letters, easing into the painting's own sky. */
+.play-painting::after{content:'';position:absolute;inset:0;background:linear-gradient(#07639ae6 0,#0f70a8e0 calc(var(--plate)*.5),#1c7fb8db calc(var(--plate) - var(--under)),#4a9fd38c var(--plate),#6db1de4d calc(var(--plate) + var(--view)*.12),#94c6e81a calc(var(--plate) + var(--view)*.24),#fff0 calc(var(--plate) + var(--view)*.36))}
+.play-snow{position:absolute;z-index:1;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.play-snow.is-live{opacity:1}
+/* White until the painting is ready (art-ready.js), then it fades in whole. */
+.art-wait .play-painting,.art-wait .play-snow{opacity:0;transition:none}
+/* The white top: strips above, beside and below the letters, which are cut out of the plate between them. */
+.play-hero-copy{position:absolute;z-index:2;inset:0 0 auto;height:var(--plate);overflow:clip}
+.play-hero-copy::before,.play-hero-copy::after{content:'';position:absolute;inset:0 0 auto;background:var(--paper);height:calc(var(--pad) + var(--line) + var(--space) + 1px)}
+.play-hero-copy::after{inset:auto 0 0;height:calc(var(--under) + 1px)}
+.play-tagline{position:absolute;z-index:1;left:var(--edge);top:var(--pad);margin:0;font-size:calc(var(--line)/1.25);font-weight:500;line-height:var(--line);letter-spacing:-.015em;white-space:nowrap;color:var(--ink);transition:opacity .8s ease}
+.is-opening .play-tagline{opacity:0;transition:none}
+.play-cutout{position:absolute;left:var(--edge);top:calc(var(--pad) + var(--line) + var(--space));display:block;width:calc(100cqw - 2*var(--edge));height:var(--letters);overflow:visible}
+.play-cutout-stack{display:none}
+.play-plate{fill:var(--paper)}
+/* In the mask, black opens a letter and white keeps it closed. */
+.play-hero .hero-letter{fill:#000;transition:fill .28s ease}
+.play-entry-boot .play-hero .hero-letter,.play-hero .hero-letter.is-closed{fill:#fff;transition:none}
+@container (max-width:1000px){.play-hero{--edge:32px}}
+/* Phones stack the title on two lines, like the name on the home page. */
+@container (max-width:700px){
+ .play-hero{--edge:22px;--pad:14px;--line:calc(clamp(14px,4cqw,19px)*1.25);--space:12px;--under:22px;--letters:calc((100cqw - 44px)*.51718);--first:226;--view:min(102cqw,560px)}
+ .play-tagline{letter-spacing:-.02em}
+ .play-cutout-line{display:none}
+ .play-cutout-stack{display:block}
+}
+
+/* The navigation blends into the hero, then gets its line once the page scrolls, as on the home page. */
+.playground-page .header.wrap{border-bottom-color:transparent;transition:border-bottom-color .2s ease}
+.playground-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
+@media(prefers-reduced-motion:reduce){.playground-page .header.wrap,.play-hero .hero-letter,.play-painting,.play-snow,.play-tagline{transition:none}}

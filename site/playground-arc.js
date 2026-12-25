@@ -25,7 +25,7 @@
   const clipHeight=parseFloat(viewport.parentElement.style.getPropertyValue('--arc-content-height'))||height;
   cards.forEach((card,i)=>{
    const travel=(phase+itemOffsets[i])%loopSpan;
-   // Follow the lower U-shaped arc; the return pass stays above the navigation.
+   // Follow the lower U-shaped arc; the return pass is hidden.
    const progress=curveProgress(Math.min(travel,2)-.5);
    const x=width/2+rx*Math.cos(progress*Math.PI);
    const y=baseY+ry*Math.sin(progress*Math.PI);
@@ -34,10 +34,10 @@
    const angle=Math.atan2(-ry*Math.cos(theta),rx*Math.sin(theta))*180/Math.PI;
    card.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%) rotate(${angle}deg)`;
    // The image's bottom-center is the path anchor. Clipping, rather than fading,
-   // hides each artwork as it returns above the navigation.
+   // hides each artwork as it leaves at the sides.
    const radians=angle*Math.PI/180,w=cardHeight*ratios[i];
    const corners=[[-w/2,0],[w/2,0],[-w/2,-cardHeight],[w/2,-cardHeight]].map(([cx,cy])=>({x:x+cx*Math.cos(radians)-cy*Math.sin(radians),y:y+cx*Math.sin(radians)+cy*Math.cos(radians)}));
-   const visible=travel<2&&Math.max(...corners.map(p=>p.y))>0&&Math.min(...corners.map(p=>p.y))<clipHeight&&Math.max(...corners.map(p=>p.x))>0&&Math.min(...corners.map(p=>p.x))<width;
+   const visible=travel<2&&progress>=0&&progress<=1&&Math.max(...corners.map(p=>p.y))>0&&Math.min(...corners.map(p=>p.y))<clipHeight&&Math.max(...corners.map(p=>p.x))>0&&Math.min(...corners.map(p=>p.x))<width;
    card.style.visibility=visible?'visible':'hidden';
    card.inert=!visible;
    card.setAttribute('aria-hidden',String(card.inert));
@@ -58,13 +58,11 @@
  function resize(){
   width=viewport.clientWidth;height=viewport.clientHeight;
   cardHeight=Math.max(90,Math.min(275,width*.215));
-  rx=width*.58;
-  const textInset=width<600?56:72;
-  const pathInset=width<600?104:128;
-  const originalBase=-Math.max(30,cardHeight*.25);
-  const archBottom=originalBase+pathInset+Math.max(width*.32,cardHeight+180-originalBase);
-  // Both upper ends continue behind navigation, with a single smooth dip between them.
-  baseY=-Math.max(40,cardHeight*.35);
+  // Wide enough that artwork enters and leaves past the screen's edges.
+  rx=width/2+cardHeight*1.12;
+  // A shallow dip below the painting; the return pass stays hidden.
+  const archBottom=width<600?270:Math.max(400,cardHeight*1.62);
+  baseY=cardHeight*.12;
   ry=archBottom-baseY;
   arcTable=[{theta:-Math.PI/2,distance:0}];arcLength=0;
   let last={x:0,y:-ry};
@@ -78,8 +76,6 @@
    arcLength+=Math.hypot(point.x-last.x,point.y-last.y)*innerScale;
    arcTable.push({theta,distance:arcLength});last=point;
   }
-  viewport.parentElement.style.setProperty('--arc-heading-top',(20+textInset)+'px');
-  viewport.parentElement.style.setProperty('--arc-control-top',(108+textInset)+'px');
   viewport.parentElement.style.setProperty('--arc-content-height',(archBottom+80)+'px');
   // Fit each pair using its actual nearest corners and edges throughout the curve.
   // Solve spacing on resize only, so positions never nudge or shuffle during motion.
@@ -112,6 +108,8 @@
   const minimumGap=18;
   function clear(delta,firstWidth,secondWidth){
    for(let p=-.5;p<=1.5-delta;p+=.008){
+    // Only pairs on the visible lower half need the gap.
+    if(curveProgress(p)<.04||curveProgress(p+delta)>.96)continue;
     const a=polygon(p,firstWidth),b=polygon(p+delta,secondWidth);
     // Fully off-screen artwork does not need to reserve visible gallery space.
     const onScreen=poly=>Math.max(...poly.map(p=>p[1]))>0&&Math.min(...poly.map(p=>p[1]))<archBottom+80&&Math.max(...poly.map(p=>p[0]))>0&&Math.min(...poly.map(p=>p[0]))<width;
