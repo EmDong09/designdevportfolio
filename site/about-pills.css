@@ -1,6 +1,5 @@
 /* Layout only: the capsules inherit the homepage's border, rim, and shadow. */
-.about-landing{position:relative;display:grid;grid-template-columns:55% 45%;min-height:max(480px,calc(100svh - var(--site-header-height) - 240px));isolation:isolate}
-.about-pill-stage{position:absolute;left:55%;top:0;bottom:0;width:45%;overflow:hidden;pointer-events:none}
+.about-pill-stage{position:relative;overflow:hidden;pointer-events:none}
 .about-pill-stage .about-pill-body{position:absolute;left:0;top:0;width:var(--physics-width,220px);height:var(--physics-height,120px);visibility:hidden;transform-origin:center;--hover-tilt:3deg}
 .about-pill-stage .about-pill-body:nth-child(2){--hover-tilt:-3deg}
 .about-pill-stage .about-physics-pill{display:block;width:100%;height:100%;margin:0;vertical-align:initial;transform:rotate(0deg);transform-origin:center;transition:transform .25s ease}
@@ -9,20 +8,12 @@
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.about-pill-stage.is-settled .about-pill-body:hover .about-physics-pill{animation:about-pill-jiggle .55s ease-in-out}}
 @media(prefers-reduced-motion:reduce){.about-pill-stage .about-physics-pill{transition:none}}
 .about-pill-stage .about-pill-fill{position:absolute;inset:0;display:block;width:100%;height:100%;background:var(--pill-fill);object-fit:cover}
-.about-landing-copy{grid-column:1;align-self:center;width:100%;max-width:690px;padding:64px clamp(28px,5vw,90px) 64px clamp(32px,4vw,72px)}
-.about-landing-copy h1{font-family:var(--display);font-size:clamp(46px,5vw,70px);font-weight:400;letter-spacing:-2.5px;line-height:1.08;margin:0 0 28px}
-.about-landing-copy .about-lead{font-size:20px;line-height:1.6;margin:0 0 22px;max-width:none}
-.about-landing-copy .intro-paragraphs p{font-size:14px;line-height:1.9;margin:0 0 16px;max-width:none}
-@media(max-width:760px){.about-landing{display:flex;flex-direction:column;min-height:0}.about-landing-copy{order:0;max-width:620px;padding:42px 24px 24px;margin:auto}.about-landing-copy h1{font-size:48px}.about-landing-copy .about-lead{font-size:18px}.about-pill-stage{order:1;position:relative;left:0;top:auto;bottom:auto;width:100%;height:460px}.about-landing-copy .intro-paragraphs p{font-size:13px}}
 
-/* The heading types first; supporting text and remaining sections fade in together. */
-.about-is-typing .about-type-unit{visibility:hidden}
-.about-is-typing .about-type-unit.is-typed{visibility:visible}
 .about-page .about-entry-target{opacity:1;transition:opacity .8s ease}
 .about-page .about-entry-follow{transition-delay:.8s}
 .about-page.about-entry-pending .about-entry-target{opacity:0;transition:none}
 .about-page.about-entry-instant .about-entry-target{transition:none}
-@media(prefers-reduced-motion:reduce){.about-page .about-entry-target{opacity:1;transition:none}.about-is-typing .about-type-unit{visibility:visible}}
+@media(prefers-reduced-motion:reduce){.about-page .about-entry-target{opacity:1;transition:none}}
 
 /* Hover may wobble briefly, but must return to the actual supported resting pose. */
 @keyframes about-pill-jiggle{0%,100%{transform:rotate(0deg)}30%{transform:rotate(var(--hover-tilt))}65%{transform:rotate(calc(var(--hover-tilt)*-.6))}85%{transform:rotate(calc(var(--hover-tilt)*.25))}}
@@ -81,8 +72,5 @@
 .about-pill-body:nth-child(2) img.about-pill-fill{object-position:50% 44%}
 .about-pill-body:nth-child(3) img.about-pill-fill{object-position:50% 73%}
 
-/* Match the introduction's text inset and narrow the involvement cards with it. */
-@media(min-width:761px){.about-page .campus-section{padding-inline:clamp(32px,4vw,72px)}}
-@media(max-width:760px){.about-page .campus-section{width:min(calc(100% - 48px),572px);padding-inline:0}}
 /* The white logo panel needs an edge on the white page. */
 .campus-logo-panel[data-organization="mae-magazine"]{outline:1px solid var(--line);outline-offset:-1px}

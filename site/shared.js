@@ -31,9 +31,9 @@
  });
 }
 
-// The home navigation gets its bottom line as soon as the page scrolls.
+// The home and About navigation gets its bottom line as soon as the page scrolls.
 {
- const header=document.querySelector('.home-page .header');
+ const header=document.querySelector('.home-page .header,.about-page .header');
  if(header){
   const update=()=>header.classList.toggle('is-scrolled',window.scrollY>0);
   update();

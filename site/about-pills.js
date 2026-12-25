@@ -23,22 +23,15 @@
   cancelAnimationFrame(frame);frame=0;scene.settle();paint();
  }
  function resize(){
-  const narrow=matchMedia('(max-width: 760px)').matches;
-  stage.style.top=narrow?'auto':'0px';
-  const w=stage.clientWidth,h=stage.clientHeight;
-  const copy=document.querySelector('.about-landing-copy');
-  const copyRect=copy.getBoundingClientRect(),stageRect=stage.getBoundingClientRect();
-  const pileHeight=Math.min(275,w*.48)*.46*pills.length;
-  const floorY=narrow?h-8:copyRect.top-stageRect.top+copyRect.height/2+pileHeight/2;
-  const nextFloor=Math.min(h-8,Math.max(pileHeight+8,floorY));
+  const narrow=matchMedia('(max-width: 700px)').matches;
+  const w=stage.clientWidth,h=stage.clientHeight,nextFloor=h-8;
   if(!w||!h||(w===width&&h===height&&Math.abs(nextFloor-landingFloor)<1))return;
   landingFloor=nextFloor;
   const first=!started;started=true;width=w;height=h;
   cancelAnimationFrame(frame);scene?.dispose();
   stage.classList.remove('is-settled');
   pills.forEach(pill=>pill.style.visibility='hidden');
-  // Center the settled three-pill stack beside the measured text block.
-  scene=window.createAboutPillScene(window.Matter,w,h,first&&!motion.matches?Math.random:()=>.5,landingFloor);
+  scene=window.createAboutPillScene(window.Matter,w,h,first&&!motion.matches?Math.random:()=>.5,landingFloor,!narrow);
   pills.forEach((pill,i)=>{pill.style.setProperty('--physics-width',scene.sizes[i].width+'px');pill.style.setProperty('--physics-height',scene.sizes[i].height+'px');});
   lastTime=0;accumulator=0;
   if(motion.matches||!first)finish();else frame=requestAnimationFrame(tick);
@@ -50,6 +43,8 @@
   else if(scene&&!scene.settled()&&!frame)frame=requestAnimationFrame(tick);
  });
  window.addEventListener('pagehide',()=>{if(scene)finish();});
- const observer=new ResizeObserver(resize);observer.observe(stage);observer.observe(document.querySelector('.about-landing-copy'));resize();
- document.fonts?.ready.then(resize);
+ const observer=new ResizeObserver(resize);
+ // Wait until the row scrolls into view, so the drop is seen.
+ const seen=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){seen.disconnect();observer.observe(stage);}},{threshold:.35});
+ seen.observe(stage);
 })();

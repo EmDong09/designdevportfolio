@@ -24,10 +24,8 @@ window.portfolioContent.about = {
     {id:'pill-2',src:'/assets/about-pill-mirror.webp',alt:'Emily wearing a cap in a mirror',fill:'#d4c8df'},
     {id:'pill-3',src:'/assets/about-pill-chinatown.webp',alt:'Emily in a lantern-lined Chinatown street',fill:'#aebfc0'}
   ],
-  lead: 'I’m an undergraduate at the University of Michigan pursuing a BA in Art & Design and a BSI in User Experience Design.',
-  paragraphs: [
-    'I started in fine arts, working in drawing and painting, but wanted to explore how I could use my creativity to solve problems alongside people with different perspectives. That led me to graphic and UI/UX design, where I can help make everyday experiences more enjoyable, inclusive, and intuitive. I still design like an artist, with a close eye on color and composition, but I back it up with research and strategy so the work solves a real problem.'
-  ],
+  degrees: ['BSI in User Experience Design','BA in Art & Design'],
+  bio: 'I started in fine arts, then expanded into graphic and UI/UX design to bring my creativity to the digital experiences people use. I still design like an artist, with a close eye on color and composition, and I use research and other people’s perspectives to make my work more enjoyable and intuitive.',
   placeholderNotice: 'This page is taking shape; some details are placeholders.',
   images: [
     {src: null, alt: '', caption: 'Portrait coming soon', width: 720, height: 900},

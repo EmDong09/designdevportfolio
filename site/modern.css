@@ -260,15 +260,6 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 /* Keep homepage case-study previews more compact. */
 .home-page .project-preview>div,.home-page .project-preview>.aspect-thumbnail{aspect-ratio:1.5}
 
-.about-landing-copy h1,.about-landing-copy .about-lead,.about-landing-copy .intro-paragraphs p{color:#171717}
-
-/* A shared page frame connects the introduction and centered journal. */
-@media(min-width:761px){
- .about-landing,.life-journal,.about-page .campus-section{width:min(calc(100% - 112px),var(--max));margin-inline:auto}
- .about-landing-copy{position:relative;top:16px;margin-left:0;padding:64px 32px 64px 0;max-width:none}
- .about-pill-stage{margin-left:-36px}
-}
-
 /* Aspect carries its thumbnail identity into the case-study hero. */
 .case-page .case-banner::before{display:none}
 .case-page .case-banner-art{filter:none;background:#070e22}
@@ -309,15 +300,12 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 
 /* Readable body copy across the portfolio, independent of headings and labels. */
 .home-page .project-description,.work-page .project-description{font-size:16px;line-height:1.75}
-.about-page .about-landing-copy .intro-paragraphs p{font-size:16px;line-height:1.85}
-.about-page .about-landing-copy .about-lead{font-size:21px}
 .about-page .campus-description{font-size:15px;line-height:1.85}
 .about-page .campus-role{font-size:15px}
 .case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary{font-size:16px;line-height:1.85}
 .work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:16px;line-height:1.85}
 @media(max-width:700px){
- .home-page .project-description,.work-page .project-description,.about-page .about-landing-copy .intro-paragraphs p,.case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary,.work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:15px}
- .about-page .about-landing-copy .about-lead{font-size:19px}
+ .home-page .project-description,.work-page .project-description,.case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary,.work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:15px}
  .about-page .campus-description,.about-page .campus-role{font-size:14px}
 }
 

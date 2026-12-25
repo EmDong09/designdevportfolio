@@ -1,18 +1,21 @@
 // Pure scene construction shared by the browser controller and physics validation.
-window.createAboutPillScene=(Matter,width,height,random=Math.random,floorY=height*.76+20)=>{
+window.createAboutPillScene=(Matter,width,height,random=Math.random,floorY=height*.76+20,row=false)=>{
  const {Engine,Bodies,Body,Composite,Sleeping,Query}=Matter;
  const engine=Engine.create({enableSleeping:true,positionIterations:12,velocityIterations:10});
  engine.gravity.y=.48;engine.gravity.scale=.001;
  // One shared size for all three capsules; only their drop positions and angles vary.
- const PILL_WIDTH=Math.min(275,width*.48),PILL_HEIGHT=PILL_WIDTH*.46;
+ // A row spreads them across the stage; otherwise they land in one pile.
+ const PILL_WIDTH=row?Math.min(400,width*.3):Math.min(275,width*.48),PILL_HEIGHT=PILL_WIDTH*.46;
  const sizes=Array.from({length:3},()=>({width:PILL_WIDTH,height:PILL_HEIGHT}));
- const drops=[{x:.55,angle:-4},{x:.55,angle:5},{x:.55,angle:-3}];
+ const places=row?[.15,.5,.85]:[.55,.55,.55];
+ const drops=[-4,5,-3].map((angle,i)=>({x:places[i],angle}));
  const bodies=Array(3).fill(null),quietTimes=Array(3).fill(0);let time=0,next=0,nextDrop=0;
  Composite.add(engine.world,[
   Bodies.rectangle(width/2,floorY+50,width+200,100,{isStatic:true,friction:.3,frictionStatic:.4}),
   Bodies.rectangle(-50,height/2,100,height+2000,{isStatic:true,friction:.3,frictionStatic:.4}),
   Bodies.rectangle(width+50,height/2,100,height+2000,{isStatic:true,friction:.3,frictionStatic:.4})
  ]);
+ const home=i=>Math.max(PILL_WIDTH/2+4,Math.min(width-PILL_WIDTH/2-4,width*drops[i].x));
  function spawn(index){
   const r=PILL_HEIGHT/2,segment=(PILL_WIDTH-PILL_HEIGHT)/2,vertices=[];
   for(let i=0;i<=16;i++){const a=-Math.PI/2+i*Math.PI/16;vertices.push({x:segment+r*Math.cos(a),y:r*Math.sin(a)});}
@@ -44,6 +47,8 @@ window.createAboutPillScene=(Matter,width,height,random=Math.random,floorY=heigh
    body.torque-=excess*body.inertia*.0002;
   }
   Engine.update(engine,dt);
+  // In a row each capsule bounces and rocks in its own place, so the gaps stay even.
+  if(row)bodies.forEach((body,i)=>{if(body&&!body.isSleeping){Body.setPosition(body,{x:home(i),y:body.position.y});Body.setVelocity(body,{x:0,y:body.velocity.y});}});
   // Freeze only supported bodies that have stayed quiet for half a second.
   // Matter can still wake an earlier pill when a later one lands on it.
   bodies.forEach((body,index)=>{
