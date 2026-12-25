@@ -9,8 +9,8 @@
  const random=(low,high)=>low+Math.random()*(high-low);
  const sprites=new Image();
  let leaves=[],view,scale=1,ratio=1,time=0,last=0,frame=0,ready=false,onScreen=true;
- // How hard the wind blows at a spot, from 0 to 1.
- function gust(t,x,y){const q=t+OPENING-x*.0021+y*.0006,g=.5+.5*Math.sin(q*.62+1.1*Math.sin(q*.27));return g*g;}
+ // How hard the wind blows at a spot, from 0 to 1. Gusts last about 3.5 seconds, with lulls of 2 to 3.5 seconds between them.
+ function gust(t,x,y){const q=t+OPENING-x*.0021+y*.0006,p=q*.85+.6*Math.sin(q*.31)-.1,g=.5+.5*Math.sin(p+.35*Math.cos(p));return g*g;}
  function resize(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
   ratio=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
@@ -54,7 +54,7 @@
    p.swing+=(1.5+1.3*wind)*t;p.roll+=(.35+2.1*wind)*t;p.angle+=p.turn*(.25+1.6*wind)*t;
    const [ax,ay]=spread(p),weave=62*Math.max(0,1-p.age/9)*Math.sin(p.swing*.9+p.start*2);
    const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*ax);
-   const goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-p.home)*.12+75*ay+weave;
+   const goY=p.weight-75*wind+16*calm*Math.cos(p.swing*2)-(p.y-p.home)*.12+75*ay+weave;
    const ease=Math.min(1,dt*2);
    p.vx+=(goX-p.vx)*ease;p.vy+=(goY-p.vy)*ease;p.x+=p.vx*t;p.y+=p.vy*t;
    if(p.x-p.length>view.w){leaves[i]=enter(p);return;}

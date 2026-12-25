@@ -52,7 +52,7 @@ if(petal>0.){vec4 k=texture2D(map,uv)*petal;gl_FragColor=vec4((k.a-(k.a-k.rgb)*(
 vec2 edge=smoothstep(vec2(0.),vec2(.03),uv)*smoothstep(vec2(0.),vec2(.03),1.-uv);
 float m=texture2D(mask,uv).g*breeze*edge.x*edge.y;
 // The same gusts as in gust() below, a moment later. Everything leans one way and eases back, instead of rippling.
-float q=t-.45-p.x*.0021+p.y*.0006,g=.5+.5*sin(q*.62+1.1*sin(q*.27)),a=g*g;
+float q=t-.45-p.x*.0021+p.y*.0006,w=q*.85+.6*sin(q*.31)-.1,g=.5+.5*sin(w+.35*cos(w)),a=g*g;
 vec2 d=vec2(a+.16*(.3+a)*sin(q*2.3+p.y*.004),.18*a);
 vec2 s=uv-d*m/art;vec3 c=texture2D(map,s).rgb;
 // Swap the painted clouds for the same clouds further along, except behind flowers and near the horizon.
@@ -131,7 +131,8 @@ gl_FragColor=vec4(c,1.);}`;
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
  }
  // How hard the wind blows at a spot, from 0 to 1. Gusts roll in from the left with uneven lulls between them.
- function gust(t,x,y){const q=t+OPENING-x*.0021+y*.0006,g=.5+.5*Math.sin(q*.62+1.1*Math.sin(q*.27));return g*g;}
+ // Gusts last about 3.5 seconds, with lulls of 2 to 3.5 seconds between them: the cosine hurries the wind through each lull.
+ function gust(t,x,y){const q=t+OPENING-x*.0021+y*.0006,p=q*.85+.6*Math.sin(q*.31)-.1,g=.5+.5*Math.sin(p+.35*Math.cos(p));return g*g;}
  // Turn the blossom list into a small bendable grid per petal, back to front.
  const GRID=5;
  function arrange(){
@@ -203,7 +204,7 @@ gl_FragColor=vec4(c,1.);}`;
    const [apartX,apartY]=spread(p);
    // At first each petal also weaves along its own curve, so they do not all set off in one straight line.
    const weave=62*Math.max(0,1-p.age/9)*Math.sin(p.swing*.9+p.start*2);
-   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-92*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+(p.home>view.sky&&p.y<view.sky+p.length*.5?45:0)+75*apartY+weave;
+   const goX=Math.max(8,(24+205*wind)*p.near+30*calm*Math.cos(p.swing)+110*apartX),goY=p.weight-75*wind+16*calm*Math.cos(p.swing*2)-(p.y-home)*.12+(p.home>view.sky&&p.y<view.sky+p.length*.5?45:0)+75*apartY+weave;
    // Air drag: speed catches up with the wind over about half a second.
    const drag=Math.min(1,dt*2);p.vx+=(goX-p.vx)*drag;p.vy+=(goY-p.vy)*drag;
    p.x+=p.vx*step;p.y+=p.vy*step;
