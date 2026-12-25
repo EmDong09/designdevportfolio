@@ -10,7 +10,7 @@ await cp(new URL('../node_modules/matter-js/LICENSE',import.meta.url),new URL('.
 const homePath=new URL('../site/index.html',import.meta.url);
 let home=await readFile(homePath,'utf8');
 home=home.replace(/<header\b[\s\S]*?<\/header>/,headerFor());
-const footer=await readFile(new URL('./templates/shared-footer.html',import.meta.url),'utf8');
+const footer=(await readFile(new URL('./templates/shared-footer.html',import.meta.url),'utf8')).trim();
 home=/<footer\b/.test(home)?home.replace(/<footer\b[\s\S]*?<\/footer>/,footer):home.replace('</main>',`</main>${footer}`);
 const typingRevision=createHash('sha256').update(await readFile(new URL('../site/hero-typewriter.js',import.meta.url))).digest('hex').slice(0,12);
 home=home.replace(/src="\/hero-typewriter\.js[^"]*"/,`src="/hero-typewriter.js?v=${typingRevision}"`);

@@ -19,7 +19,8 @@ const url = value => {
 };
 // Reuse the existing homepage shell to avoid a separate navigation/footer design.
 const header=headerFor('about');
-const footer=await readFile(`${root}scripts/templates/shared-footer.html`,'utf8');
+// The same footer as every page, with the autumn painting's treetops and a few of its leaves in place of the blossoms.
+const footer=(await readFile(`${root}scripts/templates/shared-footer.html`,'utf8')).replace('/assets/footer-garden.webp','/assets/about/footer-trees.webp');
 // The title artwork: ABOUT ME cut out of a white plate, in the same letters as the name on the home page.
 const title=(await readFile(`${root}scripts/templates/about-title.html`,'utf8')).trim();
 const flipbook=await readFile(`${root}scripts/templates/about-flipbook.html`,'utf8');
