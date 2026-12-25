@@ -7,6 +7,7 @@ const SPREADS = [
  '/assets/journal/spread-12.webp',
  '/assets/journal/spread-06.webp',
  '/assets/journal/spread-05.webp',
+ '/assets/journal/spread-14.webp',
  '/assets/journal/spread-07.webp',
  '/assets/journal/spread-08.webp',
  '/assets/journal/spread-09.webp',
@@ -15,8 +16,10 @@ const SPREADS = [
 ];
 // Both page halves share a crop so each photograph stays continuous across the spine.
 const SPREAD_FOCAL_POINTS = [
- '0% 50%', '62% 50%', '50% 60%', '50% 60%', '50% 62%', '58% 50%', '50% 62%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
+ '0% 50%', '62% 50%', '50% 60%', '50% 60%', '50% 62%', '58% 50%', '50% 62%', '50% 50%', '95% 50%', '50% 50%', '50% 50%', '50% 65%', '50% 50%'
 ];
+// The book opens here, however many spreads sit on either side.
+const MIDDLE_SPREAD = SPREADS.indexOf('/assets/journal/spread-06.webp');
 (()=>{
  const root=document.querySelector('[data-flipbook]');
  if(!root||!SPREADS.length)return;
@@ -31,7 +34,7 @@ const SPREAD_FOCAL_POINTS = [
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  const mobile=matchMedia('(max-width: 767px)');
  const cache=new Map(),loaded=new Set(),leaves=[],hinges=[];
- let index=Math.floor((SPREADS.length-1)/2),busy=false,started=false,ready=false,suppressClickUntil=0,gesture=null;
+ let index=MIDDLE_SPREAD,busy=false,started=false,ready=false,suppressClickUntil=0,gesture=null;
  const valid=value=>value>=0&&value<SPREADS.length;
  function load(value){
   if(!valid(value))return Promise.resolve(false);
@@ -227,7 +230,7 @@ const SPREAD_FOCAL_POINTS = [
   }
  }
  // Reopening the book always starts from the middle.
- root.addEventListener('journal-middle',()=>{if(busy||!ready)return;index=Math.floor((SPREADS.length-1)/2);paint();neighbors();syncControls();});
+ root.addEventListener('journal-middle',()=>{if(busy||!ready)return;index=MIDDLE_SPREAD;paint();neighbors();syncControls();});
  // The book starts out closed, so measure its pages again once it is open.
  if(window.ResizeObserver)new ResizeObserver(()=>{if(!busy)fan();}).observe(root);
  fan();syncControls();start();
