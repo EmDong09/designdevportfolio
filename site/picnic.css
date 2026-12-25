@@ -13,7 +13,7 @@
 .picnic-item.is-low{filter:drop-shadow(calc(3*var(--u)) calc(4*var(--u)) calc(2*var(--u)) #10182866) drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(6*var(--u)) #1018283d)}
 .picnic-item.is-tall{filter:drop-shadow(calc(4*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #1018286b) drop-shadow(calc(10*var(--u)) calc(13*var(--u)) calc(10*var(--u)) #10182847)}
 
-.picnic-loose img{display:block;width:100%;height:auto}
+.picnic-item>img{display:block;width:100%;height:auto;transform:rotate(calc(var(--turn,0deg) + var(--spin,0deg)))}
 @media(max-width:1180px){.picnic-loose.is-far{display:none}}
 @media(max-width:915px){.picnic-loose{display:none}}
 
@@ -36,15 +36,14 @@
 .polaroid-logo.is-wide img{width:60cqw;height:auto}
 
 /* A soft warm edge marks what can be picked up: the book and the polaroids. It sits behind each piece, cut to the
-   piece's painted outline. The polaroids' edge stays still; on the book a brighter
-   light runs around it with a fading tail: a turning wedge of --light. */
-.glow{--edge:#f3dcb8;--light:#fbc487;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
+   piece's painted outline, and brightens and fades slowly in place. */
+.glow{--edge:#f3dcb8;--light:#f9cb95;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
 .picnic-book .glow{left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);height:calc(772/652*100%)}
 .polaroid-card .glow{left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%)}
-.glow::before{content:'';position:absolute;inset:0;background:var(--edge);opacity:.6;transition:opacity .3s}
-.glow i{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;background:conic-gradient(transparent 50%,var(--light) 94%,transparent);animation:glow-trail 5s linear infinite}
-.polaroid .glow::before{opacity:.85}
-@keyframes glow-trail{to{transform:rotate(1turn)}}
+.glow::before,.glow::after{content:'';position:absolute;inset:0}
+.glow::before{background:var(--edge);opacity:.5;transition:opacity .3s}
+.glow::after{background:var(--light);opacity:0;animation:glow-pulse 1.9s ease-in-out infinite alternate}
+@keyframes glow-pulse{to{opacity:.85}}
 .picnic-book[data-out] .glow{opacity:0}
 
 .polaroid:focus-visible{outline:0;z-index:5}
@@ -146,4 +145,4 @@
 }
 /* A phone on its side has no room above the text, so the close button moves to the corner. */
 @media(min-width:701px) and (max-height:480px){.card-area .picnic-close{position:absolute;top:0;right:0;margin:0}}
-@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow i{display:none}.glow::before{opacity:1}}
+@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow::after{animation:none}.glow::before{opacity:1}}
