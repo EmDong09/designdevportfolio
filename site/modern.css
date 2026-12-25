@@ -628,6 +628,11 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 @media(prefers-reduced-motion:reduce){.home-page .header.wrap{transition:none}}
 .scene-hero{--hero-ink:#32134d;position:relative;width:100%;height:calc(100vh - var(--site-header-height));height:calc(100svh - var(--site-header-height));min-height:440px;padding:0;overflow:hidden;background:#b9a4ea}
 .scene-hero .hero-still,.scene-hero .hero-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
+/* White until the painting is ready (art-ready.js), then it fades in whole. */
+.scene-hero,.scene-hero picture{transition:background-color .4s ease,opacity .4s ease}
+.art-wait .scene-hero{background:var(--paper);transition:none}
+.art-wait .scene-hero picture,.art-wait .scene-hero .hero-canvas{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){.scene-hero,.scene-hero picture{transition:none}}
 /* Keep these positions in step with ART in hero-scene.js. */
 .scene-hero .hero-still{object-fit:cover;object-position:50% 80%}
 @media(min-aspect-ratio:1/1){.scene-hero .hero-still{object-position:50% 75%}}
@@ -675,3 +680,14 @@ footer.site-footer.wrap{padding-bottom:0}
 @media(max-width:700px){.footer-garden{margin-top:-18px}.footer-garden img{height:144px;object-position:0 0}}
 /* Always-visible scrollbars make 100vw slightly wider than the page; clip it so nothing scrolls sideways. */
 html,body{overflow-x:clip}
+
+/* Moving between pages: a short crossfade instead of a hard cut, while the header stays still. Browsers without this simply switch. */
+/* The switch that turns this on is inline in each page's head (scripts/theme.mjs), so it is known before the first paint. */
+@media(prefers-reduced-motion:no-preference){
+ .header.wrap{view-transition-name:site-header}
+ ::view-transition-group(*){animation-duration:.25s}
+ /* The old page fades out on top of the new one. The browser's own animation adds the two together, which flashes too bright. */
+ ::view-transition-old(*){z-index:1;mix-blend-mode:normal;animation:page-fade-out .25s ease both}
+ ::view-transition-new(*){animation:none;mix-blend-mode:normal}
+}
+@keyframes page-fade-out{to{opacity:0}}

@@ -38,5 +38,6 @@
  motion.addEventListener('change',onMotion);
  window.addEventListener('pagehide',onExit);
  window.addEventListener('resize',onExit);
- timer=setTimeout(next,100);
+ // The letters are windows onto the painted sky, so open them once it is there.
+ (window.artReady||Promise.resolve()).then(()=>{if(!done)timer=setTimeout(next,100);});
 })();

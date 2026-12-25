@@ -22,7 +22,9 @@
  const description=document.querySelector('.modern-hero .hero-description');
  description?.classList.add('hero-description-pending');
  // Fade the header's contents, not the header: its surface must match the hero band from the first frame.
- const restOfPage=[...document.querySelectorAll('.home-page > .header > *, .home-page #projects > .project, .home-page > footer'),...(subtitle?[subtitle]:[])];
+ // Coming from another page here, the header is already on screen, so it stays put.
+ const fromSite=document.documentElement.classList.contains('from-site');
+ const restOfPage=[...document.querySelectorAll(`${fromSite?'':'.home-page > .header > *, '}.home-page #projects > .project, .home-page > footer`),...(subtitle?[subtitle]:[])];
  restOfPage.forEach(element=>element.classList.add('home-entry-target'));
  document.body.classList.add('home-entry-pending');
  function revealPage(){
@@ -132,5 +134,6 @@
  window.addEventListener('resize',finish,{once:true});
  motion.addEventListener?.('change',onMotion);
  window.addEventListener('pagehide',finish,{once:true});
- timer=setTimeout(typeNext,100);
+ // The letters are windows onto the painting, so open them once it is there.
+ (window.artReady||Promise.resolve()).then(()=>{if(!complete)timer=setTimeout(typeNext,100);});
 })();

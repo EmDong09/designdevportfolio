@@ -96,7 +96,7 @@
  }
  sprites.onload=()=>{
   resize();if(!view)return;
-  scatter();ready=true;draw();update();
+  scatter();ready=true;draw();canvas.classList.add('is-live');update();
   new ResizeObserver(()=>{resize();draw();}).observe(canvas);
  };
  sprites.src='/assets/about/leaves.webp';
