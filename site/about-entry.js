@@ -6,9 +6,9 @@
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  if(!units.length||motion.matches){document.documentElement.classList.remove('about-entry-boot');return;}
  units.forEach(letter=>letter.classList.add('is-closed'));
- const targets=[...copy.querySelectorAll('.about-lead,.about-bio'),...document.querySelectorAll('.about-next'),...document.querySelectorAll('.life-journal,.campus-section,.about-page > footer')];
+ const targets=[...copy.querySelectorAll('.about-lead,.about-bio'),...document.querySelectorAll('.about-next'),...document.querySelectorAll('.picnic,.about-page > footer')];
  targets.forEach(target=>target.classList.add('about-entry-target'));
- document.querySelectorAll('.life-journal,.campus-section,.about-page > footer').forEach(target=>target.classList.add('about-entry-follow'));
+ document.querySelectorAll('.picnic,.about-page > footer').forEach(target=>target.classList.add('about-entry-follow'));
  document.body.classList.add('about-entry-pending');
  document.documentElement.classList.remove('about-entry-boot');
  let index=0,timer=0,done=false;

@@ -47,13 +47,8 @@
 /* Photo pills drop into a row of their own; on phones they pile up. */
 .about-photos{position:relative;width:min(calc(100% - 112px),1280px);margin:clamp(20px,3vw,40px) auto clamp(36px,5vw,64px)}
 .about-photos .about-pill-stage{position:relative;width:100%;height:calc(min(400px,30cqw)*.46 + 44px)}
-
-/* The sections below share the hero's page edges and navy accents. */
-.about-page .life-journal,.about-page .campus-section{width:min(calc(100% - 112px),1280px);max-width:none;padding-inline:0;margin-inline:auto}
-.about-page .campus-section h2,.about-page .life-journal h2{color:#0c2f5e}
-.about-page .campus-role{color:#0c2f5e;border-color:#b9d3ee}
-@media(max-width:1000px){.about-photos,.about-page .life-journal,.about-page .campus-section{width:calc(100% - 64px)}}
-@media(max-width:700px){.about-photos,.about-page .life-journal,.about-page .campus-section{width:calc(100% - 44px)}.about-photos .about-pill-stage{height:290px}}
+@media(max-width:1000px){.about-photos{width:calc(100% - 64px)}}
+@media(max-width:700px){.about-photos{width:calc(100% - 44px)}.about-photos .about-pill-stage{height:290px}}
 
 /* A small arrow at the bottom of the first screen shows there is more below. It leaves as soon as the page scrolls. */
 .about-next{position:absolute;z-index:3;left:50%;top:calc(100vh - var(--site-header-height) - 72px);top:calc(100svh - var(--site-header-height) - 72px);width:48px;height:48px;margin-left:-24px;border-radius:50%}

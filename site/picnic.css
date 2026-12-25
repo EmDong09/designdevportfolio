@@ -1,0 +1,99 @@
+/* The picnic on the About page. The stage is Emily's drawing: 1840x1400 wide, or 1000x1700 upright on phones. */
+.picnic{--navy:#0c2f5e;padding:clamp(36px,3.4vw,52px) 0 clamp(48px,7vw,104px);overflow:hidden}
+.picnic-hint{position:relative;z-index:1;margin:0 24px clamp(16px,2vw,28px);text-align:center;color:var(--navy);font-family:var(--body-font,Arial);font-size:17px;line-height:1.5}
+.picnic-stage{position:relative;container-type:inline-size;width:min(94vw,1240px,max(860px,calc((100svh - 150px)*1.314)));aspect-ratio:1840/1400;margin:max(-64px,-4.6vw) auto 0}
+@media(max-width:915px){.picnic-stage{width:94vw}}
+.picnic-stage>*{--u:calc(100cqw/1840);position:absolute}
+.picnic-cloth{left:calc(257/1840*100%);top:calc(158/1400*100%);width:calc(1320/1840*100%);pointer-events:none;user-select:none}
+.picnic-cloth img{display:block;width:100%;height:auto}
+.picnic-item{left:calc(var(--x)/1840*100%);top:calc(var(--y)/1400*100%);width:calc(var(--w)/1840*100%);height:auto;pointer-events:none;user-select:none}
+
+/* One light, from the upper left like the shadows painted on the polaroids. Each piece has a dark edge where it
+   touches the cloth and a softer cast shadow that reaches further the thicker the piece is. */
+.picnic-item.is-flat{filter:drop-shadow(calc(2*var(--u)) calc(3*var(--u)) calc(1.5*var(--u)) #1018285c) drop-shadow(calc(3*var(--u)) calc(4*var(--u)) calc(4*var(--u)) #10182838)}
+.picnic-item.is-low{filter:drop-shadow(calc(3*var(--u)) calc(4*var(--u)) calc(2*var(--u)) #10182866) drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(6*var(--u)) #1018283d)}
+.picnic-item.is-tall{filter:drop-shadow(calc(4*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #1018286b) drop-shadow(calc(10*var(--u)) calc(13*var(--u)) calc(10*var(--u)) #10182847)}
+
+.picnic-book,.polaroid{border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+.picnic-book{left:calc(884/1840*100%);top:calc(355/1400*100%);width:calc(477/1840*100%);aspect-ratio:477/652;filter:drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #10182873) drop-shadow(calc(13*var(--u)) calc(15*var(--u)) calc(13*var(--u)) #10182852)}
+.picnic-book img{display:block;width:100%;height:auto}
+.picnic-book[data-out] img{visibility:hidden}
+.picnic-book:focus-visible{outline:3px solid #1a5fb4;outline-offset:4px}
+
+/* The polaroids are the drawing's own pixels in the drawing's own place. A raised one swaps to the same paper
+   without the shadow painted on its neighbours. */
+.polaroid{left:calc(var(--x)/1840*100%);top:calc(var(--y)/1400*100%);width:calc(var(--w)/1840*100%);aspect-ratio:var(--w)/var(--h);pointer-events:none}
+.polaroid-card{position:absolute;inset:0;display:block}
+.polaroid-card>img{position:absolute;inset:0;width:100%;height:100%}
+.polaroid-raised{visibility:hidden;filter:drop-shadow(4px 6px 9px #10182838)}
+.is-raised .polaroid-raised{visibility:visible}
+.is-raised .polaroid-rest{visibility:hidden}
+.polaroid-paper{position:absolute;left:50%;top:50%;width:calc(var(--pw)/var(--w)*100%);height:calc(var(--ph)/var(--h)*100%);transform:translate(-50%,-50%) rotate(var(--tilt));container-type:size;pointer-events:auto}
+.polaroid-logo{position:absolute;display:grid;place-items:center}
+.polaroid-logo img{display:block;max-width:none;width:auto;height:42cqw}
+.polaroid-logo.is-wide img{width:60cqw;height:auto}
+.polaroid-team{position:absolute;inset:0;opacity:0;transition:opacity .25s}
+.polaroid-team img{position:absolute;object-fit:cover}
+.polaroid[data-out]{visibility:hidden}
+.polaroid:focus-visible{outline:0;z-index:5}
+.polaroid:focus-visible .polaroid-paper{outline:3px solid #1a5fb4;outline-offset:4px}
+.polaroid-shadows{left:calc(450/1840*100%);top:calc(380/1400*100%);width:calc(540/1840*100%);height:auto;pointer-events:none;transition:opacity .3s}
+.picnic-stage:has(.polaroid[data-out]) .polaroid-shadows{opacity:0}
+@media(hover:hover){
+ .picnic-book:hover,.polaroid:hover{transform:scale(1.07)}
+ .polaroid:hover{z-index:5}
+ .polaroid:hover .polaroid-raised{visibility:visible}
+ .polaroid:hover .polaroid-rest{visibility:hidden}
+ .polaroid:hover .polaroid-team{opacity:1}
+}
+
+/* Opened: the page fades back and the chosen piece comes forward. */
+.picnic-view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden}
+.picnic-view::backdrop{background:none}
+.picnic-view [hidden]{display:none!important}
+.picnic-veil{position:absolute;inset:0;background:#fffffff0;opacity:0;transition:opacity .4s}
+.picnic-view.is-on .picnic-veil{opacity:1}
+.picnic-close{position:absolute;z-index:20;top:20px;right:max(20px,calc(50vw - 640px));display:flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid #b9d3ee;border-radius:99px;background:#fff;color:var(--navy);font:500 16px/1 var(--body-font,Arial);cursor:pointer;opacity:0;transition:opacity .3s}
+.picnic-view.is-open .picnic-close{opacity:1}
+
+.book-area{position:absolute;inset:76px 0 24px;display:flex;flex-direction:column;justify-content:center;opacity:0;transition:opacity .22s}
+.book-area.is-half,.book-area.is-shown{opacity:1}
+.book-area .journal-orbit{padding:0 0 28px;--journal-available-height:calc(100svh - 190px)}
+.book-area .journal-orbit .journal-frame{width:min(62vw,calc(var(--journal-available-height)*1.2));outline-offset:8px}
+.book-area .journal-stack,.book-area .journal-progress{transition:opacity .3s}
+/* While the cover swings, only the right-hand page is there. */
+.book-area.is-half .journal-stack,.book-area.is-half .journal-spread>.journal-left,.book-area.is-half .journal-progress,.book-area.is-half .journal-spine{opacity:0}
+.book-area.is-half .journal-spread{background:none;box-shadow:none}
+.fly{position:absolute;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;pointer-events:none;will-change:transform;z-index:10}
+.fly>i{position:absolute;inset:0;backface-visibility:hidden;background:#8a4b12;border-radius:3px 10px 10px 3px;overflow:hidden;box-shadow:0 18px 36px #26324126}
+.fly>i img{position:absolute;inset:0;width:100%;height:100%}
+.fly>i.back{transform:rotateY(180deg);border-radius:12px 0 0 12px}
+.fly>i.back img{width:200%;max-width:none;object-fit:cover}
+
+.card-area{position:absolute;inset:76px 24px 24px;display:flex;align-items:center;justify-content:center;gap:clamp(32px,5vw,72px);overflow:auto}
+.card-slot{position:relative;flex:none;width:min(38vw,400px,calc((100svh - 140px)*.9));aspect-ratio:1}
+@supports(overflow-clip-margin:40px){.card-slot{overflow:clip;overflow-clip-margin:40px}}
+.card-slot .polaroid-card{inset:auto;width:calc(var(--w)/var(--pw)*100%);aspect-ratio:var(--w)/var(--h);left:calc(50% - var(--w)/var(--pw)*50%);top:calc(50% - var(--h)/var(--pw)*50%)}
+.card-text{max-width:430px;color:var(--navy);font-family:var(--body-font,Arial);opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s}
+.is-open .card-text{opacity:1;transform:none}
+.card-text h3{margin:0 0 16px;font-family:var(--display);font-weight:400;font-size:clamp(30px,3vw,40px);line-height:1.1;letter-spacing:-1px}
+.card-text h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.card-text ul{list-style:none;margin:0 0 18px;padding:0;font-size:17px;line-height:1.6}
+.card-text li span{color:#44658c}
+.card-text p{margin:0;font-size:17px;line-height:1.65;color:#2c3440}
+
+/* Phones: the blanket stands upright and runs off both sides, never stretched. */
+@media(max-width:700px){
+ .picnic-hint{font-size:16px}
+ .picnic-stage{aspect-ratio:1000/1700;width:100vw;margin-top:0}
+ .picnic-stage>*{--u:calc(100cqw/770)}
+ .picnic-cloth{left:-14%;top:calc(40/1700*100%);width:128%}
+ .picnic-item,.polaroid{left:calc(var(--mx)/1000*100%);top:calc(var(--my)/1700*100%);width:calc(var(--mw)/1000*100%)}
+ .picnic-book{left:23%;top:calc(95/1700*100%);width:52%}
+ .polaroid-shadows{left:13.505%;top:calc(792.05/1700*100%);width:72.9%}
+ .card-area{flex-direction:column;justify-content:safe center;gap:28px;inset:72px 22px 16px}
+ .card-slot{width:min(66vw,calc(46svh*.9))}
+ .card-text p,.card-text ul{font-size:16px}
+ .book-area .journal-orbit .journal-frame{width:min(80vw,calc((100svh - 190px)*.6))}
+}
+@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}}

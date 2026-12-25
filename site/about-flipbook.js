@@ -226,5 +226,7 @@ const SPREAD_FOCAL_POINTS = [
    ready=true;paint();neighbors();syncControls();
   }
  }
+ // The book starts out closed, so measure its pages again once it is open.
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(!busy)fan();}).observe(root);
  fan();syncControls();start();
 })();
