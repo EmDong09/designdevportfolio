@@ -1,6 +1,6 @@
 /* About hero: the title is cut out of a white plate so the sky shows through, beside the autumn painting.
-   The letters have the same shapes and height as the name on the home page, easing down only on very short windows so the text still fits. */
-.about-hero{--top:20px;--below:40px;--edge:max(56px,calc(50cqw - 640px));--page:min(calc(100cqw - 112px),1280px);--gutter:48px;--title:max(var(--page)*.45,min(var(--page)*.5862,(100svh - 300px)*1.98));--ink:#0c2f5e;display:flow-root;position:relative;isolation:isolate;overflow:clip;background:var(--paper)}
+   The letters have the same shapes as the name on the home page. Title and text fill one half, the painting the other. */
+.about-hero{--top:20px;--below:40px;--edge:max(56px,calc(50cqw - 640px));--gutter:48px;--title:calc(50cqw - var(--edge) - var(--gutter));--ink:#0c2f5e;display:flow-root;position:relative;isolation:isolate;overflow:clip;background:var(--paper)}
 .about-hero-frame{container-type:inline-size}
 .about-hero-copy{position:relative;width:calc(var(--edge) + var(--title) + var(--gutter));margin-bottom:var(--below);padding-top:var(--top)}
 .about-title{position:relative;padding-left:var(--edge)}
@@ -15,19 +15,19 @@
 .about-painting img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
 .about-leaves{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;clip-path:inset(var(--top) 0 var(--below));pointer-events:none}
 /* The last line sits just inside the painting's bottom edge, so its descenders do not hang below. */
-.about-hero-text{position:relative;z-index:2;margin-top:-1px;padding:clamp(34px,8svh,72px) var(--gutter) 10px var(--edge);background:var(--paper)}
+.about-hero-text{position:relative;z-index:2;margin-top:-1px;padding:clamp(36px,6.5svh,60px) var(--gutter) 10px var(--edge);background:var(--paper)}
 .about-hero-text p{max-width:var(--title);margin:0;text-box:trim-both cap alphabetic}
-.about-hero-text .about-lead{font-size:clamp(17px,calc(var(--title)*.0345),26px);font-weight:500;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
+.about-hero-text .about-lead{font-size:clamp(17px,calc(var(--title)*.0425),26px);font-weight:500;line-height:1.35;letter-spacing:-.01em;color:var(--ink)}
 .about-hero-text .about-degree{white-space:nowrap}
 .about-hero-text .about-dot{display:inline-block;width:.24em;height:.24em;margin:0 .5em;border-radius:50%;background:currentColor;vertical-align:.24em}
-.about-hero-text .about-bio{margin-top:clamp(22px,3.4svh,30px);font-size:clamp(16px,calc(var(--title)*.028),21px);line-height:1.6;color:#23272f;text-wrap:pretty}
+.about-hero-text .about-bio{margin-top:clamp(22px,3.4svh,30px);font-size:clamp(16px,calc(var(--title)*.0355),21px);line-height:1.6;color:#23272f;text-wrap:pretty}
 @supports not (text-box:trim-both cap alphabetic){.about-hero-text .about-lead{margin-block:-.3em}.about-hero-text .about-bio{margin-block:calc(clamp(22px,3.4svh,30px) - .15em) -.45em}}
-@container (max-width:1000px){.about-hero{--edge:32px;--page:calc(100cqw - 64px);--gutter:32px}}
+@container (max-width:1000px){.about-hero{--edge:32px;--gutter:32px}}
 @container (max-width:900px){.about-hero-text .about-degree{display:block}.about-hero-text .about-dot{display:none}}
 @container (max-width:700px){
- .about-hero{--edge:22px;--page:calc(100cqw - 44px);--title:var(--page);--gutter:22px;--top:4px;--below:0px;display:flex;flex-direction:column;min-height:calc(100svh - var(--site-header-height))}
+ .about-hero{--edge:22px;--title:calc(100cqw - 44px);--gutter:22px;--top:4px;--below:0px;display:flex;flex-direction:column;min-height:calc(100svh - var(--site-header-height))}
  .about-hero-copy{width:100%}
- .about-hero-text{padding-block:36px 26px}
+ .about-hero-text{padding-block:32px 26px}
  .about-painting{position:relative;inset:auto;order:1;flex:1 0 300px}
  .about-painting img{position:absolute;inset:0;object-position:62% 100%}
  .about-hero-text .about-lead{font-size:19px}
