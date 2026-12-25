@@ -16,8 +16,9 @@
  position:relative;isolation:isolate;height:calc(var(--plate) + var(--view));overflow:clip;background:var(--paper)}
 .play-painting{position:absolute;inset:0;overflow:clip;transition:opacity .4s ease}
 .play-painting img{position:absolute;left:calc(50% - var(--scale)*750);top:calc(var(--plate) - var(--scale)*(450 + var(--first)));display:block;width:calc(var(--scale)*1500);max-width:none;height:auto}
-/* A deeper blue behind the letters, easing into the painting's own sky. */
-.play-painting::after{content:'';position:absolute;inset:0;background:linear-gradient(#07639ae6 0,#0f70a8e0 calc(var(--plate)*.5),#1c7fb8db calc(var(--plate) - var(--under)),#4a9fd38c var(--plate),#6db1de4d calc(var(--plate) + var(--view)*.12),#94c6e81a calc(var(--plate) + var(--view)*.24),#fff0 calc(var(--plate) + var(--view)*.36))}
+/* The letters show the painting carrying on above its crop. A tint, multiplied so the brushwork stays visible, makes them readable:
+   the lavender of the painting's upper sky, easing to the blue at the crop and gone before the valley. */
+.play-painting::after{content:'';position:absolute;inset:0;--end:calc(var(--plate) - var(--under));mix-blend-mode:multiply;background:linear-gradient(#b48ad4 0,#b48ad4 calc(var(--end) - var(--letters)),#9c98dd calc(var(--end) - var(--letters)*.5),#82a6e1 var(--end),#90b5e9 var(--plate),#b3d0f5 calc(var(--plate) + var(--view)*.12),#dceafb calc(var(--plate) + var(--view)*.24),#fff calc(var(--plate) + var(--view)*.36))}
 /* The flare in the painting's sky: a brighter copy of just that light (780 by 550 of the painting's rows, from 520 across and 250 down), fading in and out. */
 .play-flare{position:absolute;left:calc(50% - var(--scale)*230);top:calc(var(--plate) + var(--scale)*(250 - var(--first)));display:block;width:calc(var(--scale)*780);max-width:none;height:auto;opacity:0;pointer-events:none;animation:play-flare 2.6s ease-in-out infinite alternate;animation-play-state:paused}
 .play-flare.is-live{animation-play-state:running}
