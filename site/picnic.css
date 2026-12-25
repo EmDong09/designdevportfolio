@@ -35,26 +35,25 @@
 .polaroid-logo img{display:block;max-width:none;width:auto;height:42cqw}
 .polaroid-logo.is-wide img{width:60cqw;height:auto}
 
-/* A soft gold edge marks what can be picked up: the book and the polaroids. It sits behind each piece. */
-.picnic-book .book-glow,.picnic-book .glow-trail{position:absolute;left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);max-width:none}
-.picnic-book .glow-trail{height:calc(772/652*100%)}
-.polaroid-card>.polaroid-glow{position:absolute;inset:auto;left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%);max-width:none}
-.book-glow,.polaroid-glow{opacity:.5;transition:opacity .3s}
-/* A light runs around that edge with a fading tail: a turning wedge of gold, seen only through the glow's own shape. */
-.glow-trail{display:block;opacity:1;pointer-events:none;transition:opacity .3s;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat}
-.glow-trail i{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;background:conic-gradient(#ffb30000 50%,#ffb300b3 80%,#ffa800 94%,#ffa80000);animation:glow-trail 5s linear infinite}
-.polaroid[data-involvement="atlas-digital"] .glow-trail i{animation-delay:-1.4s}
-.polaroid[data-involvement="mae-magazine"] .glow-trail i{animation-delay:-2.7s}
-.polaroid[data-involvement="michigan-daily"] .glow-trail i{animation-delay:-3.9s}
+/* A soft warm edge marks what can be picked up: the book and the polaroids. It sits behind each piece, cut to the
+   piece's painted outline. A brighter light runs around it with a fading tail: a turning wedge of --light. */
+.glow{--edge:#f3dcb8;--light:#fbc487;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
+.picnic-book .glow{left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);height:calc(772/652*100%)}
+.polaroid-card .glow{left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%)}
+.glow::before{content:'';position:absolute;inset:0;background:var(--edge);opacity:.6;transition:opacity .3s}
+.glow i{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;margin:-85% 0 0 -85%;background:conic-gradient(transparent 50%,var(--light) 94%,transparent);animation:glow-trail 5s linear infinite}
+.polaroid[data-involvement="atlas-digital"] .glow i{animation-delay:-1.4s}
+.polaroid[data-involvement="mae-magazine"] .glow i{animation-delay:-2.7s}
+.polaroid[data-involvement="michigan-daily"] .glow i{animation-delay:-3.9s}
 @keyframes glow-trail{to{transform:rotate(1turn)}}
-.picnic-book[data-out] :is(.book-glow,.glow-trail){opacity:0}
+.picnic-book[data-out] .glow{opacity:0}
 
 .polaroid:focus-visible{outline:0;z-index:5}
 .polaroid:focus-visible .polaroid-paper{outline:3px solid #1a5fb4;outline-offset:4px}
 .polaroid-shadows{left:calc(450/1840*100%);top:calc(380/1400*100%);width:calc(540/1840*100%);height:auto;pointer-events:none}
 @media(hover:hover){
  .picnic-book:hover,.polaroid:hover{transform:scale(1.07);z-index:5}
- .picnic-book:hover .book-glow,.polaroid:hover .polaroid-glow{opacity:1}
+ :is(.picnic-book,.polaroid):hover .glow::before{opacity:1}
  .polaroid:hover .polaroid-raised{visibility:visible}
  .polaroid:hover .polaroid-rest{visibility:hidden}
 }
@@ -148,4 +147,4 @@
 }
 /* A phone on its side has no room above the text, so the close button moves to the corner. */
 @media(min-width:701px) and (max-height:480px){.card-area .picnic-close{position:absolute;top:0;right:0;margin:0}}
-@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow-trail{display:none}.book-glow,.polaroid-glow{opacity:.8}}
+@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow i{display:none}.glow::before{opacity:1}}
