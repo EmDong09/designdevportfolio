@@ -19,9 +19,11 @@
 
 .picnic-book,.polaroid{border:0;background:none;padding:0;margin:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .picnic-book{left:calc(884/1840*100%);top:calc(355/1400*100%);width:calc(477/1840*100%);aspect-ratio:477/652}
-.picnic-book .book-closed{position:relative;filter:drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #10182873) drop-shadow(calc(13*var(--u)) calc(15*var(--u)) calc(13*var(--u)) #10182852)}
+/* The book's shadow lies under its glow, and lifts as the glow brightens, so the light is never grayed. */
+.picnic-book .book-closed{position:relative}
+.picnic-book .book-shadow{position:absolute;inset:0;animation:glow-lift 1.5s ease-in-out infinite alternate;filter:drop-shadow(calc(5*var(--u)) calc(6*var(--u)) calc(3*var(--u)) #10182873) drop-shadow(calc(13*var(--u)) calc(15*var(--u)) calc(13*var(--u)) #10182852)}
 .picnic-book img{display:block;width:100%;height:auto}
-.picnic-book[data-out] .book-closed{visibility:hidden}
+.picnic-book[data-out] :is(.book-closed,.book-shadow){visibility:hidden}
 .picnic-book:focus-visible{outline:3px solid #1a5fb4;outline-offset:4px}
 
 /* The polaroids are the drawing's own pixels in the drawing's own place. A raised one swaps to the same paper
@@ -43,6 +45,7 @@
 .glow::before,.glow::after{content:'';position:absolute;inset:0}
 .glow::before{background:var(--edge);opacity:.25;transition:opacity .3s}
 .glow::after{background:var(--light);opacity:0;animation:glow-pulse 1.5s ease-in-out infinite alternate}
+@keyframes glow-lift{to{opacity:.25}}
 @keyframes glow-pulse{to{opacity:var(--peak,1)}}
 .picnic-book .glow{--light:#ffee94}
 .polaroid .glow{--peak:.6}
@@ -147,4 +150,4 @@
 }
 /* A phone on its side has no room above the text, so the close button moves to the corner. */
 @media(min-width:701px) and (max-height:480px){.card-area .picnic-close{position:absolute;top:0;right:0;margin:0}}
-@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow::after{animation:none}.glow::before{opacity:1}}
+@media(prefers-reduced-motion:reduce){.picnic *{transition:none!important}.glow::after,.picnic-book .book-shadow{animation:none}.glow::before{opacity:1}}
