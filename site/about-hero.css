@@ -44,18 +44,6 @@
 .about-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
 @media(prefers-reduced-motion:reduce){.about-page .header.wrap,.about-hero .hero-letter,.about-painting,.about-leaves{transition:none}}
 
-
-/* A small arrow at the bottom of the first screen shows there is more below. It leaves as soon as the page scrolls. */
-.about-next{position:absolute;z-index:3;left:50%;top:calc(100vh - var(--site-header-height) - 72px);top:calc(100svh - var(--site-header-height) - 72px);width:48px;height:48px;margin-left:-24px;border-radius:50%}
-.about-next span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgb(255 255 255/.88);color:var(--ink);animation:about-next-bob 2.4s ease-in-out infinite}
-.about-next:hover span{background:#fff}
-.about-next svg{width:24px;height:24px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.about-page .header.is-scrolled~main .about-next{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
-@keyframes about-next-bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
-@media(prefers-reduced-motion:reduce){.about-next span{animation:none}.about-page .header.is-scrolled~main .about-next{transition:none}}
-/* On very short screens the text already runs to the bottom edge, so the arrow would cover it. */
-@media(max-height:550px),(max-width:700px) and (max-height:620px){.about-next{display:none}}
-
 /* The copy and the sections below fade in once the title has opened. */
 .about-page .about-entry-target{opacity:1;transition:opacity .8s ease}
 .about-page .about-entry-follow{transition-delay:.8s}

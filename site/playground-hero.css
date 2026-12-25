@@ -48,6 +48,13 @@
  .play-cutout-stack{display:block}
 }
 
+/* The same arrow as on the About page, at the bottom of the first screen, or of the painting when that ends sooner.
+   It appears with the line above the title, and the Pause button stops it too. */
+.play-hero .page-next{top:calc(min(var(--screen),var(--plate) + var(--view)) - 72px);transition:opacity .8s ease}
+.play-hero-copy.is-opening~.page-next{opacity:0;transition:none}
+.playground-page:has([data-arc-pause][aria-pressed="true"]) .page-next span{animation-play-state:paused}
+.gallery-section{scroll-margin-top:-20px}
+
 /* The navigation blends into the hero, then gets its line once the page scrolls, as on the home page. */
 .playground-page .header.wrap{border-bottom-color:transparent;transition:border-bottom-color .2s ease}
 .playground-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
