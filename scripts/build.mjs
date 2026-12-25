@@ -1,6 +1,6 @@
 import {headerFor} from './header.mjs';
 import {readFile,writeFile,cp,mkdir,rm,readdir} from 'node:fs/promises';
-import {themeLink,pageFade} from './theme.mjs';
+import {themeLink,withoutPageFade} from './theme.mjs';
 import {createHash} from 'node:crypto';
 // Home is hand-authored; secondary pages are generated from the shared shell/content.
 const homePath=new URL('../site/index.html',import.meta.url);
@@ -11,8 +11,8 @@ home=/<footer\b/.test(home)?home.replace(/<footer\b[\s\S]*?<\/footer>/,footer):h
 const typingRevision=createHash('sha256').update(await readFile(new URL('../site/hero-typewriter.js',import.meta.url))).digest('hex').slice(0,12);
 home=home.replace(/src="\/hero-typewriter\.js[^"]*"/,`src="/hero-typewriter.js?v=${typingRevision}"`);
 home=home.replace(/<link rel="stylesheet" href="https:\/\/use\.typekit\.net\/liy1aeu\.css(?:\?[^\"]*)?">/g,'');
-home=home.replaceAll(pageFade,'');
-home=home.replace(/<link rel="stylesheet" href="\/?modern\.css[^\"]*">/g,'').replace('</head>',`${themeLink}</head>`);
+home=withoutPageFade(home);
+home=home.replace(/<link rel="stylesheet" href="\/?modern\.css[^\"]*">/g,'').replace('</head>',()=>`${themeLink}</head>`);
 await writeFile(homePath,home);
 for(const name of ['about','work','playground','case-studies'])await import(`./build-${name}.mjs`);
 console.log('Updated the shared modern theme across the portfolio.');

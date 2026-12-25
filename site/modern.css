@@ -688,5 +688,9 @@ html,body{overflow-x:clip}
  /* The old page fades out on top of the new one. The browser's own animation adds the two together, which flashes too bright. */
  ::view-transition-old(*){z-index:1;mix-blend-mode:normal;animation:page-fade-out .25s ease both}
  ::view-transition-new(*){animation:none;mix-blend-mode:normal}
+ /* Keep the old page up until the new one's pictures are ready (scripts/theme.mjs). The menu answers the click at once. */
+ .page-holding::view-transition-old(*){animation-play-state:paused}
+ .page-holding::view-transition-old(site-header){animation-play-state:running}
+ .page-holding :is(.scene-hero,.scene-hero picture,.about-painting){transition:none}
 }
 @keyframes page-fade-out{to{opacity:0}}

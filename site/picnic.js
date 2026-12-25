@@ -3,7 +3,7 @@
  const root=document.querySelector('.picnic');if(!root)return;
  const view=root.querySelector('.picnic-view'),close=view.querySelector('.picnic-close');
  const book=root.querySelector('.picnic-book'),bookArea=view.querySelector('.book-area'),cardArea=view.querySelector('.card-area');
- const slot=view.querySelector('.card-slot'),copy=view.querySelector('.card-text'),frame=view.querySelector('.journal-frame');
+ const slot=view.querySelector('.card-slot'),copy=view.querySelector('.card-text'),frame=view.querySelector('.journal-frame'),turned=frame.querySelector('.journal-stack-left');
  const still=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width: 767px)');
  let shut=null,busy=false;
  // Where the cover's four corners sit inside the drawn book (as shares of its width and height).
@@ -25,11 +25,10 @@
  }
  const coverArt=new Image();
  function bookCorners(){const r=book.getBoundingClientRect();return COVER.map(([x,y])=>[r.left+x*r.width,r.top+y*r.height]);}
- // The cover is a little larger than the pages, which rest tilted ten degrees toward the reader.
+ // The closed cover lies exactly on the right half of the open leather case.
  function coverCorners(){
-  const r=frame.getBoundingClientRect(),w=phone.matches?r.width:r.width/2,x=phone.matches?r.left:r.left+w,y=r.top+r.height/2;
-  const near=phone.matches?1:1600/(1600-w*Math.sin(Math.PI/18)),right=x+w*near+10,half=r.height/2*near+8;
-  return[[x,y-half],[right,y-half],[right,y+half],[x,y+half]];
+  const r=frame.querySelector('.book-board.is-right').getBoundingClientRect();
+  return[[r.left,r.top],[r.right,r.top],[r.right,r.bottom],[r.left,r.bottom]];
  }
  function show(area){
   bookArea.hidden=area!==bookArea;cardArea.hidden=area!==cardArea;area.append(close);
@@ -39,19 +38,22 @@
  }
  function done(from){view.classList.remove('is-on','is-open');view.close();const root=document.documentElement;root.style.overflow=root.style.paddingRight='';from.removeAttribute('data-out');from.focus({preventScroll:true});}
  function cover(){
-  const fly=document.createElement('div'),c=coverCorners(),w=c[1][0]-c[0][0],h=c[3][1]-c[0][1];
-  fly.className='fly';fly.style.width=w+'px';fly.style.height=h+'px';
+  const fly=document.createElement('div'),body=document.createElement('div'),c=coverCorners(),w=c[1][0]-c[0][0],h=c[3][1]-c[0][1];
+  fly.className='fly';body.className='fly is-body';for(const el of[fly,body]){el.style.width=w+'px';el.style.height=h+'px';}
   const drawn=book.querySelector('img').cloneNode(),r=book.getBoundingClientRect(),front=document.createElement('i'),back=document.createElement('i');
   drawn.style.cssText=`width:${r.width}px;height:${r.height}px;filter:${getComputedStyle(book).filter};transform:${unlay(w,h,COVER.map(([x,y])=>[x*r.width,y*r.height]))}`;
-  back.className='back';front.append(coverArt);fly.append(drawn,front,back);view.append(fly);
-  return{fly,flat:c,
+  back.className='back book-board is-left';front.append(coverArt);fly.append(front,back);body.append(drawn);view.append(body,fly);
+  // The thick spine and page edges draw in behind the leather case, instead of vanishing.
+  const settle=t=>{body.style.transformOrigin='100% 0';body.style.zIndex=4;body.style.opacity=t<1?1:0;
+   body.style.transform=`translate(${c[0][0]}px,${c[0][1]}px) scale(${1-.2*t},${1-.16*t})`;};
+  return{parts:[fly,body],
    // t runs from the drawn book on the blanket (0) to the flat closed cover (1).
-   move:(from,t)=>{fly.style.transformOrigin='0 0';fly.style.transform=lay(w,h,mix(from,c,t));back.style.visibility='hidden';
-    front.style.opacity=Math.min(1,t/.45);drawn.style.opacity=1-Math.min(1,Math.max(0,(t-.45)/.4));},
+   move:(from,t)=>{fly.style.transformOrigin=body.style.transformOrigin='0 0';fly.style.transform=body.style.transform=lay(w,h,mix(from,c,t));back.style.visibility='hidden';
+    front.style.opacity=Math.min(1,t/.45);body.style.opacity=1;body.style.zIndex=9;},
    // Swing on the spine, in the flipbook's own perspective. Once past upright it lies under the pages.
+   // The drawn thickness settles into the leather case while the cover lifts.
    swing:t=>{fly.style.transformOrigin='0 50%';fly.style.transform=`translate(${c[0][0]}px,${c[0][1]}px) perspective(1600px) rotateY(${-180*t}deg)`;
-    drawn.style.opacity=0;front.style.opacity=1;back.style.visibility='';fly.style.zIndex=t>.5?1:10;back.style.opacity=phone.matches?Math.max(0,2-2.4*t):1;},
-   fade:t=>{back.style.opacity=phone.matches?0:t;}};
+    settle(Math.min(1,t/.3));front.style.opacity=1;back.style.visibility='';fly.style.zIndex=t>.5?1:10;}};
  }
  // Loose leaves that flip over in quick succession and end on the open spread. Each one is a pair of facing photo halves.
  function riffle(count){
@@ -74,6 +76,8 @@
    }),
    remove:()=>leaves.forEach(({leaf})=>leaf.remove())};
  }
+ // The pages already turned gather on the left as the leaves land there.
+ const gather=(ms,end)=>{turned.style.opacity=Math.min(1,Math.max(0,(ms-end*.7)/(end*.3)));};
  const wait=(promise,ms)=>Promise.race([promise,new Promise(resolve=>setTimeout(resolve,ms))]);
  async function openBook(){
   if(busy)return;busy=true;if(!coverArt.src)coverArt.src='/assets/picnic/cover.webp';await wait(coverArt.decode().catch(()=>{}),1500);
@@ -82,22 +86,21 @@
   const c=cover(),pages=riffle(still.matches?0:5);pages.draw(0);c.move(from,0);book.setAttribute('data-out','');
   await run(650,t=>c.move(from,t));await wait(pages.ready,1500);
   bookArea.classList.add('is-half');
-  await run(pages.end,t=>{const ms=t*pages.end;c.swing(smooth(Math.min(1,ms/750)));pages.draw(ms);},t=>t);
-  bookArea.classList.replace('is-half','is-shown');pages.remove();
+  await run(pages.end,t=>{const ms=t*pages.end;c.swing(smooth(Math.min(1,ms/750)));pages.draw(ms);gather(ms,pages.end);},t=>t);
+  bookArea.classList.replace('is-half','is-shown');pages.remove();turned.style.opacity='';c.parts.forEach(el=>el.remove());
   view.classList.add('is-open');frame.focus({preventScroll:true});
-  const settled=run(300,t=>c.fade(1-t)).then(()=>c.fly.remove());busy=false;
+  busy=false;
   shut=async()=>{
-   if(busy||frame.getAttribute('aria-busy')==='true')return;busy=true;shut=null;await settled;view.classList.remove('is-open');
+   if(busy||frame.getAttribute('aria-busy')==='true')return;busy=true;shut=null;view.classList.remove('is-open');
    const b=cover(),leaves=riffle(still.matches?0:Math.max(1,Math.min(3,+frame.dataset.journalIndex||0)));
-   b.swing(1);b.fade(0);leaves.draw(leaves.end);await wait(leaves.ready,600);
+   b.swing(1);leaves.draw(leaves.end);await wait(leaves.ready,600);
    bookArea.classList.replace('is-shown','is-half');
-   await run(180,t=>b.fade(t));
-   await run(leaves.end*.8,t=>{const ms=(1-t)*leaves.end;b.swing(smooth(Math.min(1,ms/750)));leaves.draw(ms);},t=>t);
-   bookArea.classList.remove('is-half');leaves.remove();view.classList.remove('is-on');
+   await run(leaves.end*.8,t=>{const ms=(1-t)*leaves.end;b.swing(smooth(Math.min(1,ms/750)));leaves.draw(ms);gather(ms,leaves.end);},t=>t);
+   bookArea.classList.remove('is-half');leaves.remove();turned.style.opacity='';view.classList.remove('is-on');
    const to=bookCorners();await run(600,t=>b.move(to,1-t));
    // The polaroid that overlaps the book fades back in over it.
-   book.removeAttribute('data-out');await run(140,t=>{b.fly.style.opacity=1-t;});
-   done(book);b.fly.remove();busy=false;
+   book.removeAttribute('data-out');await run(140,t=>b.parts.forEach(el=>{el.style.opacity=1-t;}));
+   done(book);b.parts.forEach(el=>el.remove());busy=false;
   };
  }
  async function openCard(card){

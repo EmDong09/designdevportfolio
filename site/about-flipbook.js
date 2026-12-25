@@ -60,10 +60,10 @@ const SPREAD_FOCAL_POINTS = [
  function inFan(depth){return depth>=0&&depth<6;}
  function leafTransform(side,depth){
   const direction=side==='left'?-1:1;
-  const firstEdge=mobile.matches?7:Math.min(42,Math.max(18,(root.clientWidth||600)*.055));
+  const firstEdge=mobile.matches?7:Math.min(26,Math.max(10,(root.clientWidth||600)*.028));
   // Perspective compresses the exposed edge of each progressively deeper leaf.
   const distance=firstEdge*(1-Math.pow(.72,depth+1))/(1-.72);
-  const scale=.98*Math.pow(.955,Math.max(0,depth));
+  const scale=.99*Math.pow(.99,Math.max(0,depth));
   return `translateX(${direction*distance}px) translateZ(${-2*(depth+1)}px) rotateY(${-direction*(5+depth*2)}deg) scaleY(${scale})`;
  }
  // Each photo keeps its own physical page. Never replace a moving page's image
