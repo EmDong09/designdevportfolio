@@ -32,8 +32,6 @@
 .polaroid-logo{position:absolute;display:grid;place-items:center}
 .polaroid-logo img{display:block;max-width:none;width:auto;height:42cqw}
 .polaroid-logo.is-wide img{width:60cqw;height:auto}
-.polaroid-team{position:absolute;inset:0;opacity:0;transition:opacity .25s}
-.polaroid-team img{position:absolute;object-fit:cover}
 .polaroid[data-out]{visibility:hidden}
 .polaroid:focus-visible{outline:0;z-index:5}
 .polaroid:focus-visible .polaroid-paper{outline:3px solid #1a5fb4;outline-offset:4px}
@@ -44,7 +42,6 @@
  .polaroid:hover{z-index:5}
  .polaroid:hover .polaroid-raised{visibility:visible}
  .polaroid:hover .polaroid-rest{visibility:hidden}
- .polaroid:hover .polaroid-team{opacity:1}
 }
 
 /* Opened: the page fades back and the chosen piece comes forward. */
