@@ -37,13 +37,13 @@
 
 /* A soft warm edge marks what can be picked up: the book and the polaroids. It sits behind each piece, cut to the
    piece's painted outline, and brightens and fades slowly in place. */
-.glow{--edge:#f3dcb8;--light:#f9cb95;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
+.glow{--edge:#f3dcb8;--light:#ffc07d;position:absolute;display:block;pointer-events:none;-webkit-mask:var(--shape) 0 0/100% 100% no-repeat;mask:var(--shape) 0 0/100% 100% no-repeat;transition:opacity .3s}
 .picnic-book .glow{left:calc(-60/477*100%);top:calc(-60/652*100%);width:calc(597/477*100%);height:calc(772/652*100%)}
 .polaroid-card .glow{left:calc(-60/var(--w)*100%);top:calc(-60/var(--h)*100%);width:calc((var(--w) + 120)/var(--w)*100%);height:calc((var(--h) + 120)/var(--h)*100%)}
 .glow::before,.glow::after{content:'';position:absolute;inset:0}
-.glow::before{background:var(--edge);opacity:.5;transition:opacity .3s}
-.glow::after{background:var(--light);opacity:0;animation:glow-pulse 1.9s ease-in-out infinite alternate}
-@keyframes glow-pulse{to{opacity:.85}}
+.glow::before{background:var(--edge);opacity:.25;transition:opacity .3s}
+.glow::after{background:var(--light);opacity:0;animation:glow-pulse 1.5s ease-in-out infinite alternate}
+@keyframes glow-pulse{to{opacity:1}}
 .picnic-book[data-out] .glow{opacity:0}
 
 .polaroid:focus-visible{outline:0;z-index:5}
