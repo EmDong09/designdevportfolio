@@ -56,7 +56,7 @@
 .journal-page::after,.journal-face::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff70,inset 0 -2px 2px #17212d25}
 .journal-left::after{background:var(--journal-left-shade)}
 .journal-right::after{background:var(--journal-right-shade)}
-.journal-spine{z-index:2;width:4%;background:linear-gradient(90deg,transparent,#17212d12 25%,#17212d36 48%,#17212d42 50%,#ffffff24 56%,transparent);}
+.journal-spine{z-index:2;width:4%;background:linear-gradient(90deg,transparent,#17212d14 50%,transparent);}
 .journal-turn{z-index:3}
 .journal-crossfade{z-index:4}
 
@@ -100,7 +100,7 @@
 @media(prefers-reduced-motion:reduce){.journal-progress span{transition:none}}
 
 /* Keep gutter lighting continuous above the 3D leaf, including its last frame. */
-.journal-frame{--journal-left-shade:linear-gradient(90deg,#ffffff0a,transparent 12%,transparent 84%,#18222d0c 95%,#18222d24);--journal-right-shade:linear-gradient(90deg,#18222d22,#ffffff10 6%,transparent 18%,transparent 92%,#18222d0a)}
+.journal-frame{--journal-left-shade:linear-gradient(90deg,#ffffff0a,transparent 12%,transparent 90%,#18222d0d);--journal-right-shade:linear-gradient(90deg,#18222d0d,transparent 10%,transparent 92%,#18222d0a)}
 .journal-frame>.journal-spine{z-index:5;transform:translateX(-50%)}
 
 .journal-panel-shade{position:absolute;top:0;width:50cqw;height:100%;pointer-events:none}
