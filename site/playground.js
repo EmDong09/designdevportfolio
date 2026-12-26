@@ -6,11 +6,11 @@
  const total=+drift.style.getPropertyValue('--total');
  // The flock crosses the whole sky from right to left, behind the artworks and faster than they drift.
  const birds=drift.querySelector('.drift-birds');
- const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:80,speed:8.5};
+ const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:108,h:35,speed:8.5};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  // Everything is measured in the row's own unit, a hundredth of its height, so resizing never makes it jump.
  const SPEED=3.4;
- let flown=null,unit=1,offset=0,pace=1,last=0,frame=0,onScreen=true,hovering=false,drag=null,dragged=false;
+ let flown=null,unit=1,offset=0,pace=1,last=0,frame=0,onScreen=true,hovering=false,covered=false,drag=null,dragged=false;
  const wrap=(value,size)=>((value%size)+size)%size;
  const at=piece=>wrap(piece.x+offset+piece.w,total)-piece.w;
  function place(){for(const piece of pieces)piece.el.style.transform=`translate3d(${((at(piece)-piece.x)*unit).toFixed(2)}px,0,0)`;}
@@ -20,12 +20,12 @@
   // Ease to a stop under the pointer or keyboard focus, so a piece is easy to pick, then ease back in.
   const rest=hovering||drag||drift.querySelector(':focus-visible');
   pace+=((rest?0:1)-pace)*Math.min(1,step*5);
-  if(!drag){offset=wrap(offset+SPEED*pace*step,total);place();}
+  if(!drag&&!view.open){offset=wrap(offset+SPEED*pace*step,total);place();}
   time+=step;if(flown!==null)flown-=flock.speed*step;drawBirds();
   update();
  }
  function update(){
-  const run=!motion.matches&&onScreen&&!document.hidden&&!view.open;
+  const run=!motion.matches&&onScreen&&!document.hidden&&!covered;
   if(run&&!frame)frame=requestAnimationFrame(tick);
   if(!run){cancelAnimationFrame(frame);frame=0;last=0;}
  }
@@ -40,20 +40,20 @@
  // of 4 degrees (scripts/cut-birds.py makes them), and never stops flapping. RANGES holds how far each one's wings go down and up.
  const SPOTS=[[609,812],[640,808],[672,815],[676,836],[724,814],[726,844],[758,856],[773,816],[812,823],[842,851],[865,814],[909,844],[927,818],[933,876],[972,852],[1004,812],[1076,936],[1085,848],[1210,956],[1367,1015],[1416,1016]];
  const RANGES=[[-60,12],[-56,20],[-12,44],[-28,44],[-48,28],[-56,16],[-24,44],[-40,36],[-40,36],[-48,28],[-40,32],[-60,12],[-12,44],[-28,44],[-48,24],[-56,20],[-12,44],[-60,12],[-60,12],[-52,24],[-12,44]];
- const CELL=60,LEFT=598,TOP=798,SCALE=76/836,TURN=4,LOWEST=-60;
+ const CELL=60,LEFT=598,TOP=798,SCALE=.123,TURN=4,LOWEST=-60;
  const pen=birds.getContext('2d'),sheet=new Image();
  let time=0,ratio=1;
  const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1}));
  function sizeBirds(){
   ratio=Math.min(2,devicePixelRatio||1);
-  birds.width=Math.round(flock.w*unit*ratio);birds.height=Math.round(26*unit*ratio);drawBirds();
+  birds.width=Math.round(flock.w*unit*ratio);birds.height=Math.round(flock.h*unit*ratio);drawBirds();
  }
  function drawBirds(){
   if(!sheet.complete||!sheet.naturalWidth)return;
   if(!motion.matches){
-   // Begin in the open sky above the low artworks, or on a narrow screen with the leaders just coming in from the right.
+   // Begin with the leaders just coming in from the right.
    const width=drift.clientWidth/unit;
-   if(flown===null)flown=flock.x+flock.w/2<width?flock.x:width-20;
+   if(flown===null)flown=width-20;
    // Once the last bird has left, the flock comes back in on the right.
    if(flown<-flock.w)flown=width;
    birds.style.transform=`translate3d(${((flown-flock.x)*unit).toFixed(2)}px,${((1-Math.cos(time*.35))*2*unit).toFixed(2)}px,0)`;
@@ -101,21 +101,65 @@
   if(left<0||left+piece.w>width){offset=wrap((width-piece.w)/2-piece.x,total);place();}
  });
 
- // Open the whole artwork: the picture already on screen first, then the full-size one when it arrives.
+ // Open the whole artwork: it grows out of its place in the row, and shrinks back into it when it closes.
+ // It has its final size from the first frame, so nothing jumps when the full-size file replaces the row's picture.
  const image=view.querySelector('img'),title=view.querySelector('#art-view-title'),medium=view.querySelector('.art-view-medium');
- let opener=null;
- pieces.forEach(({button})=>button.addEventListener('click',event=>{
+ const extras=[view.querySelector('figcaption'),view.querySelector('.art-view-close')];
+ let opener=null,moves=[],closing=false;
+ function play(element,frames,options){const move=element.animate(frames,{fill:'both',...options});moves.push(move);return move;}
+ function stopMoves(){moves.forEach(move=>move.cancel());moves=[];}
+ // The keyframe that puts the large picture exactly over a box on screen. Scaled evenly, so the art never stretches.
+ function over(box,home,border){
+  const scale=box.width/home.width;
+  return {transform:`translate(${box.left+box.width/2-home.left-home.width/2}px,${box.top+box.height/2-home.top-home.height/2}px) scale(${scale})`,boxShadow:`0 0 0 ${border/scale}px #fff`};
+ }
+ const HOME={transform:'none',boxShadow:'0 0 0 0 #fff'},EASE='cubic-bezier(.3,.75,.2,1)';
+ pieces.forEach(({el,button})=>button.addEventListener('click',async event=>{
   if(dragged&&event.detail){dragged=false;return;}
+  if(view.open)return;
   const study=window.portfolioContent.playground.studies.find(item=>item.id===button.dataset.studyId),thumb=button.querySelector('img');
-  opener=button;title.textContent=study.title;medium.textContent=study.medium||'';
-  image.alt=study.alt;image.width=study.width;image.height=study.height;image.src=thumb.currentSrc||thumb.src;
-  const full=new Image();full.src=study.src;
-  full.decode().then(()=>{if(view.open&&opener===button)image.src=study.src;}).catch(()=>{});
-  view.showModal();document.body.classList.add('dialog-open');update();
+  const from=thumb.getBoundingClientRect(),small=thumb.currentSrc||thumb.src;
+  opener=button;closing=false;title.textContent=study.title;medium.textContent=study.medium||'';
+  image.alt=study.alt;image.width=study.width;image.height=study.height;image.src=small;
+  image.style.setProperty('--ratio',study.width/study.height);image.style.setProperty('--full',`${study.width}px`);
+  image.style.backgroundImage=`url("${small}")`;
+  const full=new Image();full.src=study.src;const ready=full.decode();ready.catch(()=>{});
+  view.showModal();
+  if(!motion.matches){
+   el.classList.add('is-lifted');
+   play(view,[{backgroundColor:'#fff0'},{backgroundColor:'#fff'}],{duration:380,easing:'ease-out'});
+   extras.forEach(item=>play(item,[{opacity:0},{opacity:1}],{duration:220,delay:300}));
+   const opened=play(image,[over(from,image.getBoundingClientRect(),4),HOME],{duration:520,easing:EASE});
+   await opened.finished.catch(()=>{});
+  }
+  if(!view.open||closing||opener!==button)return;
+  stopMoves();covered=true;update();
+  ready.then(()=>{if(view.open&&opener===button)image.src=study.src;}).catch(()=>{});
  }));
- view.querySelector('.art-view-close').addEventListener('click',()=>view.close());
- view.addEventListener('click',event=>{if(event.target===view)view.close();});
- view.addEventListener('close',()=>{document.body.classList.remove('dialog-open');opener?.focus({preventScroll:true});opener=null;hovering=false;update();});
+ async function closeView(){
+  if(!view.open||closing)return;
+  closing=true;covered=false;update();
+  if(!motion.matches&&opener){
+   const now=image.getBoundingClientRect(),shade=getComputedStyle(view).backgroundColor,seen=extras.map(item=>getComputedStyle(item).opacity);
+   stopMoves();
+   const home=image.getBoundingClientRect(),to=opener.querySelector('img').getBoundingClientRect();
+   play(view,[{backgroundColor:shade},{backgroundColor:'#fff0'}],{duration:340,easing:'ease-in'});
+   extras.forEach((item,i)=>play(item,[{opacity:seen[i]},{opacity:0}],{duration:120}));
+   await play(image,[over(now,home,0),over(to,home,4)],{duration:420,easing:EASE}).finished.catch(()=>{});
+  }
+  view.close();
+ }
+ extras[1].addEventListener('click',closeView);
+ view.addEventListener('click',event=>{if(event.target===view)closeView();});
+ view.addEventListener('cancel',event=>{event.preventDefault();closeView();});
+ view.addEventListener('close',()=>{
+  drift.querySelector('.is-lifted')?.classList.remove('is-lifted');stopMoves();
+  opener?.focus({preventScroll:true});opener=null;closing=covered=hovering=false;pace=0;update();
+ });
+ // The page behind stays put. Hiding its scrollbar instead would make everything shift sideways.
+ view.addEventListener('wheel',event=>{if(!event.ctrlKey)event.preventDefault();},{passive:false});
+ view.addEventListener('touchmove',event=>{if(event.touches.length<2)event.preventDefault();},{passive:false});
+ view.addEventListener('keydown',event=>{if(/^(Arrow|Page|Home|End)/.test(event.key))event.preventDefault();});
 
  new ResizeObserver(measure).observe(drift);
  new IntersectionObserver(([entry])=>{onScreen=entry.isIntersecting;update();}).observe(drift);
