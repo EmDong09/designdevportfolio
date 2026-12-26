@@ -39,7 +39,6 @@ The preview is local to your computer. These commands and GitHub pushes do not p
 - `site/about.css`, `site/work.css`, `site/playground.css`, and `site/case-study.css`: page-specific structure.
 - `scripts/picnic.mjs`, `site/picnic.css`, and `site/picnic.js`: the picnic on the About page. The polaroids show `about.involvements` from `site/content.js`, and the book opens the photo flipbook.
 - `scripts/build-*.mjs`: generators for About, Work, Playground, and case-study pages.
-- `scripts/templates/playground-experiments.html`: interactive panels for the gallery previews.
 - `scripts/serve.mjs`: local-only development and production preview server.
 
 After editing shared copy, navigation, templates, or styles, run `npm run build` to update all generated pages and their stylesheet/script revisions. Do not edit generated secondary-page HTML directly.
@@ -52,7 +51,7 @@ After editing shared copy, navigation, templates, or styles, run `npm run build`
 
 - `/`: animated introduction, all four case-study cards and shared footer.
 - `/work/`: filterable project collection.
-- `/playground/`: masonry gallery with filters and accessible enlarged previews.
+- `/playground/`: one line of text above a row of artworks that drifts from left to right. Sizes and levels are set in `scripts/build-playground.mjs`.
 - `/about/`: introduction, independent native FAQ accordions, sample toolkit, and education.
 - `/work/campus-compass/`, `/work/everyday-rituals/`, `/work/local-loop/`, `/work/open-shelf/`: sample case studies, project metadata, section-title sidebar, interactive concept demonstrations, and related projects.
 
