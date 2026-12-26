@@ -19,8 +19,8 @@
 .drift-piece img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 .drift-piece:has(button:hover),.drift-piece:focus-within{z-index:2}
 .drift-piece button:focus-visible{outline:3px solid #0b3354;outline-offset:3px}
-/* The whole flock, a third larger than drawn, with room to rise and dip. It comes before the row in the page, so it flies behind the artworks. */
-.drift-birds{position:absolute;left:calc(var(--u)*var(--x));top:0;width:calc(var(--u)*108);height:calc(var(--u)*35);pointer-events:none}
+/* The whole flock, larger than drawn, with room to rise and dip. It comes before the row in the page, so it flies behind the artworks. */
+.drift-birds{position:absolute;left:calc(var(--u)*var(--x));top:0;width:calc(var(--u)*144);height:calc(var(--u)*47);pointer-events:none}
 /* Once the script runs, the row moves by itself instead of scrolling. */
 .drift.is-drifting{overflow:hidden}
 .drift.is-drifting .drift-piece{will-change:transform}
