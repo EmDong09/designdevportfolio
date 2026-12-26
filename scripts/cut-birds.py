@@ -61,4 +61,6 @@ for i,((l,t,r,b),joints) in enumerate(zip(boxes,JOINTS)):
             pixels=np.zeros((CELL,CELL,4),'uint8');pixels[...,:3]=ink;pixels[...,3]=np.clip(a,0,255);frame=Image.fromarray(pixels)
         sheet.paste(frame,(k*CELL,i*CELL))
     spots.append([cx,cy])
+# The flock flies white on the page; only the color changes, not the drawing.
+white=Image.new('RGBA',sheet.size,'white');white.putalpha(sheet.split()[3]);sheet=white
 sheet.save(OUT,quality=80,alpha_quality=85,method=6);print(len(boxes),'birds, centers',json.dumps(spots).replace(' ',''));print('ranges',json.dumps(ranges).replace(' ',''))
