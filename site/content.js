@@ -246,6 +246,16 @@ window.portfolioContent.playground.studies = [
     "alt": "A person cooking at a stove, with expressive blue and orange paint drips and visible sketch lines."
   },
   {
+    "id": "christmas-cookies",
+    "title": "Christmas Cookies",
+    "category": "art",
+    "src": "/assets/art/emily-dong-christmas-cookies.jpg",
+    "width": 1555,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Gingerbread cookies and rolled dough dusted with flour, with ornaments, holly, yellow stars, and glowing string lights."
+  },
+  {
     "id": "morning-commute",
     "title": "Morning Commute",
     "category": "art",
