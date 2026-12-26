@@ -216,16 +216,6 @@ window.portfolioContent.playground.studies = [
     "alt": "A colorful portrait of a smiling child surrounded by blue and yellow botanical outlines and rippling water."
   },
   {
-    "id": "chuseok",
-    "title": "Chuseok",
-    "category": "art",
-    "src": "/assets/art/emily-dong-chuseok.jpg",
-    "width": 1809,
-    "height": 2000,
-    "medium": "Digital illustration",
-    "alt": "A red lacquer box of colorful Korean rice cakes and sweets on a wooden floor, beside a plate of flower-shaped cookies and two silk pouches."
-  },
-  {
     "id": "set-free",
     "title": "Set Free",
     "medium": "Mixed media",
@@ -304,6 +294,16 @@ window.portfolioContent.playground.studies = [
     "height": 2400,
     "medium": "Pastel drawing",
     "alt": "A figure holding the hem of a purple shirt against a peach background."
+  },
+  {
+    "id": "autumn",
+    "title": "Autumn",
+    "category": "art",
+    "src": "/assets/art/emily-dong-autumn.jpg",
+    "width": 2000,
+    "height": 1978,
+    "medium": "Digital painting",
+    "alt": "Golden autumn treetops under a bright blue sky, with yellow and orange leaves blowing in the wind."
   },
   {
     "id": "cola",
