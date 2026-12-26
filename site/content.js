@@ -146,6 +146,16 @@ window.portfolioContent.playground.studies = [
     "height": 3616
   },
   {
+    "id": "cherry-blossoms",
+    "title": "Cherry Blossoms",
+    "category": "art",
+    "src": "/assets/art/emily-dong-cherry-blossoms.jpg",
+    "width": 1500,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Colorful kites and banners flying in a purple and orange sky above pink cherry blossoms, with the Washington Monument behind them."
+  },
+  {
     "id": "clover-stool",
     "title": "Clover Stool",
     "category": "art",
@@ -206,6 +216,16 @@ window.portfolioContent.playground.studies = [
     "alt": "A colorful portrait of a smiling child surrounded by blue and yellow botanical outlines and rippling water."
   },
   {
+    "id": "chuseok",
+    "title": "Chuseok",
+    "category": "art",
+    "src": "/assets/art/emily-dong-chuseok.jpg",
+    "width": 1809,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "A red lacquer box of colorful Korean rice cakes and sweets on a wooden floor, beside a plate of flower-shaped cookies and two silk pouches."
+  },
+  {
     "id": "set-free",
     "title": "Set Free",
     "medium": "Mixed media",
@@ -234,16 +254,6 @@ window.portfolioContent.playground.studies = [
     "height": 2400,
     "medium": "Digital painting",
     "alt": "A portrait of a commuter in profile beside a sunlit train window, with warm light against a dark interior."
-  },
-  {
-    "id": "december",
-    "title": "December",
-    "category": "art",
-    "src": "/assets/art/emily-dong-december.jpg",
-    "width": 1800,
-    "height": 2400,
-    "medium": "Digital illustration",
-    "alt": "A December 2026 calendar illustrated with gingerbread cookies, ornaments, and glowing holiday lights."
   },
   {
     "id": "painted-tote",
