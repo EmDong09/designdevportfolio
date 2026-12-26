@@ -34,7 +34,7 @@
  });
 }
 
-// The home, About and Playground navigation gets its bottom line as soon as the page scrolls.
+// The home, About and Art navigation gets its bottom line as soon as the page scrolls.
 {
  const header=document.querySelector('.home-page .header,.about-page .header,.playground-page .header');
  if(header){

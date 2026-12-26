@@ -110,6 +110,9 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 .header nav a[data-nav-label]>span{grid-area:label}
 /* Room is reserved for the bold label; keep the last link flush with the page edge. */
 .header nav a[data-nav-label]:last-child{justify-items:end}
+/* Short labels such as Art stay easy to tap: each link reaches 12px past its text without moving it. */
+.header nav a[data-nav-label]{position:relative}
+.header nav a[data-nav-label]::after{content:"";position:absolute;inset:0 -12px}
 
 
 
