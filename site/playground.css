@@ -54,7 +54,8 @@
 .playground-page .header.wrap{background:transparent;border-bottom-color:transparent;transition:background-color .2s ease,border-bottom-color .2s ease}
 .playground-page .header.wrap.is-scrolled{background:var(--paper);border-bottom-color:#d7dae0}
 
-/* The sky carries on behind the footer and eases out to the page's white by the end of it. */
-.playground-page footer.site-footer.wrap{position:relative;margin-top:0;padding-bottom:44px;border-top:0}
+/* The sky carries on behind the footer and eases out to the page's white by the end of it.
+   The line above the footer is a little bluer than on other pages, so it shows against the sky. */
+.playground-page footer.site-footer.wrap{position:relative;margin-top:0;padding-bottom:44px;border-top-color:#a9bccb}
 .playground-page .site-footer::before{content:'';position:absolute;z-index:0;inset:-60px calc(50% - 50vw) 0;background:linear-gradient(#fff0,#ffffff14 18%,#ffffff57 40%,#ffffffa8 62%,#ffffffe8 84%,#fff);pointer-events:none}
 .playground-page .site-footer .footer-column h2{color:#4c5257}
