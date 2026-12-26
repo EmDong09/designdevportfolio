@@ -284,5 +284,15 @@ window.portfolioContent.playground.studies = [
     "height": 2400,
     "medium": "Pastel drawing",
     "alt": "A figure holding the hem of a purple shirt against a peach background."
+  },
+  {
+    "id": "cola",
+    "title": "Cola",
+    "category": "art",
+    "src": "/assets/art/emily-dong-cola.jpg",
+    "width": 1080,
+    "height": 1080,
+    "medium": "Digital illustration",
+    "alt": "A small brown bear hugging a glass cola bottle as soda splashes out and the red cap flies off, on a pale green starburst."
   }
 ];
