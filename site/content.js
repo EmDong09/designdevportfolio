@@ -137,7 +137,7 @@ window.portfolioContent.projects.forEach(project => { project.caseStudy = sample
 window.portfolioContent.playground.studies = [
   {
     "id": "painting-01",
-    "title": "Untitled",
+    "title": "A Vessel for Memories",
     "medium": "Painting",
     "category": "art",
     "src": "/assets/art/emily-dong-painting.jpg",
@@ -147,7 +147,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "clover-stool",
-    "title": "Untitled",
+    "title": "Clover Stool",
     "category": "art",
     "src": "/assets/art/emily-dong-clover-stool.jpg",
     "width": 1800,
@@ -157,7 +157,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "portrait-purple",
-    "title": "Untitled",
+    "title": "Winter Mornings",
     "category": "art",
     "src": "/assets/art/emily-dong-portrait-purple.jpg",
     "width": 1794,
@@ -177,7 +177,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "tomato-study",
-    "title": "Untitled",
+    "title": "Cherry Tomatoes",
     "category": "art",
     "src": "/assets/art/emily-dong-artwork-3182.jpg",
     "width": 1721,
@@ -187,12 +187,12 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "form-emotion-portrait",
-    "title": "Untitled",
+    "title": "Serenity",
     "category": "art",
     "src": "/assets/art/emily-dong-form-emotion-portrait.jpg",
     "width": 1229,
     "height": 1638,
-    "medium": "Digital art",
+    "medium": "Digital painting",
     "alt": "An abstract artwork with softly glowing yellow forms, pale blue shapes, green curves, and a textured surface."
   },
   {
@@ -212,7 +212,7 @@ window.portfolioContent.playground.studies = [
     "src": "/assets/art/emily-dong-youthful-chaos.jpg",
     "width": 1714,
     "height": 2400,
-    "medium": "Digital art",
+    "medium": "Digital illustration",
     "alt": "A colorful portrait of a smiling child surrounded by blue and yellow botanical outlines and rippling water."
   },
   {
@@ -227,7 +227,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "cooking-study",
-    "title": "Untitled",
+    "title": "Mom’s Cooking",
     "category": "art",
     "src": "/assets/art/emily-dong-cooking-study.jpg",
     "width": 1800,
@@ -257,7 +257,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "painted-tote",
-    "title": "Untitled",
+    "title": "Tote Bag",
     "category": "art",
     "src": "/assets/art/emily-dong-painted-tote.jpg",
     "width": 1800,
@@ -267,7 +267,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "street-painter",
-    "title": "Untitled",
+    "title": "The World is Your Oyster",
     "category": "art",
     "src": "/assets/art/emily-dong-street-painter.jpg",
     "width": 1745,
@@ -277,7 +277,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "seated-figures",
-    "title": "Untitled",
+    "title": "Fatigue",
     "category": "art",
     "src": "/assets/art/emily-dong-seated-figures.jpg",
     "width": 1800,
@@ -287,12 +287,12 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "figure-study",
-    "title": "Untitled",
+    "title": "Manifestation of Anxiety",
     "category": "art",
     "src": "/assets/art/emily-dong-figure-study.jpg",
     "width": 1787,
     "height": 2400,
-    "medium": "Drawing",
+    "medium": "Pastel drawing",
     "alt": "A figure holding the hem of a purple shirt against a peach background."
   }
 ];
