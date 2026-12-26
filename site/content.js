@@ -19,7 +19,7 @@ window.portfolioContent = {
 /** @type {AboutContent} Editable sample copy; confirm personal details and tools before removing notices. */
 window.portfolioContent.about = {
   title: 'About Me',
-  greeting: 'Hi there!',
+  greeting: 'About me',
   degrees: ['BSI in User Experience Design','BA in Art & Design'],
   bio: 'I started in fine arts, then expanded into graphic and UI/UX design to bring my creativity to the digital experiences people use. I still design like an artist, with a close eye on color and composition, and I use research and other people’s perspectives to make my work more enjoyable and intuitive.',
   placeholderNotice: 'This page is taking shape; some details are placeholders.',

@@ -1,4 +1,4 @@
-/* About hero, built like the home page: a greeting cut out of the white top, the intro under it, and the autumn painting below.
+/* About hero, built like the home page: a title cut out of the white top, the intro under it, and the autumn painting below.
    The sky behind the letters has the painting's brushwork and eases from a deeper blue down to the painting's own blue. */
 .about-hero-frame{container-type:inline-size}
 .about-hero{--edge:max(56px,calc(50cqw - 640px));--top:36px;--band:clamp(320px,34cqw,640px);--ink:#0c2f5e;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100vh - var(--site-header-height));min-height:calc(100svh - var(--site-header-height));overflow:clip}
@@ -30,7 +30,7 @@
 .about-hero-text .about-bio{font-size:clamp(16px,1.32cqw,20px);line-height:1.5;color:#23272f;text-wrap:pretty}
 @supports not (text-box:trim-both cap alphabetic){.about-hero-text .about-lead{margin-block:-.3em}.about-hero-text .about-bio{margin-block:-.42em}}
 @container (max-width:1000px){.about-hero{--edge:32px}.about-hero-text{gap:32px}}
-/* Phones stack the greeting on two lines, like the name on the home page. */
+/* Phones stack the title on two lines, like the name on the home page. */
 @container (max-width:700px){
  .about-hero{--edge:22px;--top:16px;--band:340px}
  .about-cutout-line{display:none}

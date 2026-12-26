@@ -2,9 +2,11 @@
 .play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
 /* Emily's sky painting fills the first screen, up behind the navigation, and stays still. Emily chose the crop: 81 of the painting's
    2000 pixels come off the left, 19 off the right and 71 off the top. Taller screens show more of the bottom, wider ones less.
-   On narrow screens the big cloud on the right stays in view, with up to 90 off the right. */
-.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#ddeaf6}
-.play-sky img{--s:max(calc(100cqw/1900),calc(100cqh/1329));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*1919 - 100cqw));top:calc(var(--s)*-71);width:calc(var(--s)*2000);height:calc(var(--s)*1400)}
+   On narrow screens the big cloud on the right stays in view, with up to 90 off the right.
+   Below the painting's own 1400 rows the file continues it down behind the footer (scripts/extend-sky.py); .play-page cuts it off at the end of the page. */
+.play-sky{position:absolute;z-index:-1;inset:0;container-type:size}
+.play-sky img{--s:max(calc(100cqw/1900),calc(100cqh/1329));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*1919 - 100cqw));top:calc(var(--s)*-71);width:calc(var(--s)*2000);height:calc(var(--s)*2300)}
+.play-page{position:relative;overflow:clip}
 /* --u is a hundredth of the row's height. The row grows on very wide, short windows so the artworks always reach across.
    The artworks sit between 6 and 90 of those hundredths, so 48 of them go above --middle, which sits just below the middle of the screen.
    Where the screen is too short for that, the row starts just below the navigation instead. */
@@ -21,6 +23,8 @@
 .drift-piece button:focus-visible{outline:3px solid #0b3354;outline-offset:3px}
 /* The flock at the size it was drawn, with room to rise and dip. It comes before the row in the page, so it flies behind the artworks. */
 .drift-birds{position:absolute;left:calc(var(--u)*var(--x));top:0;width:calc(var(--u)*80);height:calc(var(--u)*26);pointer-events:none}
+/* While they fly, the birds have the whole width of the sky, so each one can keep its own path. */
+.drift.is-drifting .drift-birds{left:0;width:100%;height:calc(var(--u)*32)}
 /* Once the script runs, the row moves by itself instead of scrolling. */
 .drift.is-drifting{overflow:hidden}
 .drift.is-drifting .drift-piece{will-change:transform}
@@ -49,3 +53,8 @@
 /* The navigation sits on the sky, then turns white and gets its line once the page scrolls. */
 .playground-page .header.wrap{background:transparent;border-bottom-color:transparent;transition:background-color .2s ease,border-bottom-color .2s ease}
 .playground-page .header.wrap.is-scrolled{background:var(--paper);border-bottom-color:#d7dae0}
+
+/* The sky carries on behind the footer and eases out to the page's white by the end of it. */
+.playground-page footer.site-footer.wrap{position:relative;margin-top:0;padding-bottom:44px;border-top:0}
+.playground-page .site-footer::before{content:'';position:absolute;z-index:0;inset:-60px calc(50% - 50vw) 0;background:linear-gradient(#fff0,#ffffff14 18%,#ffffff57 40%,#ffffffa8 62%,#ffffffe8 84%,#fff);pointer-events:none}
+.playground-page .site-footer .footer-column h2{color:#4c5257}

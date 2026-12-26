@@ -6,7 +6,7 @@
  const total=+drift.style.getPropertyValue('--total');
  // The flock crosses the whole sky from right to left, behind the artworks and faster than they drift.
  const birds=drift.querySelector('.drift-birds');
- const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:80,h:26,speed:8.5};
+ const flock={el:birds,w:80,speed:8.5};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  // Everything is measured in the row's own unit, a hundredth of its height, so resizing never makes it jump.
  const SPEED=3.4;
@@ -32,8 +32,9 @@
  // With reduced motion the row stays still and scrolls sideways like any other list.
  function setMotion(){
   drift.classList.toggle('is-drifting',!motion.matches);
-  if(motion.matches){[...pieces,flock].forEach(piece=>piece.el.style.transform='');}
+  if(motion.matches){pieces.forEach(piece=>piece.el.style.transform='');}
   else{drift.scrollLeft=0;place();}
+  sizeBirds();
   update();
  }
  // Emily's birds, each where it was drawn. Every bird keeps its own drawing, with its wings turned at the shoulder in steps
@@ -43,32 +44,49 @@
  const CELL=60,LEFT=598,TOP=798,SCALE=76/836,TURN=4,LOWEST=-60;
  const pen=birds.getContext('2d'),sheet=new Image();
  let time=0,ratio=1;
- const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1}));
+ // Each bird wanders along its own path around its place in the flock: ahead and behind, up and down, never in step with the others.
+ // Every wave is [size in row units, speed, starting point].
+ const SWAY=5,HEADROOM=2.2;
+ function pathFor(i){
+  const own=n=>(i*n)%1;
+  return {
+   along:[[3+own(.618)*1.4,.24+own(.414)*.16,i*2.4],[.6,.7+own(.732)*.3,i*1.7]],
+   up:[[1+own(.732)*.7,.55+own(.618)*.35,i*3.9],[.45,1.3+own(.414)*.6,i*2.9]]
+  };
+ }
+ const wave=parts=>parts.reduce((sum,[size,rate,from])=>sum+size*Math.sin(time*rate+from),0);
+ const slope=parts=>parts.reduce((sum,[size,rate,from])=>sum+size*rate*Math.cos(time*rate+from),0);
+ const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1,path:pathFor(i)}));
  function sizeBirds(){
   ratio=Math.min(2,devicePixelRatio||1);
-  birds.width=Math.round(flock.w*unit*ratio);birds.height=Math.round(flock.h*unit*ratio);drawBirds();
+  birds.width=Math.round(birds.clientWidth*ratio);birds.height=Math.round(birds.clientHeight*ratio);drawBirds();
  }
  function drawBirds(){
   if(!sheet.complete||!sheet.naturalWidth)return;
   if(!motion.matches){
-   // Begin with the leaders just coming in from the right.
+   // Begin with half the flock already in view on the right.
    const width=drift.clientWidth/unit;
-   if(flown===null)flown=width-20;
+   if(flown===null)flown=width-40;
    // Once the last bird has left, the flock comes back in on the right.
-   if(flown<-flock.w)flown=width;
-   birds.style.transform=`translate3d(${((flown-flock.x)*unit).toFixed(2)}px,${((1-Math.cos(time*.35))*2*unit).toFixed(2)}px,0)`;
+   if(flown<-flock.w-SWAY)flown=width+SWAY;
   }
   const scale=SCALE*unit*ratio,size=CELL*scale;
-  pen.clearRect(0,0,birds.width,birds.height);
+  pen.setTransform(1,0,0,1,0,0);pen.clearRect(0,0,birds.width,birds.height);
   for(const bird of flyers){
-   let turn=0,x=bird.x+20,y=bird.y+34;
+   let turn=0,tilt=0,x=(bird.x+20)*scale,y=(bird.y+34)*scale;
    if(!motion.matches){
     // One steady beat after another, a little quicker on the way down, with the body lifting as the wings push.
     const phase=(time+bird.start)/bird.beat*Math.PI*2,wing=Math.cos(phase+.35*Math.sin(phase));
     turn=(bird.low+bird.high)/2+(bird.high-bird.low)/2*wing;
-    y+=Math.sin(time*.9+bird.own*1.9)*4+wing*1.4;x+=Math.sin(time*.5+bird.own*2.3)*5;
+    x+=(flown+wave(bird.path.along))*unit*ratio;
+    y+=(HEADROOM+wave(bird.path.up))*unit*ratio+wing*1.4*scale;
+    // Lean gently into each climb and dip.
+    tilt=-.7*Math.atan2(slope(bird.path.up),flock.speed-slope(bird.path.along));
+    if(x<-size||x>birds.width+size)continue;
    }
-   pen.drawImage(sheet,Math.round((turn-LOWEST)/TURN)*CELL,bird.own*CELL,CELL,CELL,x*scale-size/2,y*scale-size/2,size,size);
+   const c=Math.cos(tilt),s=Math.sin(tilt);
+   pen.setTransform(c,s,-s,c,x,y);
+   pen.drawImage(sheet,Math.round((turn-LOWEST)/TURN)*CELL,bird.own*CELL,CELL,CELL,-size/2,-size/2,size,size);
   }
  }
  sheet.onload=()=>drawBirds();sheet.src='/assets/playground/birds.webp';
