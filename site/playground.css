@@ -1,9 +1,10 @@
 /* Playground: one line of text, then a row of artworks at different sizes and levels that drifts slowly from left to right. */
 .play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
-/* Emily's sky painting fills the first screen, up behind the navigation. The sky stays still and its clouds drift to the right.
+/* Emily's sky painting fills the first screen, up behind the navigation. It is as small as it can be and still fill the screen, and any crop keeps the bottom right corner.
+   The sky stays still and its clouds drift to the right.
    They are one strip, 2360 by 1400 of the painting's pixels, that repeats without a seam. scripts/split-sky.py makes both. */
-.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9 url(/assets/playground/sky.webp) 50% 50%/cover}
-.play-clouds{--s:max(calc(100cqw/2000),calc(100cqh/1400));--tile:calc(var(--s)*2360);position:absolute;left:calc(50cqw - var(--s)*1000 - var(--tile));top:calc(50cqh - var(--s)*700);width:calc(var(--tile)*2);height:calc(var(--s)*1400);background:url(/assets/playground/clouds.webp) 0 0/var(--tile) 100% repeat-x;background-position-x:0;animation:play-clouds 215s linear infinite;will-change:transform}
+.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9 url(/assets/playground/sky.webp) 100% 100%/cover}
+.play-clouds{--s:max(calc(100cqw/2000),calc(100cqh/1400));--tile:calc(var(--s)*2360);position:absolute;left:calc(100cqw - var(--s)*2000 - var(--tile));top:calc(100cqh - var(--s)*1400);width:calc(var(--tile)*2);height:calc(var(--s)*1400);background:url(/assets/playground/clouds.webp) 0 0/var(--tile) 100% repeat-x;background-position-x:0;animation:play-clouds 215s linear infinite;will-change:transform}
 .play-clouds.is-resting{animation-play-state:paused}
 @keyframes play-clouds{to{transform:translate3d(var(--tile),0,0)}}
 .play-tagline{--edge:max(56px,calc(50cqw - 640px));--line:calc(clamp(23px,2cqw,29px)*1.25);
