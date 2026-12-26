@@ -11,14 +11,14 @@ const footer=await readFile(`${root}scripts/templates/shared-footer.html`,'utf8'
 // The row, from left to right: each artwork's height and top edge, in hundredths of the row's height.
 // Widths follow from each picture's own proportions, so nothing is cropped, and every piece starts where the last one ends.
 const levels=[['tomato-study',26,62],['street-painter',56,18],['comic-page-1',32,30],['december',50,6],['clover-stool',28,55],['youthful-chaos',52,28],['painting-01',28,62],['morning-commute',46,34],['comic-page-2',34,10],['cooking-study',54,22],['form-emotion-portrait',24,66],['set-free',48,34],['figure-study',30,14],['painted-tote',42,44],['portrait-purple',56,8],['seated-figures',32,50]];
-// The birds fly in the open sky above these three low pieces, so no artwork ever covers them.
+// The birds start in the open sky above these three low pieces, then cross the whole screen. With reduced motion they stay there.
 const perch='clover-stool';let birdsLeft=0;
 const placed=new Set(levels.map(([id])=>id));
 // Artworks added to content.js later join the end of the row at a middle size.
 const row=[...levels,...p.studies.filter(study=>!placed.has(study.id)).map((study,i)=>[study.id,40,i%2?14:44])];
 let x=0;
 const pieces=row.map(([id,height,top])=>{
- const study=p.studies.find(item=>item.id===id),width=+(height*study.width/study.height).toFixed(3),left=+x.toFixed(3);x+=width;if(id===perch)birdsLeft=left+5;
+ const study=p.studies.find(item=>item.id===id),width=+(height*study.width/study.height).toFixed(3),left=+x.toFixed(3);x+=width;if(id===perch)birdsLeft=left+3;
  const small=study.src.replace(/\.[^.]+$/,'-thumb.webp'),large=study.src.replace(/\.[^.]+$/,'-thumb-2x.webp'),ratio=study.width/study.height;
  return `<li class="drift-piece" style="--x:${left};--y:${top};--w:${width};--h:${height}"><button type="button" data-study-id="${t(id)}" aria-label="Open ${t(study.title)}, ${t((study.medium||'artwork').toLowerCase())}"><img src="${t(large)}" srcset="${t(small)} ${Math.round(360*ratio)}w, ${t(large)} ${Math.round(720*ratio)}w" sizes="${(width*.85).toFixed(1)}vh" alt="${t(study.alt)}" width="${study.width}" height="${study.height}" decoding="async" draggable="false"></button></li>`;
 }).join('');

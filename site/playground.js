@@ -4,17 +4,17 @@
  if(!drift||!view)return;
  const pieces=[...drift.querySelectorAll('.drift-piece')].map(el=>({el,button:el.querySelector('button'),x:+el.style.getPropertyValue('--x'),w:+el.style.getPropertyValue('--w')}));
  const total=+drift.style.getPropertyValue('--total');
- // The flock travels with the row, in the gap it was given.
+ // The flock crosses the whole sky from left to right, behind the artworks and faster than they drift.
  const birds=drift.querySelector('.drift-birds');
- const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:76};
+ const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:80,speed:8.5};
  const clouds=document.querySelector('.play-clouds');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  // Everything is measured in the row's own unit, a hundredth of its height, so resizing never makes it jump.
  const SPEED=3.4;
- let unit=1,offset=0,pace=1,last=0,frame=0,onScreen=true,hovering=false,drag=null,dragged=false;
+ let flown=null,unit=1,offset=0,pace=1,last=0,frame=0,onScreen=true,hovering=false,drag=null,dragged=false;
  const wrap=(value,size)=>((value%size)+size)%size;
  const at=piece=>wrap(piece.x+offset+piece.w,total)-piece.w;
- function place(){for(const piece of [...pieces,flock])piece.el.style.transform=`translate3d(${((at(piece)-piece.x)*unit).toFixed(2)}px,0,0)`;}
+ function place(){for(const piece of pieces)piece.el.style.transform=`translate3d(${((at(piece)-piece.x)*unit).toFixed(2)}px,0,0)`;}
  function measure(){unit=drift.getBoundingClientRect().height/100;if(!motion.matches)place();sizeBirds();}
  function tick(now){
   frame=0;const step=last?Math.min(.05,(now-last)/1000):0;last=now;
@@ -22,7 +22,7 @@
   const rest=hovering||drag||drift.querySelector(':focus-visible');
   pace+=((rest?0:1)-pace)*Math.min(1,step*5);
   if(!drag){offset=wrap(offset+SPEED*pace*step,total);place();}
-  time+=step;drawBirds();
+  time+=step;if(flown!==null)flown+=flock.speed*step;drawBirds();
   update();
  }
  function update(){
@@ -47,15 +47,22 @@
  const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,beat:.58+(i*7%5)*.035,rest:1.1+(i*5%7)*.42,start:i*1.37%4.1,poses:[UP[i%5],LEVEL[i%4],DOWN[i*2%5],LEVEL[(i+1)%4]]}));
  function sizeBirds(){
   ratio=Math.min(2,devicePixelRatio||1);
-  birds.width=Math.round(76*unit*ratio);birds.height=Math.round(26*unit*ratio);drawBirds();
+  birds.width=Math.round(flock.w*unit*ratio);birds.height=Math.round(26*unit*ratio);drawBirds();
  }
  function drawBirds(){
-  const left=motion.matches?0:at(flock);
-  if(!sheet.complete||!sheet.naturalWidth||left>drift.clientWidth/unit)return;
+  if(!sheet.complete||!sheet.naturalWidth)return;
+  if(!motion.matches){
+   // Begin in the open sky above the low artworks, or on a narrow screen with the leaders just coming in.
+   const width=drift.clientWidth/unit;
+   if(flown===null)flown=flock.x+flock.w/2<width?flock.x:20-flock.w;
+   // Once the last bird has left, the flock comes back in on the left.
+   if(flown>width)flown=-flock.w;
+   birds.style.transform=`translate3d(${((flown-flock.x)*unit).toFixed(2)}px,${((1-Math.cos(time*.35))*2*unit).toFixed(2)}px,0)`;
+  }
   const scale=SCALE*unit*ratio,size=CELL*scale;
   pen.clearRect(0,0,birds.width,birds.height);
   for(const bird of flyers){
-   let pose=bird.own,x=bird.x,y=bird.y+34;
+   let pose=bird.own,x=bird.x+20,y=bird.y+34;
    if(!motion.matches){
     // A few beats, then a glide.
     const beats=3+bird.own%3,cycle=beats*bird.beat+bird.rest,now=(time+bird.start)%cycle;
