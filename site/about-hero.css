@@ -1,7 +1,7 @@
 /* About hero, built like the home page: a title cut out of the white top, the intro under it, and the autumn painting below.
    The sky behind the letters has the painting's brushwork and eases from a deeper blue down to the painting's own blue. */
 .about-hero-frame{container-type:inline-size}
-.about-hero{--edge:max(56px,calc(50cqw - 640px));--top:36px;--band:clamp(320px,34cqw,640px);--ink:#0c2f5e;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100vh - var(--site-header-height));min-height:calc(100svh - var(--site-header-height));overflow:clip}
+.about-hero{--edge:max(56px,calc(50cqw - 640px));--top:31px;--band:clamp(320px,34cqw,640px);--ink:#0c2f5e;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100vh - var(--site-header-height));min-height:calc(100svh - var(--site-header-height));overflow:clip}
 /* The painting is placed by its treetops: the tallest tree starts just below the top edge, so the trees fill most of it however tall the space is.
    --band keeps it tall enough to show the trees down to their shaded base, running past the first screen if needed. */
 .about-painting{container-type:size;position:relative;order:1;flex:1 0 var(--band);overflow:clip;background:#9fd0f7}
@@ -11,7 +11,8 @@
 /* White until the painting is ready (art-ready.js), then it fades in whole. */
 .about-painting{transition:opacity .4s ease}
 .art-wait .about-painting,.art-wait .about-leaves{opacity:0;transition:none}
-/* The white top is built from pieces around the letters, overlapping by a pixel so no painting shows between them. */
+/* The white top is built from pieces around the letters, overlapping by a pixel so no painting shows between them.
+   The title keeps a sliver of white above and below, because round letters reach slightly past the flat ones. */
 .about-hero-copy{position:relative}
 .about-hero-copy::before,.about-cutout,.about-hero-text{z-index:2}
 .about-title::before{content:'';position:absolute;inset:0;background:url(/assets/about/brushwork.webp) 50% 0/cover,linear-gradient(#3286f3,#50b2fc);background-blend-mode:hard-light}
@@ -22,7 +23,7 @@
 .about-plate{fill:var(--paper)}
 .about-hero .hero-letter{fill:#000;transition:fill .28s ease}
 .about-entry-boot .about-hero .hero-letter,.about-hero .hero-letter.is-closed{fill:#fff;transition:none}
-.about-hero-text{position:relative;display:grid;grid-template-columns:1fr 1.45fr;gap:48px;margin-top:-1px;padding:35px var(--edge) 36px;background:var(--paper)}
+.about-hero-text{position:relative;display:grid;grid-template-columns:1fr 1.45fr;gap:48px;margin-top:-1px;padding:30px var(--edge) 36px;background:var(--paper)}
 .about-hero-text p{margin:0;text-box:trim-both cap alphabetic}
 .about-hero-text .about-lead{font-size:clamp(18px,2cqw,28px);font-weight:500;line-height:1.3;letter-spacing:-.015em;color:var(--ink)}
 .about-hero-text .about-degree{display:block;white-space:nowrap}
@@ -32,10 +33,10 @@
 @container (max-width:1000px){.about-hero{--edge:32px}.about-hero-text{gap:32px}}
 /* Phones stack the title on two lines, like the name on the home page. */
 @container (max-width:700px){
- .about-hero{--edge:22px;--top:16px;--band:340px}
+ .about-hero{--edge:22px;--top:14px;--band:340px}
  .about-cutout-line{display:none}
  .about-cutout-stack{display:block}
- .about-hero-text{display:block;padding:25px 22px 26px}
+ .about-hero-text{display:block;padding:23px 22px 26px}
  .about-hero-text .about-bio{margin-top:20px}
 }
 

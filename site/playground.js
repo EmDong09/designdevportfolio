@@ -21,7 +21,7 @@
   const rest=hovering||drag||drift.querySelector(':focus-visible');
   pace+=((rest?0:1)-pace)*Math.min(1,step*5);
   if(!drag&&!view.open){offset=wrap(offset+SPEED*pace*step,total);place();}
-  time+=step;if(flown!==null)flown-=flock.speed*step;drawBirds();
+  time+=step;spread(step);if(flown!==null)flown-=flock.speed*step;drawBirds();
   update();
  }
  function update(){
@@ -46,7 +46,7 @@
  let time=0,ratio=1;
  // Each bird wanders along its own path around its place in the flock: ahead and behind, up and down, never in step with the others.
  // Every wave is [size in row units, speed, starting point].
- const SWAY=5,HEADROOM=2.2;
+ const SWAY=10,HEADROOM=2.2;
  function pathFor(i){
   const own=n=>(i*n)%1;
   return {
@@ -56,7 +56,31 @@
  }
  const wave=parts=>parts.reduce((sum,[size,rate,from])=>sum+size*Math.sin(time*rate+from),0);
  const slope=parts=>parts.reduce((sum,[size,rate,from])=>sum+size*rate*Math.cos(time*rate+from),0);
- const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1,path:pathFor(i)}));
+ const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1,path:pathFor(i),dx:0,dy:0,drift:0,climb:0}));
+ // Birds that come close ease apart, so their wings never tangle: each keeps about ROOM[0] row units clear to its sides and
+ // ROOM[1] above and below. dx and dy are how far a bird has moved aside, and they shrink again once it has space.
+ const ROOM=[6,4.4],HIGHEST=4.8,DEEPEST=28;
+ function spread(step){
+  for(const bird of flyers){
+   bird.px=(bird.x+20)*SCALE+wave(bird.path.along)+bird.dx;bird.py=(bird.y+34)*SCALE+HEADROOM+wave(bird.path.up)+bird.dy;
+   bird.fx=-bird.dx*.5;bird.fy=-bird.dy*.5;
+   if(bird.py<HIGHEST)bird.fy+=(HIGHEST-bird.py)*5;
+   if(bird.py>DEEPEST)bird.fy-=(bird.py-DEEPEST)*5;
+  }
+  for(let i=1;i<flyers.length;i++)for(let j=0;j<i;j++){
+   const a=flyers[i],b=flyers[j],x=(a.px-b.px)/ROOM[0],y=(a.py-b.py)/ROOM[1],gap=Math.hypot(x,y);
+   if(gap>=1)continue;
+   const push=(1-gap)*2.5/Math.max(gap,.25);
+   a.fx+=x*push*ROOM[0];b.fx-=x*push*ROOM[0];a.fy+=y*push*ROOM[1];b.fy-=y*push*ROOM[1];
+  }
+  for(const bird of flyers){
+   const ease=1-Math.exp(-step*14);
+   bird.drift+=(bird.fx-bird.drift)*ease;bird.climb+=(bird.fy-bird.climb)*ease;
+   bird.dx+=bird.drift*step;bird.dy+=bird.climb*step;
+  }
+ }
+ // Settle into open spacing before the birds are first seen.
+ for(let i=0;i<400;i++)spread(.03);
  function sizeBirds(){
   ratio=Math.min(2,devicePixelRatio||1);
   birds.width=Math.round(birds.clientWidth*ratio);birds.height=Math.round(birds.clientHeight*ratio);drawBirds();
@@ -78,10 +102,10 @@
     // One steady beat after another, a little quicker on the way down, with the body lifting as the wings push.
     const phase=(time+bird.start)/bird.beat*Math.PI*2,wing=Math.cos(phase+.35*Math.sin(phase));
     turn=(bird.low+bird.high)/2+(bird.high-bird.low)/2*wing;
-    x+=(flown+wave(bird.path.along))*unit*ratio;
-    y+=(HEADROOM+wave(bird.path.up))*unit*ratio+wing*1.4*scale;
+    x+=(flown+wave(bird.path.along)+bird.dx)*unit*ratio;
+    y+=(HEADROOM+wave(bird.path.up)+bird.dy)*unit*ratio+wing*1.4*scale;
     // Lean gently into each climb and dip.
-    tilt=-.7*Math.atan2(slope(bird.path.up),flock.speed-slope(bird.path.along));
+    tilt=-.7*Math.atan2(slope(bird.path.up)+bird.climb,flock.speed-slope(bird.path.along)-bird.drift);
     if(x<-size||x>birds.width+size)continue;
    }
    const c=Math.cos(tilt),s=Math.sin(tilt);
