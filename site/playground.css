@@ -1,11 +1,17 @@
 /* Playground: one line of text, then a row of artworks at different sizes and levels that drifts slowly from left to right. */
-.play-frame{container-type:inline-size}
+.play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
+/* Emily's sky painting fills the first screen, up behind the navigation. The sky stays still and its clouds drift to the right.
+   They are one strip, 2360 by 1400 of the painting's pixels, that repeats without a seam. scripts/split-sky.py makes both. */
+.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9 url(/assets/playground/sky.webp) 50% 50%/cover}
+.play-clouds{--s:max(calc(100cqw/2000),calc(100cqh/1400));--tile:calc(var(--s)*2360);position:absolute;left:calc(50cqw - var(--s)*1000 - var(--tile));top:calc(50cqh - var(--s)*700);width:calc(var(--tile)*2);height:calc(var(--s)*1400);background:url(/assets/playground/clouds.webp) 0 0/var(--tile) 100% repeat-x;background-position-x:0;animation:play-clouds 215s linear infinite;will-change:transform}
+.play-clouds.is-resting{animation-play-state:paused}
+@keyframes play-clouds{to{transform:translate3d(var(--tile),0,0)}}
 .play-tagline{--edge:max(56px,calc(50cqw - 640px));--line:calc(clamp(23px,2cqw,29px)*1.25);
  margin:0;padding:clamp(14px,3cqw,44px) var(--edge) clamp(10px,1.4cqw,20px);font-family:inherit;font-size:calc(var(--line)/1.25);font-weight:500;line-height:var(--line);letter-spacing:-.015em;white-space:nowrap;color:#0b3354}
 /* --u is a hundredth of the row's height. The row fills the rest of the first screen,
    and grows on very wide, short windows so the artworks always reach across. */
 .drift{--room:calc(100vh - var(--site-header-height) - 118px);--room:calc(100svh - var(--site-header-height) - 118px);
- --u:max(calc(var(--room)/100),3.6px,calc(100cqw/(var(--total) - 60)));
+ --u:max(calc(var(--room)/100),3.6px,calc(100cqw/(var(--total) - 80)));
  position:relative;height:calc(var(--u)*100);overflow:auto hidden;touch-action:pan-y}
 .drift-row{position:relative;height:100%;width:calc(var(--u)*var(--total));margin:0;padding:0;list-style:none}
 .drift-piece{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--h));margin:0}
@@ -13,6 +19,8 @@
 .drift-piece img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .drift-piece:has(button:hover),.drift-piece:focus-within{z-index:2}
 .drift-piece button:focus-visible{outline:3px solid #0b3354;outline-offset:3px}
+/* 76 by 25 units: the flock at the size it was drawn, with room to rise and dip. */
+.drift-birds{position:absolute;z-index:3;left:calc(var(--u)*var(--x));top:0;width:calc(var(--u)*76);height:calc(var(--u)*26);pointer-events:none}
 /* Once the script runs, the row moves by itself instead of scrolling. */
 .drift.is-drifting{overflow:hidden}
 .drift.is-drifting .drift-piece{will-change:transform}
@@ -34,8 +42,8 @@
 .art-view-close{position:fixed;z-index:1;top:14px;right:max(14px,calc(50vw - 640px));display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fff;color:#0b3354;cursor:pointer}
 .art-view-close:hover{background:#eef2f6}
 .art-view-close svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(prefers-reduced-motion:reduce){.drift-piece button{transition:none}}
+@media(prefers-reduced-motion:reduce){.play-clouds{animation:none;transform:translate3d(var(--tile),0,0)}.drift-piece button{transition:none}}
 
-/* The navigation gets its line once the page scrolls, as on the home page. */
-.playground-page .header.wrap{border-bottom-color:transparent;transition:border-bottom-color .2s ease}
-.playground-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
+/* The navigation sits on the sky, then turns white and gets its line once the page scrolls. */
+.playground-page .header.wrap{background:transparent;border-bottom-color:transparent;transition:background-color .2s ease,border-bottom-color .2s ease}
+.playground-page .header.wrap.is-scrolled{background:var(--paper);border-bottom-color:#d7dae0}

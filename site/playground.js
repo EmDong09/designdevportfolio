@@ -4,34 +4,68 @@
  if(!drift||!view)return;
  const pieces=[...drift.querySelectorAll('.drift-piece')].map(el=>({el,button:el.querySelector('button'),x:+el.style.getPropertyValue('--x'),w:+el.style.getPropertyValue('--w')}));
  const total=+drift.style.getPropertyValue('--total');
+ // The flock travels with the row, in the gap it was given.
+ const birds=drift.querySelector('.drift-birds');
+ const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:76};
+ const clouds=document.querySelector('.play-clouds');
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  // Everything is measured in the row's own unit, a hundredth of its height, so resizing never makes it jump.
  const SPEED=3.4;
  let unit=1,offset=0,pace=1,last=0,frame=0,onScreen=true,hovering=false,drag=null,dragged=false;
  const wrap=(value,size)=>((value%size)+size)%size;
  const at=piece=>wrap(piece.x+offset+piece.w,total)-piece.w;
- function place(){for(const piece of pieces)piece.el.style.transform=`translate3d(${((at(piece)-piece.x)*unit).toFixed(2)}px,0,0)`;}
- function measure(){unit=drift.getBoundingClientRect().height/100;if(!motion.matches)place();}
+ function place(){for(const piece of [...pieces,flock])piece.el.style.transform=`translate3d(${((at(piece)-piece.x)*unit).toFixed(2)}px,0,0)`;}
+ function measure(){unit=drift.getBoundingClientRect().height/100;if(!motion.matches)place();sizeBirds();}
  function tick(now){
   frame=0;const step=last?Math.min(.05,(now-last)/1000):0;last=now;
   // Ease to a stop under the pointer or keyboard focus, so a piece is easy to pick, then ease back in.
   const rest=hovering||drag||drift.querySelector(':focus-visible');
   pace+=((rest?0:1)-pace)*Math.min(1,step*5);
   if(!drag){offset=wrap(offset+SPEED*pace*step,total);place();}
+  time+=step;drawBirds();
   update();
  }
  function update(){
   const run=!motion.matches&&onScreen&&!document.hidden&&!view.open;
+  clouds.classList.toggle('is-resting',!run);
   if(run&&!frame)frame=requestAnimationFrame(tick);
   if(!run){cancelAnimationFrame(frame);frame=0;last=0;}
  }
  // With reduced motion the row stays still and scrolls sideways like any other list.
  function setMotion(){
   drift.classList.toggle('is-drifting',!motion.matches);
-  if(motion.matches){pieces.forEach(piece=>piece.el.style.transform='');}
+  if(motion.matches){[...pieces,flock].forEach(piece=>piece.el.style.transform='');}
   else{drift.scrollLeft=0;place();}
   update();
  }
+ // Emily's birds, each where it was drawn. Wings beat by switching between the poses Emily drew: up, level, down, level.
+ // Every bird keeps its own time and glides in its own pose between beats, so the still picture is the drawing itself.
+ const SPOTS=[[610,812],[640,808],[673,815],[676,836],[725,814],[726,845],[759,856],[773,816],[812,824],[843,852],[866,814],[909,844],[928,818],[934,876],[973,853],[1004,812],[1077,937],[1086,849],[1211,957],[1368,1016],[1417,1017]];
+ const CELL=48,LEFT=598,TOP=798,SCALE=76/836,UP=[0,1,18,9,10],LEVEL=[3,8,14,13],DOWN=[2,6,16,20,12];
+ const pen=birds.getContext('2d'),sheet=new Image();
+ let time=0,ratio=1;
+ const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,beat:.58+(i*7%5)*.035,rest:1.1+(i*5%7)*.42,start:i*1.37%4.1,poses:[UP[i%5],LEVEL[i%4],DOWN[i*2%5],LEVEL[(i+1)%4]]}));
+ function sizeBirds(){
+  ratio=Math.min(2,devicePixelRatio||1);
+  birds.width=Math.round(76*unit*ratio);birds.height=Math.round(26*unit*ratio);drawBirds();
+ }
+ function drawBirds(){
+  const left=motion.matches?0:at(flock);
+  if(!sheet.complete||!sheet.naturalWidth||left>drift.clientWidth/unit)return;
+  const scale=SCALE*unit*ratio,size=CELL*scale;
+  pen.clearRect(0,0,birds.width,birds.height);
+  for(const bird of flyers){
+   let pose=bird.own,x=bird.x,y=bird.y+34;
+   if(!motion.matches){
+    // A few beats, then a glide.
+    const beats=3+bird.own%3,cycle=beats*bird.beat+bird.rest,now=(time+bird.start)%cycle;
+    if(now<beats*bird.beat)pose=bird.poses[Math.floor(now/bird.beat*4)%4];
+    y+=Math.sin(time*.9+bird.own*1.9)*5;x+=Math.sin(time*.5+bird.own*2.3)*5;
+   }
+   pen.drawImage(sheet,pose*CELL,0,CELL,CELL,x*scale-size/2,y*scale-size/2,size,size);
+  }
+ }
+ sheet.onload=()=>drawBirds();sheet.src='/assets/playground/birds.webp';
  drift.addEventListener('pointerover',event=>{if(event.pointerType==='mouse')hovering=Boolean(event.target.closest('button'));});
  drift.addEventListener('pointerleave',()=>{hovering=false;});
  // Drag or swipe to move along the row.
