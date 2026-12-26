@@ -1,4 +1,4 @@
-/* Playground: a row of artworks at different sizes and levels that drifts slowly from left to right across the middle of the screen. */
+/* Playground: a row of artworks at different sizes and levels that drifts slowly from left to right across the screen, a little below its middle. */
 .play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
 /* Emily's sky painting fills the first screen, up behind the navigation, and stays still. Emily chose the crop: 81 of the painting's
    2000 pixels come off the left, 19 off the right and 71 off the top. Taller screens show more of the bottom, wider ones less.
@@ -6,11 +6,11 @@
 .play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#ddeaf6}
 .play-sky img{--s:max(calc(100cqw/1900),calc(100cqh/1329));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*1919 - 100cqw));top:calc(var(--s)*-71);width:calc(var(--s)*2000);height:calc(var(--s)*1400)}
 /* --u is a hundredth of the row's height. The row grows on very wide, short windows so the artworks always reach across.
-   The artworks sit between 6 and 90 of those hundredths, so 48 of them go above the middle of the screen.
+   The artworks sit between 6 and 90 of those hundredths, so 48 of them go above --middle, which sits just below the middle of the screen.
    Where the screen is too short for that, the row starts just below the navigation instead. */
 .drift{--room:calc(100vh - var(--site-header-height) - 118px);--room:calc(100svh - var(--site-header-height) - 118px);
  --u:max(calc(var(--room)/100),3.6px,calc(100cqw/(var(--total) - 80)));
- --middle:50vh;--middle:50svh;margin-top:max(calc(var(--middle) - var(--site-header-height) - var(--u)*48),calc(16px - var(--u)*6));
+ --middle:53vh;--middle:53svh;margin-top:max(calc(var(--middle) - var(--site-header-height) - var(--u)*48),calc(16px - var(--u)*6));
  position:relative;height:calc(var(--u)*100);overflow:auto hidden;touch-action:pan-y}
 .drift-row{position:relative;height:100%;width:calc(var(--u)*var(--total));margin:0;padding:0;list-style:none}
 /* A 4px white border, half inside the piece and half outside, so the line between two touching pieces is as thin as the one around them. */
