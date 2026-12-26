@@ -1,12 +1,10 @@
 /* Playground: one line of text, then a row of artworks at different sizes and levels that drifts slowly from left to right. */
 .play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
-/* Emily's sky painting fills the first screen, up behind the navigation. It is as small as it can be and still fill the screen, and any crop keeps the bottom right corner.
-   The sky stays still and its clouds drift to the right.
-   They are one strip, 2360 by 1400 of the painting's pixels, that repeats without a seam. scripts/split-sky.py makes both. */
-.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9 url(/assets/playground/sky.webp) 100% 100%/cover}
-.play-clouds{--s:max(calc(100cqw/2000),calc(100cqh/1400));--tile:calc(var(--s)*2360);position:absolute;left:calc(100cqw - var(--s)*2000 - var(--tile));top:calc(100cqh - var(--s)*1400);width:calc(var(--tile)*2);height:calc(var(--s)*1400);background:url(/assets/playground/clouds.webp) 0 0/var(--tile) 100% repeat-x;background-position-x:0;animation:play-clouds 215s linear infinite;will-change:transform}
-.play-clouds.is-resting{animation-play-state:paused}
-@keyframes play-clouds{to{transform:translate3d(var(--tile),0,0)}}
+/* Emily's sky painting fills the first screen, up behind the navigation, and stays still. It is as small as it can be without
+   leaving a gap. The crop is set by the big cloud on the right: at most 70 of the painting's pixels come off the top and 90 off
+   the right side, and the rest comes off the bottom or the left. */
+.play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9}
+.play-sky img{--s:max(calc(100cqw/2000),calc(100cqh/1400));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*2000 - 100cqw));top:calc(min(var(--s)*70,var(--s)*1400 - 100cqh)*-1);width:calc(var(--s)*2000);height:calc(var(--s)*1400)}
 .play-tagline{--edge:max(56px,calc(50cqw - 640px));--line:calc(clamp(23px,2cqw,29px)*1.25);
  margin:0;padding:clamp(14px,3cqw,44px) var(--edge) clamp(10px,1.4cqw,20px);font-family:inherit;font-size:calc(var(--line)/1.25);font-weight:500;line-height:var(--line);letter-spacing:-.015em;white-space:nowrap;color:#0b3354}
 /* --u is a hundredth of the row's height. The row fills the rest of the first screen,
@@ -43,7 +41,7 @@
 .art-view-close{position:fixed;z-index:1;top:14px;right:max(14px,calc(50vw - 640px));display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fff;color:#0b3354;cursor:pointer}
 .art-view-close:hover{background:#eef2f6}
 .art-view-close svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-@media(prefers-reduced-motion:reduce){.play-clouds{animation:none;transform:translate3d(var(--tile),0,0)}.drift-piece button{transition:none}}
+@media(prefers-reduced-motion:reduce){.drift-piece button{transition:none}}
 
 /* The navigation sits on the sky, then turns white and gets its line once the page scrolls. */
 .playground-page .header.wrap{background:transparent;border-bottom-color:transparent;transition:background-color .2s ease,border-bottom-color .2s ease}
