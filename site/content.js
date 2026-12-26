@@ -19,15 +19,9 @@ window.portfolioContent = {
 /** @type {AboutContent} Editable sample copy; confirm personal details and tools before removing notices. */
 window.portfolioContent.about = {
   title: 'About Me',
-  pills: [
-    {id:'pill-1',src:'/assets/about-pill-bench.webp',alt:'Emily sitting beneath an autumn tree',fill:'#bdc9da'},
-    {id:'pill-2',src:'/assets/about-pill-mirror.webp',alt:'Emily wearing a cap in a mirror',fill:'#d4c8df'},
-    {id:'pill-3',src:'/assets/about-pill-chinatown.webp',alt:'Emily in a lantern-lined Chinatown street',fill:'#aebfc0'}
-  ],
-  lead: 'I’m an undergraduate at the University of Michigan pursuing a BA in Art & Design and a BSI in User Experience Design.',
-  paragraphs: [
-    'I started in fine arts, working in drawing and painting, but wanted to explore how I could use my creativity to solve problems alongside people with different perspectives. That led me to graphic and UI/UX design, where I can help make everyday experiences more enjoyable, inclusive, and intuitive. I still design like an artist, with a close eye on color and composition, but I back it up with research and strategy so the work solves a real problem.'
-  ],
+  greeting: 'About me',
+  degrees: ['BSI in User Experience Design','BA in Art & Design'],
+  bio: 'I started in fine arts, then expanded into graphic and UI/UX design to bring my creativity to the digital experiences people use. I still design like an artist, with a close eye on color and composition, and I use research and other people’s perspectives to make my work more enjoyable and intuitive.',
   placeholderNotice: 'This page is taking shape; some details are placeholders.',
   images: [
     {src: null, alt: '', caption: 'Portrait coming soon', width: 720, height: 900},
@@ -40,7 +34,7 @@ window.portfolioContent.about = {
     {id: 'next', question: 'What would I like to work on next?', answer: 'I’m using this portfolio to collect my work and discover which questions I want to explore next.'}
   ],
   involvements: [
-    {id:'atlas-digital',organization:'Atlas Digital',hoverImage:{src:'/assets/atlas-digital-team.jpg',alt:'Atlas Digital members posing together on a staircase'},image:{src:'/assets/atlas-digital-logo.png',alt:'Atlas Digital logo',kind:'logo'},roles:[{title:'Product Designer',dates:'Sep 2026–Present'}],description:'Atlas Digital is a student organization at the University of Michigan building technology and design solutions for businesses, startups, and nonprofits. As a Product Designer, I help turn client needs into approachable digital experiences that support their goals.',logo:null,url:null},
+    {id:'atlas-digital',organization:'Atlas Digital',image:{src:'/assets/atlas-digital-logo.png',alt:'Atlas Digital logo',kind:'logo'},roles:[{title:'Product Designer',dates:'Sep 2026–Present'}],description:'Atlas Digital is a student organization at the University of Michigan building technology and design solutions for businesses, startups, and nonprofits. As a Product Designer, I help turn client needs into approachable digital experiences that support their goals.',logo:null,url:null},
     {id:'michigan-daily',organization:'The Michigan Daily (Web Team)',image:{src:'/assets/michigan-daily-logo.png',alt:'The Michigan Daily logo',kind:'logo'},roles:[{title:'UI/UX Designer',dates:'Sep 2026–Present'}],description:'The Michigan Daily is a student-run news organization independent of the university. On the Web Team’s product subteam, I help design apps and website features, collaborating with engineers and teams across the organization from research to implementation.',logo:null,url:null},
     {id:'mae-magazine',organization:'MA:E Magazine',image:{src:'/assets/mae-magazine-logo.png',alt:'MA:E Magazine logo',kind:'logo'},roles:[{title:'Layout Designer',dates:'Jan 2026–Present'},{title:'Assistant Design Director',dates:'Sep 2026–Present'}],description:'MA:E Magazine is a student publication and creative collective at the University of Michigan centered on the APIDA community. Among its multiple teams, I’m on the creative team’s design subteam, creating the final published layouts for editorial and photoshoot spreads.',logo:null,url:null}
   ],
@@ -69,7 +63,8 @@ window.portfolioContent.work = {
 /** @type {{eyebrow:string, title:string, description:string, notice:string, palettes:Array<{id:string,name:string,colors:string[]}>}} */
 window.portfolioContent.playground = {
   eyebrow: 'SMALL EXPERIMENTS / OPEN POSSIBILITIES',
-  title: 'Playground',
+  title: 'Art',
+  tagline: 'Paintings, illustrations, and handmade objects',
   description: 'An interactive space for color, form, and type. Change a setting, follow a curiosity, see what happens.',
   notice: 'Interactive placeholder studies created for this portfolio, ready to be replaced with personal explorations.',
   palettes: [
@@ -142,7 +137,7 @@ window.portfolioContent.projects.forEach(project => { project.caseStudy = sample
 window.portfolioContent.playground.studies = [
   {
     "id": "painting-01",
-    "title": "Untitled",
+    "title": "A Vessel for Memories",
     "medium": "Painting",
     "category": "art",
     "src": "/assets/art/emily-dong-painting.jpg",
@@ -151,8 +146,18 @@ window.portfolioContent.playground.studies = [
     "height": 3616
   },
   {
+    "id": "cherry-blossoms",
+    "title": "Cherry Blossoms",
+    "category": "art",
+    "src": "/assets/art/emily-dong-cherry-blossoms.jpg",
+    "width": 1500,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Colorful kites and banners flying in a purple and orange sky above pink cherry blossoms, with the Washington Monument behind them."
+  },
+  {
     "id": "clover-stool",
-    "title": "Untitled",
+    "title": "Clover Stool",
     "category": "art",
     "src": "/assets/art/emily-dong-clover-stool.jpg",
     "width": 1800,
@@ -162,7 +167,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "portrait-purple",
-    "title": "Untitled",
+    "title": "Winter Mornings",
     "category": "art",
     "src": "/assets/art/emily-dong-portrait-purple.jpg",
     "width": 1794,
@@ -171,18 +176,18 @@ window.portfolioContent.playground.studies = [
     "alt": "A figure wrapped in purple fabric, with softly lit hands and a textured violet background."
   },
   {
-    "id": "comic-page-1",
-    "title": "Comic — page 1",
+    "id": "comic",
+    "title": "Comic",
     "category": "art",
-    "src": "/assets/art/emily-dong-comic-page-1.jpg",
-    "width": 1553,
+    "src": "/assets/art/emily-dong-comic.jpg",
+    "width": 3106,
     "height": 2400,
     "medium": "Digital illustration",
-    "alt": "A comic page featuring a small character wearing goggles in a lush green landscape."
+    "alt": "A two-page comic about a small character in goggles who wanders a lush green landscape, meets a butterfly, and finds a four-leaf clover."
   },
   {
     "id": "tomato-study",
-    "title": "Untitled",
+    "title": "Cherry Tomatoes",
     "category": "art",
     "src": "/assets/art/emily-dong-artwork-3182.jpg",
     "width": 1721,
@@ -191,24 +196,14 @@ window.portfolioContent.playground.studies = [
     "alt": "A painting of red and orange cherry tomatoes casting shadows on blue and white gingham fabric."
   },
   {
-    "id": "form-emotion-portrait",
-    "title": "Untitled",
+    "id": "serenity",
+    "title": "Serenity",
     "category": "art",
-    "src": "/assets/art/emily-dong-form-emotion-portrait.jpg",
-    "width": 1229,
-    "height": 1638,
-    "medium": "Digital art",
-    "alt": "An abstract artwork with softly glowing yellow forms, pale blue shapes, green curves, and a textured surface."
-  },
-  {
-    "id": "comic-page-2",
-    "title": "Comic — page 2",
-    "category": "art",
-    "src": "/assets/art/emily-dong-comic-page-2.jpg",
-    "width": 1553,
-    "height": 2400,
-    "medium": "Digital illustration",
-    "alt": "A comic page featuring a goggle-wearing character, a butterfly, and a four-leaf clover."
+    "src": "/assets/art/emily-dong-serenity.jpg",
+    "width": 2000,
+    "height": 1600,
+    "medium": "Digital painting",
+    "alt": "An abstract artwork of softly glowing yellow and white lights over hazy greens and blues, with a warm orange edge on the right."
   },
   {
     "id": "youthful-chaos",
@@ -217,8 +212,18 @@ window.portfolioContent.playground.studies = [
     "src": "/assets/art/emily-dong-youthful-chaos.jpg",
     "width": 1714,
     "height": 2400,
-    "medium": "Digital art",
+    "medium": "Digital illustration",
     "alt": "A colorful portrait of a smiling child surrounded by blue and yellow botanical outlines and rippling water."
+  },
+  {
+    "id": "festival-of-lights",
+    "title": "Festival of Lights",
+    "category": "art",
+    "src": "/assets/art/emily-dong-festival-of-lights.jpg",
+    "width": 2000,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Eight lit diya lamps and red marigold flowers arranged in a circle on a glowing golden plate, seen from above."
   },
   {
     "id": "set-free",
@@ -232,13 +237,23 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "cooking-study",
-    "title": "Untitled",
+    "title": "Mom’s Cooking",
     "category": "art",
     "src": "/assets/art/emily-dong-cooking-study.jpg",
     "width": 1800,
     "height": 2400,
     "medium": "Painting",
     "alt": "A person cooking at a stove, with expressive blue and orange paint drips and visible sketch lines."
+  },
+  {
+    "id": "christmas-cookies",
+    "title": "Christmas Cookies",
+    "category": "art",
+    "src": "/assets/art/emily-dong-christmas-cookies.jpg",
+    "width": 1555,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Gingerbread cookies and rolled dough dusted with flour, with ornaments, holly, yellow stars, and glowing string lights."
   },
   {
     "id": "morning-commute",
@@ -251,18 +266,8 @@ window.portfolioContent.playground.studies = [
     "alt": "A portrait of a commuter in profile beside a sunlit train window, with warm light against a dark interior."
   },
   {
-    "id": "december",
-    "title": "December",
-    "category": "art",
-    "src": "/assets/art/emily-dong-december.jpg",
-    "width": 1800,
-    "height": 2400,
-    "medium": "Digital illustration",
-    "alt": "A December 2026 calendar illustrated with gingerbread cookies, ornaments, and glowing holiday lights."
-  },
-  {
     "id": "painted-tote",
-    "title": "Untitled",
+    "title": "Tote Bag",
     "category": "art",
     "src": "/assets/art/emily-dong-painted-tote.jpg",
     "width": 1800,
@@ -272,7 +277,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "street-painter",
-    "title": "Untitled",
+    "title": "The World is Your Oyster",
     "category": "art",
     "src": "/assets/art/emily-dong-street-painter.jpg",
     "width": 1745,
@@ -282,7 +287,7 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "seated-figures",
-    "title": "Untitled",
+    "title": "Fatigue",
     "category": "art",
     "src": "/assets/art/emily-dong-seated-figures.jpg",
     "width": 1800,
@@ -292,12 +297,32 @@ window.portfolioContent.playground.studies = [
   },
   {
     "id": "figure-study",
-    "title": "Untitled",
+    "title": "Manifestation of Anxiety",
     "category": "art",
     "src": "/assets/art/emily-dong-figure-study.jpg",
     "width": 1787,
     "height": 2400,
-    "medium": "Drawing",
+    "medium": "Pastel drawing",
     "alt": "A figure holding the hem of a purple shirt against a peach background."
+  },
+  {
+    "id": "autumn",
+    "title": "Autumn",
+    "category": "art",
+    "src": "/assets/art/emily-dong-autumn.jpg",
+    "width": 2000,
+    "height": 1978,
+    "medium": "Digital painting",
+    "alt": "Golden autumn treetops under a bright blue sky, with yellow and orange leaves blowing in the wind."
+  },
+  {
+    "id": "cola",
+    "title": "Cola",
+    "category": "art",
+    "src": "/assets/art/emily-dong-cola.jpg",
+    "width": 1080,
+    "height": 1080,
+    "medium": "Digital illustration",
+    "alt": "A small brown bear hugging a glass cola bottle as soda splashes out and the red cap flies off, on a pale green starburst."
   }
 ];

@@ -15,14 +15,16 @@
  const internalReturn=!isReload && (returningHome || internalReferrer || navigationType==='back_forward');
  const projectJump=window.location.hash && window.location.hash!=='#top';
  if(!heading || projectJump || (!replayIntro && internalReturn) || motion.matches){
-  heading?.style.removeProperty('opacity');
   document.documentElement.classList.remove('home-intro-boot');
   return;
  }
  const subtitle=heading.querySelector('.hero-subtitle');
  const description=document.querySelector('.modern-hero .hero-description');
  description?.classList.add('hero-description-pending');
- const restOfPage=[...document.querySelectorAll('.home-page > .header, .home-page #projects > .project, .home-page > footer'),...(subtitle?[subtitle]:[])];
+ // Fade the header's contents, not the header: its surface must match the hero band from the first frame.
+ // Coming from another page here, the header is already on screen, so it stays put.
+ const fromSite=document.documentElement.classList.contains('from-site');
+ const restOfPage=[...document.querySelectorAll(`${fromSite?'':'.home-page > .header > *, '}.home-page #projects > .project, .home-page > footer`),...(subtitle?[subtitle]:[])];
  restOfPage.forEach(element=>element.classList.add('home-entry-target'));
  document.body.classList.add('home-entry-pending');
  function revealPage(){
@@ -66,6 +68,10 @@
   }
   return units;
  });
+ // The home name is cut out of the band above the painting: open each letter as it is typed.
+ const cutouts=[...document.querySelectorAll('.scene-hero .hero-cutout')].map(svg=>[...svg.querySelectorAll('.hero-letter')]);
+ const typedLetters=steps.filter(step=>step.character.trim());
+ cutouts.flat().forEach(letter=>letter.classList.add('is-closed'));
  // A slower character cadence; the subtitle fades in with the pills.
  let elapsed=0;
  const typingEvents=lineSteps.flatMap((units,line)=>{
@@ -84,6 +90,7 @@
   if(immediate)document.body.classList.add('home-entry-instant');
   clearCarets();
   steps.forEach(step=>step.element.classList.add('is-typed'));
+  cutouts.flat().forEach(letter=>letter.classList.remove('is-closed'));
   pills.forEach(pill=>{pill.classList.remove('typing-pending');pill.inert=false;});
   heading.classList.remove('is-typing','is-entering');
   revealPage();
@@ -107,10 +114,12 @@
  }
  function typeNext(){
   if(complete)return;
-  if(index>=typingEvents.length){timer=setTimeout(revealPills,450);return;}
+  if(index>=typingEvents.length){timer=setTimeout(revealPills,120);return;}
   const at=typingEvents[index].at;
   while(index<typingEvents.length&&typingEvents[index].at===at){
    const step=typingEvents[index++];step.element.classList.add('is-typed');
+   const letter=typedLetters.findIndex(typed=>typed.element===step.element);
+   cutouts.forEach(letters=>letters[letter]?.classList.remove('is-closed'));
    if(step.character.trim()){
     lineCarets.get(step.line)?.classList.remove('type-current');
     lineCarets.set(step.line,step.element);step.element.classList.add('type-current');
@@ -119,13 +128,40 @@
   timer=setTimeout(typeNext,index<typingEvents.length?typingEvents[index].at-at:0);
  }
  heading.classList.add('is-entering','is-typing');
- // Opacity on the original HTML also hides descendants that set visibility themselves.
- heading.style.removeProperty('opacity');
  document.documentElement.classList.remove('home-intro-boot');
  document.addEventListener('keydown',onKey);
  document.addEventListener('visibilitychange',onVisibility);
  window.addEventListener('resize',finish,{once:true});
  motion.addEventListener?.('change',onMotion);
  window.addEventListener('pagehide',finish,{once:true});
- timer=setTimeout(typeNext,100);
+ // The letters are windows onto the painting, so open them once it is there.
+ (window.artReady||Promise.resolve()).then(()=>{if(!complete)timer=setTimeout(typeNext,100);});
+})();
+
+// Clicking the logo on the home page: return to the top and type the name out again, without reloading.
+window.replayHomeIntro=(()=>{
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const cutouts=[...document.querySelectorAll('.scene-hero .hero-cutout')].map(svg=>[...svg.querySelectorAll('.hero-letter')]);
+ const subtitle=document.querySelector('.scene-hero .hero-subtitle');
+ let running=false;
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ return async()=>{
+  window.scrollTo({top:0,left:0,behavior:reduced.matches?'instant':'smooth'});
+  // Leave the first typing alone if it is still going.
+  if(running||reduced.matches||!subtitle||document.body.classList.contains('home-entry-pending'))return;
+  running=true;
+  const fade=subtitle.animate([{opacity:1},{opacity:0}],{duration:280,easing:'ease',fill:'forwards'});
+  cutouts.flat().forEach(letter=>letter.classList.add('is-clearing'));
+  await wait(340);
+  // From further down the page, start once the name is in view.
+  for(let i=0;i<40&&window.scrollY>40;i++)await wait(50);
+  for(let i=0;i<cutouts[0].length;i++){
+   cutouts.forEach(letters=>letters[i]?.classList.remove('is-clearing'));
+   await wait(65);
+  }
+  await wait(200);
+  fade.cancel();
+  subtitle.animate([{opacity:0},{opacity:1}],{duration:750,easing:'ease'});
+  running=false;
+ };
 })();

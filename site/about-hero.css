@@ -1,0 +1,54 @@
+/* About hero, built like the home page: a title cut out of the white top, the intro under it, and the autumn painting below.
+   The sky behind the letters has the painting's brushwork and eases from a deeper blue down to the painting's own blue. */
+.about-hero-frame{container-type:inline-size}
+.about-hero{--edge:max(56px,calc(50cqw - 640px));--top:31px;--band:clamp(320px,34cqw,640px);--ink:#0c2f5e;position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:calc(100vh - var(--site-header-height));min-height:calc(100svh - var(--site-header-height));overflow:clip}
+/* The painting is placed by its treetops: the tallest tree starts just below the top edge, so the trees fill most of it however tall the space is.
+   --band keeps it tall enough to show the trees down to their shaded base, running past the first screen if needed. */
+.about-painting{container-type:size;position:relative;order:1;flex:1 0 var(--band);overflow:clip;background:#9fd0f7}
+.about-painting img{--w:max(100cqw,290cqh);position:absolute;top:calc(8cqh - var(--w)*.2307);left:min(0px,max(100cqw - var(--w),50cqw - var(--w)*.66));display:block;width:var(--w);max-width:none;height:auto}
+.about-leaves{position:absolute;z-index:1;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.about-leaves.is-live{opacity:1}
+/* White until the painting is ready (art-ready.js), then it fades in whole. */
+.about-painting{transition:opacity .4s ease}
+.art-wait .about-painting,.art-wait .about-leaves{opacity:0;transition:none}
+/* The white top is built from pieces around the letters, overlapping by a pixel so no painting shows between them.
+   The title keeps a sliver of white above and below, because round letters reach slightly past the flat ones. */
+.about-hero-copy{position:relative}
+.about-hero-copy::before,.about-cutout,.about-hero-text{z-index:2}
+.about-title::before{content:'';position:absolute;inset:0;background:url(/assets/about/brushwork.webp) 50% 0/cover,linear-gradient(#3286f3,#50b2fc);background-blend-mode:hard-light}
+.about-hero-copy::before{content:'';position:relative;display:block;height:var(--top);margin-bottom:-1px;background:var(--paper)}
+.about-title{position:relative;padding-inline:var(--edge)}
+.about-cutout{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.about-cutout-stack{display:none}
+.about-plate{fill:var(--paper)}
+.about-hero .hero-letter{fill:#000;transition:fill .28s ease}
+.about-entry-boot .about-hero .hero-letter,.about-hero .hero-letter.is-closed{fill:#fff;transition:none}
+/* The text sits as far below the title as the line above the name does on the home page, at every width. */
+.about-hero-text{position:relative;display:grid;grid-template-columns:1fr 1.45fr;gap:48px;margin-top:-1px;padding:calc((100cqw - 2*var(--edge))*.0297 + clamp(23px,2cqw,29px)*.147 + 2px) var(--edge) 36px;background:var(--paper)}
+.about-hero-text p{margin:0;text-box:trim-both cap alphabetic}
+.about-hero-text .about-lead{font-size:clamp(18px,2cqw,28px);font-weight:500;line-height:1.3;letter-spacing:-.015em;color:var(--ink)}
+.about-hero-text .about-degree{display:block;white-space:nowrap}
+.about-hero-text .about-dot{display:none}
+.about-hero-text .about-bio{font-size:clamp(16px,1.32cqw,20px);line-height:1.5;color:#23272f;text-wrap:pretty}
+@supports not (text-box:trim-both cap alphabetic){.about-hero-text .about-lead{margin-block:-.3em}.about-hero-text .about-bio{margin-block:-.42em}}
+@container (max-width:1000px){.about-hero{--edge:32px}.about-hero-text{gap:32px}}
+/* Phones stack the title on two lines, like the name on the home page. */
+@container (max-width:700px){
+ .about-hero{--edge:22px;--top:14px;--band:340px}
+ .about-cutout-line{display:none}
+ .about-cutout-stack{display:block}
+ .about-hero-text{display:block;padding:22px 22px 26px}
+ .about-hero-text .about-bio{margin-top:20px}
+}
+
+/* The navigation blends into the hero, then gets its line once the page scrolls, as on the home page. */
+.about-page .header.wrap{border-bottom-color:transparent;transition:border-bottom-color .2s ease}
+.about-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
+@media(prefers-reduced-motion:reduce){.about-page .header.wrap,.about-hero .hero-letter,.about-painting,.about-leaves{transition:none}}
+
+/* The copy and the sections below fade in once the title has opened. */
+.about-page .about-entry-target{opacity:1;transition:opacity .8s ease}
+.about-page .about-entry-follow{transition-delay:.8s}
+.about-page.about-entry-pending .about-entry-target{opacity:0;transition:none}
+.about-page.about-entry-instant .about-entry-target{transition:none}
+@media(prefers-reduced-motion:reduce){.about-page .about-entry-target{opacity:1;transition:none}}
