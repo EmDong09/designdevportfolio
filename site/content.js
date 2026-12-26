@@ -115,6 +115,20 @@ const sampleCaseStudies = {
   principles: [{title:'Starting with a need',body:'The proposed approach began with broad categories rather than requiring someone to know the name of a place.'},{title:'Providing useful context',body:'The proposed layout left room for location, access information, and accurate resource details.'},{title:'Clarifying the next step',body:'Each placeholder resource had one understandable action to continue.'}],
   flow: ['Chose a category','Explored resources','Planned a next step'],
   concept: 'The placeholder screen paired a campus-inspired map with category shortcuts. The demo contained no real resource listings or navigation data.',
+  learnings: [
+   {title: 'Static screens hide most of the design', points: [
+    {lead: 'A frame shows what a page looks like, not what happens when you click Edit, cancel, filter or upload.', text: 'Clicking through every flow end to end exposed undecided behavior and missing in-between states (edit mode, empty states, comparison) that reviewing frames one at a time never showed.'},
+    {lead: 'Real content and real loading break the “perfect” layout.', text: 'Long prompts, two-line titles and videos loading over a real network caused flicker, overflow and alignment problems that neat placeholder content never raised.'}
+   ]},
+   {title: 'Design depends on how the data works', points: [
+    {lead: 'Some rules come from the data, not the UI.', text: 'Skills and level decide which run is “Best”, so editing had to lock them. Costs aren’t recorded, so the dashboard says “Not recorded” instead of showing a made-up number.'},
+    {lead: 'Know which changes are yours.', text: 'Layout and display tweaks were safe for me to make, but database rules needed Arnav. Pulling his changes before building, and knowing which branch was live, kept us from overwriting each other.'}
+   ]},
+   {title: 'Small, checked steps beat big pushes', points: [
+    {lead: 'Checking each change in a local preview, asking “is this safe?” and making small commits', text: 'caught problems early and made any single change easy to undo.'},
+    {lead: 'Keeping Figma and the README in sync is ongoing work.', text: 'Both drifted after each round of changes unless updated on purpose.'}
+   ]}
+  ],
   reflection: 'The placeholder concept still needed verified resource content, conversations with students, accessibility evaluation, and testing of the proposed flow. No research, usability results, or outcomes were claimed.'
  },
  ritual: {
