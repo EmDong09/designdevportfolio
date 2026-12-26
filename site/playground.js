@@ -6,7 +6,7 @@
  const total=+drift.style.getPropertyValue('--total');
  // The flock crosses the whole sky from right to left, behind the artworks and faster than they drift.
  const birds=drift.querySelector('.drift-birds');
- const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:144,h:47,speed:8.5};
+ const flock={el:birds,x:+birds.style.getPropertyValue('--x'),w:80,h:26,speed:8.5};
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
  // Everything is measured in the row's own unit, a hundredth of its height, so resizing never makes it jump.
  const SPEED=3.4;
@@ -40,7 +40,7 @@
  // of 4 degrees (scripts/cut-birds.py makes them), and never stops flapping. RANGES holds how far each one's wings go down and up.
  const SPOTS=[[609,812],[640,808],[672,815],[676,836],[724,814],[726,844],[758,856],[773,816],[812,823],[842,851],[865,814],[909,844],[927,818],[933,876],[972,852],[1004,812],[1076,936],[1085,848],[1210,956],[1367,1015],[1416,1016]];
  const RANGES=[[-60,12],[-56,20],[-12,44],[-28,44],[-48,28],[-56,16],[-24,44],[-40,36],[-40,36],[-48,28],[-40,32],[-60,12],[-12,44],[-28,44],[-48,24],[-56,20],[-12,44],[-60,12],[-60,12],[-52,24],[-12,44]];
- const CELL=60,LEFT=598,TOP=798,SCALE=.164,TURN=4,LOWEST=-60;
+ const CELL=60,LEFT=598,TOP=798,SCALE=76/836,TURN=4,LOWEST=-60;
  const pen=birds.getContext('2d'),sheet=new Image();
  let time=0,ratio=1;
  const flyers=SPOTS.map(([x,y],i)=>({x:x-LEFT,y:y-TOP,own:i,low:RANGES[i][0],high:RANGES[i][1],beat:.78+(i*7%5)*.05,start:i*1.37%4.1}));
