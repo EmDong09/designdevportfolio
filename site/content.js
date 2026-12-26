@@ -216,6 +216,16 @@ window.portfolioContent.playground.studies = [
     "alt": "A colorful portrait of a smiling child surrounded by blue and yellow botanical outlines and rippling water."
   },
   {
+    "id": "festival-of-lights",
+    "title": "Festival of Lights",
+    "category": "art",
+    "src": "/assets/art/emily-dong-festival-of-lights.jpg",
+    "width": 2000,
+    "height": 2000,
+    "medium": "Digital illustration",
+    "alt": "Eight lit diya lamps and red marigold flowers arranged in a circle on a glowing golden plate, seen from above."
+  },
+  {
     "id": "set-free",
     "title": "Set Free",
     "medium": "Mixed media",

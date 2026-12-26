@@ -11,7 +11,7 @@ const t=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const footer=(await readFile(`${root}scripts/templates/shared-footer.html`,'utf8')).replace(/<div class="footer-garden"[\s\S]*?<\/div>/,'').trim();
 // The row, from left to right: each artwork's height and top edge, in hundredths of the row's height.
 // Widths follow from each picture's own proportions, so nothing is cropped, and every piece starts where the last one ends.
-const levels=[['tomato-study',26,62],['street-painter',56,18],['comic',34,30],['cherry-blossoms',50,6],['clover-stool',28,55],['youthful-chaos',52,28],['painting-01',28,62],['christmas-cookies',50,14],['morning-commute',46,34],['cooking-study',54,12],['serenity',24,60],['set-free',48,34],['figure-study',30,14],['painted-tote',42,44],['portrait-purple',56,8],['seated-figures',32,50],['autumn',46,12],['cola',36,28]];
+const levels=[['tomato-study',26,62],['street-painter',56,18],['comic',34,30],['cherry-blossoms',50,6],['clover-stool',28,55],['youthful-chaos',52,28],['painting-01',28,62],['christmas-cookies',50,14],['morning-commute',46,34],['cooking-study',54,12],['serenity',24,60],['festival-of-lights',42,20],['set-free',48,34],['figure-study',30,14],['painted-tote',42,44],['portrait-purple',56,8],['seated-figures',32,50],['autumn',46,12],['cola',36,28]];
 // With reduced motion the birds stay in the open sky above these three low pieces. Otherwise they cross the whole screen.
 const perch='clover-stool';let birdsLeft=0;
 const placed=new Set(levels.map(([id])=>id));
