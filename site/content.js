@@ -166,14 +166,14 @@ window.portfolioContent.playground.studies = [
     "alt": "A figure wrapped in purple fabric, with softly lit hands and a textured violet background."
   },
   {
-    "id": "comic-page-1",
-    "title": "Comic — page 1",
+    "id": "comic",
+    "title": "Comic",
     "category": "art",
-    "src": "/assets/art/emily-dong-comic-page-1.jpg",
-    "width": 1553,
+    "src": "/assets/art/emily-dong-comic.jpg",
+    "width": 3106,
     "height": 2400,
     "medium": "Digital illustration",
-    "alt": "A comic page featuring a small character wearing goggles in a lush green landscape."
+    "alt": "A two-page comic about a small character in goggles who wanders a lush green landscape, meets a butterfly, and finds a four-leaf clover."
   },
   {
     "id": "tomato-study",
@@ -186,24 +186,14 @@ window.portfolioContent.playground.studies = [
     "alt": "A painting of red and orange cherry tomatoes casting shadows on blue and white gingham fabric."
   },
   {
-    "id": "form-emotion-portrait",
+    "id": "serenity",
     "title": "Serenity",
     "category": "art",
-    "src": "/assets/art/emily-dong-form-emotion-portrait.jpg",
-    "width": 1229,
-    "height": 1638,
+    "src": "/assets/art/emily-dong-serenity.jpg",
+    "width": 2000,
+    "height": 1600,
     "medium": "Digital painting",
-    "alt": "An abstract artwork with softly glowing yellow forms, pale blue shapes, green curves, and a textured surface."
-  },
-  {
-    "id": "comic-page-2",
-    "title": "Comic — page 2",
-    "category": "art",
-    "src": "/assets/art/emily-dong-comic-page-2.jpg",
-    "width": 1553,
-    "height": 2400,
-    "medium": "Digital illustration",
-    "alt": "A comic page featuring a goggle-wearing character, a butterfly, and a four-leaf clover."
+    "alt": "An abstract artwork of softly glowing yellow and white lights over hazy greens and blues, with a warm orange edge on the right."
   },
   {
     "id": "youthful-chaos",
