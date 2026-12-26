@@ -1,10 +1,10 @@
 /* Playground: one line of text, then a row of artworks at different sizes and levels that drifts slowly from left to right. */
 .play-frame{container-type:inline-size;position:relative;isolation:isolate;box-sizing:border-box;min-height:100vh;min-height:100svh;margin-top:calc(var(--site-header-height)*-1);padding-top:var(--site-header-height)}
-/* Emily's sky painting fills the first screen, up behind the navigation, and stays still. It is as small as it can be without
-   leaving a gap. The crop is set by the big cloud on the right: at most 70 of the painting's pixels come off the top and 90 off
-   the right side, and the rest comes off the bottom or the left. */
+/* Emily's sky painting fills the first screen, up behind the navigation, and stays still. Emily chose the crop: 81 of the painting's
+   2000 pixels come off the left, 19 off the right and 71 off the top. Taller screens show more of the bottom, wider ones less.
+   On narrow screens the big cloud on the right stays in view, with up to 90 off the right. */
 .play-sky{position:absolute;z-index:-1;inset:0;overflow:hidden;container-type:size;background:#cbdde9}
-.play-sky img{--s:max(calc(100cqw/2000),calc(100cqh/1400));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*2000 - 100cqw));top:calc(min(var(--s)*70,var(--s)*1400 - 100cqh)*-1);width:calc(var(--s)*2000);height:calc(var(--s)*1400)}
+.play-sky img{--s:max(calc(100cqw/1900),calc(100cqh/1329));position:absolute;max-width:none;left:calc(100cqw - var(--s)*2000 + min(var(--s)*90,var(--s)*1919 - 100cqw));top:calc(var(--s)*-71);width:calc(var(--s)*2000);height:calc(var(--s)*1400)}
 .play-tagline{--edge:max(56px,calc(50cqw - 640px));--line:calc(clamp(23px,2cqw,29px)*1.25);
  margin:0;padding:clamp(14px,3cqw,44px) var(--edge) clamp(10px,1.4cqw,20px);font-family:inherit;font-size:calc(var(--line)/1.25);font-weight:500;line-height:var(--line);letter-spacing:-.015em;white-space:nowrap;color:#0b3354}
 /* --u is a hundredth of the row's height. The row fills the rest of the first screen,
