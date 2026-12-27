@@ -11,7 +11,7 @@ export function renderCaseStudyStory(p,t,projectArt,interaction) {
   section('background','Background',`<h3 class="case-background-why">Why</h3><p>${t(c.context)}</p>${block('Problem',`<p>${t(c.question)}</p><p class="case-caption">A framing question to explore, rather than a finding from research.</p>`)}`),
   section('design-starting-point','Starting Point',`${block('Research questions',`<p>These are proposed areas for investigation. They have not been tested or validated.</p><ul>${c.questions.map(q=>`<li>${t(q)}</li>`).join('')}</ul>`)}${block('Proposed direction',`<p>${t(c.direction)}</p>`)}`),
   section('design-iterations','Testing &amp; Refining',`${block('Proposed sequence',`<ol>${c.flow.map(step=>`<li>${t(step)}</li>`).join('')}</ol><p class="case-caption">Illustrative sequence, not validated.</p>`)}`),
-  section('design-rationale','Design Rationale',`<div class="aspect-principles">${c.principles.map(item=>`<article><h3>${t(item.title)}</h3><p>${t(item.body)}</p></article>`).join('')}</div>`),
+  section('design-rationale','Design Decisions',`<div class="aspect-principles">${c.principles.map(item=>`<article><h3>${t(item.title)}</h3><p>${t(item.body)}</p></article>`).join('')}</div>`),
   section('product','Product',`<p>${t(c.concept)}</p><div class="case-art case-demo-art" id="case-demo-art">${projectArt}</div>${interaction?`<div id="case-interaction">${interaction}</div>`:''}`),
   section('learnings','Reflection',`<p>${t(c.reflection)}</p><p class="case-caption">Replace this sample narrative with actual process, evidence, and reflections when the work is ready.</p>`)
  ].join('');

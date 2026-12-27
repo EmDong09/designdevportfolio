@@ -818,3 +818,15 @@ html,body{overflow-x:clip}
 /* Learnings: a narrower heading column so all three headings wrap to two lines. */
 @media(min-width:1101px){.case-page .case-story .case-learnings h3{max-width:240px;text-wrap:balance}}
 @media(max-width:700px){.case-page .question-changes.is-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}}
+
+/* Design Decisions: one rule per row, with real dashboard parts in a column of equal width */
+.case-page .aspect-design-group .aspect-design-block:has(>.design-rules){margin-top:40px}
+.design-rule{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 249px;gap:40px;align-items:center;padding:32px 0;border-top:1px solid #d4d9e1}
+.design-rule:last-child{padding-bottom:0}
+.case-page .case-story .design-rule h3{margin:0;font:600 20px/1.3 var(--body-font,Arial);color:#000;text-wrap:balance}
+.case-page .case-story .design-rule p{margin:0;max-width:none;font-size:16px;color:#000}
+.design-rule-parts{display:block;width:249px;height:auto}
+.design-rule .design-rule-screen{box-sizing:border-box;width:249px;height:auto;aspect-ratio:780/490;border:1px solid #d4d9e1;border-radius:12px}
+.design-rule .design-rule-screen img{width:142.6%;max-width:none;height:auto}
+@media(max-width:1100px){.design-rule{grid-template-columns:minmax(0,1fr) 249px;gap:8px 40px}.design-rule h3{grid-column:1;align-self:end}.design-rule p{grid-column:1;align-self:start}.design-rule>:last-child{grid-column:2;grid-row:1/3}}
+@media(max-width:700px){.design-rule{grid-template-columns:minmax(0,1fr);gap:8px;padding:28px 0}.design-rule>:last-child{grid-column:1;grid-row:auto;margin-top:12px}.design-rule .design-rule-screen{width:100%}}
