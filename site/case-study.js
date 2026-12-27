@@ -88,3 +88,21 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
   dialog.addEventListener('close',()=>{document.documentElement.style.overflow=previousOverflow;opener?.focus({preventScroll:true});});
  }
 }
+
+// Recordings wait on their first frame, play from the start once in view, and reset when scrolled away.
+(()=>{
+ if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ document.querySelectorAll('.question-frames').forEach(group=>{
+  const clips=[...group.querySelectorAll('img[data-recording]')].map(img=>({img,start:img.getAttribute('src'),visible:false,url:''}));
+  if(!clips.length)return;
+  let ready;
+  const load=()=>ready||=Promise.all(clips.map(async clip=>{try{const response=await fetch(clip.img.dataset.recording);if(response.ok)clip.blob=await response.blob()}catch{}}));
+  const reset=clip=>{if(!clip.url)return;clip.img.src=clip.start;if(clip.blob)URL.revokeObjectURL(clip.url);clip.url=''};
+  // A new address each time makes the browser begin at the first frame. Loading the pair first keeps both in step.
+  const play=async()=>{await load();clips.forEach(clip=>{if(!clip.visible||clip.url)return;clip.url=clip.blob?URL.createObjectURL(clip.blob):clip.img.dataset.recording;clip.img.src=clip.url})};
+  const nearby=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){load();nearby.disconnect()}},{rootMargin:'600px 0px'});
+  nearby.observe(group);
+  const inView=new IntersectionObserver(entries=>{entries.forEach(entry=>{const clip=clips.find(item=>item.img===entry.target);if(entry.intersectionRatio>=.5)clip.visible=true;else if(!entry.isIntersecting){clip.visible=false;reset(clip)}});if(clips.some(clip=>clip.visible&&!clip.url))play()},{threshold:[0,.5]});
+  clips.forEach(clip=>inView.observe(clip.img));
+ });
+})();

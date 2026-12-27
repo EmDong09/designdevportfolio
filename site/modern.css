@@ -784,7 +784,8 @@ html,body{overflow-x:clip}
 /* Testing & Refining: each question sits in a speech bubble above its answer and images. */
 .aspect-preview-full{margin-inline:auto}
 .case-page .aspect-design-group .question-block+.question-block{margin-top:40px}
-.case-page .case-story .question-block h3{width:fit-content;margin:0 0 18px;padding:11px 22px;border-radius:22px 22px 22px 6px;background:#e3f1fb;font:600 16px/1.4 var(--body-font);letter-spacing:0;color:#14598c}
+.case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:#e3f1fb;font:600 16px/1.4 var(--body-font);letter-spacing:0;color:#14598c}
+.case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23e3f1fb' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
 .case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
 .case-page .case-story .question-block h4{margin:0 0 6px;font:600 18px/1.35 var(--body-font);letter-spacing:-.2px;color:#171717}
 .case-page .case-story .question-block p{margin:0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
