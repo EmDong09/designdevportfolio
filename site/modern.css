@@ -707,3 +707,50 @@ html,body{overflow-x:clip}
 @media(prefers-reduced-motion:reduce){.page-next span{animation:none}.header.is-scrolled~main .page-next{transition:none}}
 /* On very short screens the text already runs to the bottom edge, so the arrow would cover it. */
 @media(max-height:550px),(max-width:700px) and (max-height:620px){.page-next{display:none}}
+
+/* Case study section headers: a small colored section name above a bold headline. */
+.case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)!important;margin:0 0 6px}
+.case-page .case-story>section>h2.case-headline{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.8px;max-width:none;margin:0 0 28px;text-wrap:balance}
+@media(max-width:700px){.case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font-size:16px}.case-page .case-story>section>h2.case-headline{font-size:28px;margin-bottom:24px}}
+
+/* Space alone separates case study sections; no divider lines. */
+.case-page{--case-section-space:112px}
+.case-page .case-opening{padding-bottom:var(--case-section-space)}
+.case-page .case-story>section,.case-page .case-story>section#background,.case-page .case-story>section~section,.case-page .case-story>section.aspect-design-group~section.aspect-design-group,.case-page .case-story>section~section.aspect-design-group{border-top:0;padding-top:0;margin-bottom:var(--case-section-space)}
+.case-page .case-story>section:last-child{margin-bottom:var(--case-divider-space)}
+@media(max-width:700px){.case-page{--case-section-space:80px}}
+
+/* Project details read as a table: one line per fact, label on the left. */
+.case-page .case-opening .case-project-details{display:block;padding-top:0}
+.case-page .case-opening .case-project-details>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid #d4d9e1}
+.case-page .case-opening .case-project-details>div:last-child{border-bottom:0;padding-bottom:0}
+.case-page .case-opening .case-project-details dt{margin:0;color:#000;font-size:16px;line-height:1.6}
+.case-page .case-opening .case-project-details>div dd{margin:0;max-width:none;color:#5f6068;font-size:16px;line-height:1.6;letter-spacing:0}
+@media(max-width:700px){.case-page .case-opening .case-project-details>div{grid-template-columns:96px minmax(0,1fr);padding:14px 0}}
+.case-page .case-story h2.case-headline+.case-background-block{margin-top:0}
+
+/* Before and after side by side; subgrid keeps each pair on the same line. */
+.case-before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.case-before-after>div{display:grid;grid-template-rows:subgrid;grid-row:span calc(var(--rows) + 1);border-top:2px solid #171717}
+.case-page .case-story .case-before-after h4{font:600 16px/1.4 var(--body-font);color:#171717;margin:0;padding:12px 0 8px}
+.case-page .case-story .case-before-after ul{display:grid;grid-template-rows:subgrid;grid-row:span var(--rows);list-style:none;padding:0;margin:0}
+.case-page .case-story .case-before-after li{margin:0;padding:16px 0;line-height:1.6;border-bottom:1px solid #d4d9e1}
+.case-page .case-story .case-before-after li:last-child{border-bottom:0}
+.case-page .case-story .case-background-block .case-takeaway{margin-top:20px;font-size:18px;line-height:1.6;color:#000;text-wrap:pretty}
+.case-takeaway strong{font-weight:600}
+@media(max-width:700px){.case-page .case-story .case-before-after li{padding:12px 0}.case-page .case-story .case-background-block .case-takeaway{font-size:16px}}
+.case-background-block>.case-before-after:first-child{margin-top:40px}
+
+/* Starting inputs: a picture, a name and one line each. */
+.case-page .case-story .aspect-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 20px;list-style:none;padding:0;margin:0}
+.case-page .case-story .aspect-inputs>li,.case-page .case-story .aspect-steps>li{margin:0}
+.case-page .aspect-inputs .aspect-input-image-link,.case-page .aspect-inputs .aspect-image-slot{width:100%;height:auto;min-height:0;aspect-ratio:1.6;margin:0 0 14px;box-sizing:border-box}
+.case-page .case-story .aspect-inputs strong,.case-page .case-story .aspect-steps strong{display:block;font-weight:600;font-size:16px;line-height:1.5;color:#171717}
+.case-page .case-story .aspect-inputs p,.case-page .case-story .aspect-steps p{margin:2px 0 0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
+
+/* Three steps with arrows between them. */
+.case-page .case-story .aspect-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:52px;list-style:none;padding:0;margin:0}
+.case-page .case-story .aspect-steps>li{position:relative;padding:22px;border:1px solid #d4d9e1;border-radius:8px}
+.aspect-steps>li+li::before{content:"→";content:"→" / "";position:absolute;right:100%;top:50%;width:52px;transform:translateY(-50%);text-align:center;font:400 22px/1 Arial,sans-serif;color:#5f6068}
+@media(max-width:1100px){.case-page .case-story .aspect-steps{grid-template-columns:1fr;gap:44px}.aspect-steps>li+li::before{right:auto;left:0;width:100%;top:-22px;transform:translateY(-50%);content:"↓";content:"↓" / ""}}
+@media(max-width:700px){.case-page .case-story .aspect-inputs{grid-template-columns:1fr;gap:28px}}
