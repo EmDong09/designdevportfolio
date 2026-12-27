@@ -119,6 +119,8 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 /* Keep the shared navigation visible and account for it at section anchors. */
 .header.wrap{position:sticky;top:0;z-index:30;background:var(--paper)}
 html{scroll-padding-top:calc(var(--site-header-height) + 20px)}
+/* Work starts right under the navigation bar, so none of the painting shows. The extra 1px covers rounding. */
+.home-page #work{scroll-margin-top:-21px}
 @media(max-width:700px){.case-contents{top:var(--site-header-height)}}
 
 /* Home project captions: title and quiet metadata pills, followed by a summary. */
