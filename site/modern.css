@@ -752,6 +752,9 @@ html,body{overflow-x:clip}
 @media(max-width:1100px){.case-page .case-story .aspect-steps{grid-template-columns:1fr;gap:44px}.aspect-steps>li+li::before{right:auto;left:0;width:100%;top:-22px;transform:translateY(-50%);content:"↓";content:"↓" / ""}}
 @media(max-width:700px){.case-page .case-story .aspect-inputs{grid-template-columns:1fr;gap:28px}}
 
-/* Aspect: the hero is a plain full-width image at its own 3:2 shape, with no arch. */
-.case-page .case-banner.case-banner-image{height:auto;aspect-ratio:2000/1333;padding:0;clip-path:none;background:#1b1b1b}
+/* Aspect: the hero picture runs edge to edge at its own shape, with the laptop screens inside the first view. */
+.case-page .case-banner.case-banner-image{width:100%;height:auto;aspect-ratio:2000/1080;margin:0;padding:0;clip-path:none;border-radius:0;background:#1b1b1b}
 .case-page .case-banner.case-banner-image .case-banner-art{background:#1b1b1b}
+/* Very wide, short windows trim the empty space first so the screens still fit. */
+@media(min-aspect-ratio:21/10){.case-page .case-banner.case-banner-image{aspect-ratio:auto;height:min(54vw,calc(100vh - var(--site-header-height)));height:min(54vw,calc(100svh - var(--site-header-height)))}.case-page .case-banner-image .aspect-hero-image{object-position:50% 13%}}
+@media(min-width:1001px){.case-page .case-banner-image+.case-opening{padding-top:64px}}
