@@ -7,7 +7,7 @@
  const footer=document.querySelector('.site-footer');
  const links=[...document.querySelectorAll('.case-contents a[href^="#"]')];
  const targets=links.map(link=>document.querySelector(link.getAttribute('href')));
- let scheduled=false;
+ let scheduled=false,shown=-1;
  function updateCurrentSection(){
   scheduled=false;
   if(!navigation || !intro)return;
@@ -29,6 +29,13 @@
   let current=0;
   targets.forEach((target,index)=>{if(target && target.getBoundingClientRect().top<=threshold)current=index;});
   links.forEach((link,index)=>{if(index===current)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+  // On phones the links are a sideways row, so keep the current one in view.
+  if(!mobile)shown=-1;
+  else if(current!==shown && links[current]){
+   shown=current;
+   const link=links[current].getBoundingClientRect(),row=navigation.getBoundingClientRect();
+   navigation.scrollTo({left:navigation.scrollLeft+link.left-row.left-(row.width-link.width)/2,behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  }
  }
  function scheduleUpdate(){if(!scheduled){scheduled=true;requestAnimationFrame(updateCurrentSection);}}
  window.addEventListener('scroll',scheduleUpdate,{passive:true});
@@ -50,7 +57,7 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
  if(button.dataset.palette){document.querySelector('#case-demo-art').classList.toggle('alternate',button.dataset.palette==='alternate');status.textContent=button.dataset.palette==='alternate'?'Plum & lime palette selected.':'Cobalt & peach palette selected.';}
 });
 
-// Process images open in an accessible on-page card, with the shared View cursor.
+// Process images open in an accessible on-page card.
 {
  const dialog=document.querySelector('#aspect-image-dialog');
  const triggers=[...document.querySelectorAll('[data-preview-src], [data-preview-markup]')];
@@ -58,20 +65,11 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
   const image=dialog.querySelector('.aspect-preview-full');
   const title=dialog.querySelector('#aspect-preview-title');
   const rendered=dialog.querySelector('.aspect-preview-render');
-  const finePointer=window.matchMedia('(hover:hover) and (pointer:fine)');
-  const pill=document.createElement('span');
-  pill.className='project-cursor-pill';pill.textContent='View';pill.setAttribute('aria-hidden','true');document.body.append(pill);
   let opener=null,previousOverflow='';
-  const hideCursor=()=>pill.classList.remove('is-visible');
   triggers.forEach(trigger=>{
-   trigger.addEventListener('pointermove',event=>{
-    if(!finePointer.matches || dialog.open || event.pointerType==='touch')return;
-    pill.style.left=`${event.clientX}px`;pill.style.top=`${event.clientY}px`;pill.classList.add('is-visible');
-   });
-   trigger.addEventListener('pointerleave',hideCursor);
    trigger.addEventListener('click',()=>{
     if(dialog.open)return;
-    opener=trigger;hideCursor();title.textContent=trigger.dataset.previewTitle;
+    opener=trigger;title.textContent=trigger.dataset.previewTitle;
     const isMarkup=trigger.hasAttribute('data-preview-markup');
     image.hidden=isMarkup;rendered.hidden=!isMarkup;rendered.replaceChildren();
     if(isMarkup){rendered.append(trigger.querySelector('.af-screen').cloneNode(true));}
@@ -86,7 +84,5 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
    if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close();
   });
   dialog.addEventListener('close',()=>{document.documentElement.style.overflow=previousOverflow;opener?.focus({preventScroll:true});});
-  window.addEventListener('blur',hideCursor);
-  window.addEventListener('scroll',hideCursor,{passive:true});
  }
 }
