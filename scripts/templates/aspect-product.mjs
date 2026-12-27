@@ -1,8 +1,8 @@
 // The finished dashboard, one tab per page. Each frame keeps the menu still while the page scrolls.
 const screens=[
- {id:'overview',name:'Overview',text:'See quality over time, average token use and which skills get tested most.',alt:'Overview page with run totals, a chart of runs and quality, runs by level, most tested skills, recent activity and the most recent runs',height:3324,phone:6436},
+ {id:'overview',name:'Overview',text:'See quality over time, average token use and which skills get tested most.',alt:'Overview page with run totals, a chart of runs and quality, runs by level, most tested skills, recent activity and the most recent runs',height:3318,phone:6426},
  {id:'upload',name:'Upload',text:'Save a test’s prompt, video, project file, token cost and scores together.',alt:'Empty upload page with fields for a test’s skill, level, token cost, prompt, video, project file and benchmark results',height:2166,phone:4892},
- {id:'runs',name:'All runs',text:'Compare every test in one table, with filters for skill, level, quality and date.',alt:'All runs page with a table of tests showing level, completion, fidelity, editability, quality and token cost',height:1844,phone:2710},
+ {id:'skills',name:'Skills',text:'Look up what each skill does, how often it’s been tested and its best quality score.',alt:'Skills page with a table of seven skills showing descriptions, tests, levels, best quality, average tokens and last run',height:1356,phone:2150},
  {id:'archive',name:'Archive',text:'Find and rewatch any test video, with the best runs tagged.',alt:'Archive page with a grid of test videos labeled by level and skill',height:1881,phone:8936},
 ];
 export function renderAspectProduct(escape){
