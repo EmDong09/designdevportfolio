@@ -711,6 +711,12 @@ html,body{overflow-x:clip}
 .case-page .case-contents>a{display:flex;align-items:center}
 .case-page .case-contents>a:not(.case-back){min-height:44px}
 .case-page .case-contents>a>span{text-box:trim-both cap alphabetic}
+/* Bold marks the section you're in. A hidden bold copy holds the width so labels don't shift. */
+.case-page .case-contents>a[aria-current="location"]:not(.case-back){font-weight:700}
+@media(min-width:701px){.case-page .case-contents>a:not(.case-back){padding-right:8px}}
+.case-page .case-contents>a>span[data-label]{display:grid}
+.case-page .case-contents>a>span[data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:700}
+@supports (content:"a" / ""){.case-page .case-contents>a>span[data-label]::after{content:attr(data-label) / ""}}
 /* The section menu's selected pill copies the same tag. */
 .case-campus.case-page .case-contents>a:not(.case-back):hover{background:#f1f8fd}
 .case-campus.case-page .case-contents>a[aria-current="location"]:not(.case-back){background:#e3f1fb;color:var(--case-accent)}
@@ -782,7 +788,7 @@ html,body{overflow-x:clip}
 
 /* Testing & Refining: each question sits in a speech bubble above its answer and images. */
 .aspect-preview-full{margin-inline:auto}
-.case-page .aspect-design-group .question-block+.question-block{margin-top:40px}
+.case-page .aspect-design-group .question-block+.question-block{margin-top:64px}
 .case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:#e3f1fb;font:600 16px/1.4 var(--body-font);letter-spacing:0;color:#14598c}
 .case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23e3f1fb' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
 .case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
@@ -813,7 +819,7 @@ html,body{overflow-x:clip}
 .question-view .aspect-input-image-link img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 .question-slot{flex-direction:column;gap:4px;border-color:#d0d6df;background:#e9ecf1;color:#596372;font:400 16px/1.5 var(--body-font);text-align:center}
 .question-slot small{font-size:14px}
-@media(max-width:700px){.case-page .case-story .question-block .question-lead{margin-bottom:24px}.question-changes{grid-template-columns:minmax(0,1fr);gap:28px}.question-view .aspect-input-image-link{padding:8px}}
+@media(max-width:700px){.case-page .aspect-design-group .question-block+.question-block{margin-top:52px}.case-page .case-story .question-block .question-lead{margin-bottom:24px}.question-changes{grid-template-columns:minmax(0,1fr);gap:28px}.question-view .aspect-input-image-link{padding:8px}}
 
 /* Learnings: a narrower heading column so all three headings wrap to two lines. */
 @media(min-width:1101px){.case-page .case-story .case-learnings h3{max-width:240px;text-wrap:balance}}
@@ -845,8 +851,11 @@ html,body{overflow-x:clip}
 .product-frame{cursor:default;user-select:none;-webkit-user-select:none}
 .product-frame img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none}
 .product-scroll img{display:block;width:100%;height:auto}
+/* On the real upload page this card stays in view while the form scrolls. Phones use the stacked layout. */
+.product-page{position:relative}
+.product-sticky{position:absolute;inset:6.648% auto 3.356% 68.121%;width:28.523%}
+.product-sticky img{position:sticky;top:clamp(8px,1.4vw,24px)}
 .product-frame:has(.product-scroll:focus-visible){outline:3px solid #14598c;outline-offset:3px}
 .product-scroll:focus-visible{outline:none}
-.case-page .case-story .product-panel>p{margin:18px 0 0;max-width:none}
-@media(max-width:700px){.product-tabs{gap:6px}.product-tabs button{padding-inline:12px;font-size:15px}.product-menu{display:none}.product-frame{aspect-ratio:auto;height:min(480px,62dvh)}}
+@media(max-width:700px){.product-tabs{gap:6px}.product-tabs button{padding-inline:12px;font-size:15px}.product-menu,.product-sticky{display:none}.product-frame{aspect-ratio:auto;height:min(480px,62dvh)}}
 @media(max-width:374px){.product-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
