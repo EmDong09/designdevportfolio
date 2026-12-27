@@ -781,14 +781,15 @@ html,body{overflow-x:clip}
 @media(min-aspect-ratio:21/10){.case-page .case-banner.case-banner-image{aspect-ratio:auto;height:min(54vw,calc(100vh - var(--site-header-height)));height:min(54vw,calc(100svh - var(--site-header-height)))}.case-page .case-banner-image .aspect-hero-image{object-position:50% 13%}}
 @media(min-width:1001px){.case-page .case-banner-image+.case-opening{padding-top:64px}}
 
-/* Design Iterations: three questions, each answered by two examples with a Before / After switch. */
+/* Testing & Refining: each question sits in a speech bubble above its answer and images. */
 .aspect-preview-full{margin-inline:auto}
-.case-page .aspect-design-group .question-block+.question-block{margin-top:80px}
-.case-page .case-story .question-block h3{margin:0 0 10px;font:600 28px/1.25 var(--body-font);letter-spacing:-.6px;color:#171717}
+.case-page .aspect-design-group .question-block+.question-block{margin-top:40px}
+.case-page .case-story .question-block h3{width:fit-content;margin:0 0 18px;padding:11px 22px;border-radius:22px 22px 22px 6px;background:#e3f1fb;font:600 16px/1.4 var(--body-font);letter-spacing:0;color:#14598c}
+.case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
 .case-page .case-story .question-block h4{margin:0 0 6px;font:600 18px/1.35 var(--body-font);letter-spacing:-.2px;color:#171717}
 .case-page .case-story .question-block p{margin:0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
-.case-page .case-story .question-block .question-lead{max-width:none;text-wrap:wrap;margin-bottom:32px;font-size:18px;color:#000}
-.question-changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px}
+.case-page .case-story .question-block .question-lead{max-width:none;text-wrap:wrap;margin-bottom:28px;font-size:16px;color:#000}
+.question-changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
 .question-frames figure{margin:0;min-width:0}
 @media (min-width:821px){.question-frames.is-three{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}.question-frames.is-four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px}}
 .question-frames .aspect-input-image-link{display:block;box-sizing:border-box;width:100%;padding:0;border:1px solid #d4d9e1;border-radius:12px;overflow:hidden}
@@ -812,7 +813,7 @@ html,body{overflow-x:clip}
 .question-view .aspect-input-image-link img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
 .question-slot{flex-direction:column;gap:4px;border-color:#d0d6df;background:#e9ecf1;color:#596372;font:400 16px/1.5 var(--body-font);text-align:center}
 .question-slot small{font-size:14px}
-@media(max-width:700px){.case-page .aspect-design-group .question-block+.question-block{margin-top:64px}.case-page .case-story .question-block h3{font-size:24px}.case-page .case-story .question-block .question-lead{margin-bottom:24px;font-size:16px}.question-changes{grid-template-columns:minmax(0,1fr);gap:40px}.question-view .aspect-input-image-link{padding:8px}}
+@media(max-width:700px){.case-page .case-story .question-block .question-lead{margin-bottom:24px}.question-changes{grid-template-columns:minmax(0,1fr);gap:28px}.question-view .aspect-input-image-link{padding:8px}}
 
 /* Learnings: a narrower heading column so all three headings wrap to two lines. */
 @media(min-width:1101px){.case-page .case-story .case-learnings h3{max-width:240px;text-wrap:balance}}
