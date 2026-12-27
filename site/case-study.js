@@ -73,7 +73,9 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
     const isMarkup=trigger.hasAttribute('data-preview-markup');
     image.hidden=isMarkup;rendered.hidden=!isMarkup;rendered.replaceChildren();
     if(isMarkup){rendered.append(trigger.querySelector('.af-screen').cloneNode(true));}
-    else{image.src=trigger.dataset.previewSrc;image.alt=trigger.querySelector('img').alt;}
+    else{const source=trigger.querySelector('img');image.src=trigger.dataset.previewStill&&matchMedia('(prefers-reduced-motion: reduce)').matches?trigger.dataset.previewStill:trigger.dataset.previewSrc;image.alt=source.alt;
+     // Small crops open a little larger instead of stretching blurry across the dialog.
+     image.style.maxWidth=source.naturalWidth?`${Math.round(source.naturalWidth*1.5)}px`:'';}
     previousOverflow=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';dialog.showModal();
    });
   });
