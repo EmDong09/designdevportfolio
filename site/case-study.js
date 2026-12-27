@@ -4,7 +4,7 @@
  const intro=document.querySelector('.case-opening');
  const overviewHeading=document.querySelector('#case-headline');
  const header=document.querySelector('.header');
- const footer=document.querySelector('.site-footer');
+ const footerContent=document.querySelector('.site-footer .footer-layout');
  const links=[...document.querySelectorAll('.case-contents a[href^="#"]')];
  const targets=links.map(link=>document.querySelector(link.getAttribute('href')));
  let scheduled=false,shown=-1;
@@ -16,10 +16,10 @@
   const introTop=intro.getBoundingClientRect().top;
   const viewportHeight=window.innerHeight;
   // On desktop, enter with the white introduction, never over the cover artwork.
-  // Hide the rail as the shared full-width footer enters the viewport.
+  // Keep the rail until the footer's own content comes on screen, not just its empty top margin.
   const headingTop=overviewHeading?.getBoundingClientRect().top ?? introTop+54;
   const railTop=mobile?headerBottom:Math.max(headerBottom+24,headingTop-18);
-  const beforeFooter=!footer || footer.getBoundingClientRect().top>=viewportHeight+80;
+  const beforeFooter=!footerContent || footerContent.getBoundingClientRect().top>=viewportHeight;
   const visible=beforeFooter&&(mobile?introTop<=headerBottom+1:introTop<viewportHeight-120);
   navigation.style.setProperty('--case-sidebar-top',`${Math.round(railTop)}px`);
   document.body.classList.toggle('case-sidebar-visible',visible);
@@ -106,3 +106,21 @@ document.querySelector('#case-interaction')?.addEventListener('click',event=>{
   clips.forEach(clip=>inView.observe(clip.img));
  });
 })();
+
+// Product tabs: click or use the arrow keys to switch dashboard pages.
+document.querySelectorAll('.product-tour').forEach(tour=>{
+ const tabs=[...tour.querySelectorAll('[role=tab]')];
+ const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+ const select=index=>tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;if(i===index)panels[i].querySelector('.product-scroll').scrollTop=0});
+ tabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>select(index));
+  tab.addEventListener('keydown',event=>{
+   const next={ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+   if(next===undefined)return;
+   event.preventDefault();select(next);tabs[next].focus();
+  });
+ });
+ // Fetch the other pages early so switching tabs is instant.
+ const loadAll=()=>tour.querySelectorAll('img').forEach(img=>{img.loading='eager'});
+ if('IntersectionObserver' in window){const near=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting)){loadAll();near.disconnect()}},{rootMargin:'500px 0px'});near.observe(tour)}else loadAll();
+});
