@@ -252,7 +252,7 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .site-footer .footer-grid{width:100%;max-width:none;justify-self:end;padding-bottom:0}
 @media(max-width:700px){.site-footer .footer-layout{grid-template-columns:1fr;gap:32px;padding-bottom:20px}.site-footer .footer-grid{max-width:360px;justify-self:start}.site-footer .footer-signoff{gap:12px}.site-footer .footer-signoff img{flex-basis:36px;width:36px;height:36px}}
 
-.home-page .project-preview>.aspect-thumbnail,.work-page .project-preview>.aspect-thumbnail{position:relative;aspect-ratio:1600/1230;overflow:hidden;background:#070e22}
+.home-page .project-preview>.aspect-thumbnail,.work-page .project-preview>.aspect-thumbnail{position:relative;aspect-ratio:2000/1333;overflow:hidden;background:#1b1b1b}
 .project-preview .aspect-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
 
 /* Keep homepage case-study previews more compact. */
@@ -608,11 +608,8 @@ h1,h2,h3,h4,h5,h6{font-family:var(--body-font)}
 main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{font-weight:400}
 .header .wordmark{font-family:var(--body-font);font-weight:400}
 
-.aspect-hero-backing,.aspect-thumbnail-backing{font-family:var(--body-font);font-weight:400}
+.aspect-hero-backing{font-family:var(--body-font);font-weight:400}
 .aspect-thumbnail{container-type:inline-size}
-.aspect-thumbnail-backing{position:absolute;right:5.7cqw;bottom:5.7cqw;display:flex;align-items:center;gap:1.1cqw;white-space:nowrap;color:#f7f8fa;font-size:2cqw;line-height:1.25}
-.aspect-thumbnail-backing>span:first-child{opacity:.85}
-.aspect-thumbnail-backing svg{display:block;width:2.5cqw;height:2.5cqw;flex:none}
 
 .site-footer .footer-signoff p{font-style:italic}
 
@@ -629,3 +626,7 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 @media(max-width:700px){.case-learning-cards{grid-template-columns:1fr;gap:20px}.case-learning-cards>article{padding:18px}}
 
 .case-page .aspect-rationale>article>.aspect-design-image{margin-top:24px}
+
+/* Aspect: the hero is a plain full-width image at its own 3:2 shape, with no arch. */
+.case-page .case-banner.case-banner-image{height:auto;aspect-ratio:2000/1333;padding:0;clip-path:none;background:#1b1b1b}
+.case-page .case-banner.case-banner-image .case-banner-art{background:#1b1b1b}
