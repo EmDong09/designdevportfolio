@@ -3,6 +3,11 @@
  const navigation=document.querySelector('.case-contents');
  const intro=document.querySelector('.case-opening');
  const overviewHeading=document.querySelector('#case-headline');
+ // The first line of the title: the client's name when there is one.
+ const firstLine=document.querySelector('.case-client') || overviewHeading;
+ const back=document.querySelector('.case-back');
+ // How far down an element the tops of its capital letters sit, for the site's Source Sans type.
+ function capTop(element,height){return height/2-parseFloat(getComputedStyle(element).fontSize)*.348;}
  const header=document.querySelector('.header');
  const footerContent=document.querySelector('.site-footer .footer-layout');
  const links=[...document.querySelectorAll('.case-contents a[href^="#"]')];
@@ -17,11 +22,19 @@
   const viewportHeight=window.innerHeight;
   // On desktop, enter with the white introduction, never over the cover artwork.
   // Keep the rail until the footer's own content comes on screen, not just its empty top margin.
-  const headingTop=overviewHeading?.getBoundingClientRect().top ?? introTop+54;
-  const railTop=mobile?headerBottom:Math.max(headerBottom+24,headingTop-18);
+  // Line up the tops of "Back" and the title's first line, until the menu reaches its place under the header.
+  let railTop=headerBottom;
+  if(!mobile){
+   let aligned=introTop+36;
+   if(firstLine&&back){
+    const backBox=back.getBoundingClientRect(),backOffset=backBox.top-navigation.getBoundingClientRect().top+navigation.scrollTop;
+    aligned=firstLine.getBoundingClientRect().top+capTop(firstLine,parseFloat(getComputedStyle(firstLine).lineHeight))-capTop(back,backBox.height)-backOffset;
+   }
+   railTop=Math.max(headerBottom+24,aligned);
+  }
   const beforeFooter=!footerContent || footerContent.getBoundingClientRect().top>=viewportHeight;
   const visible=beforeFooter&&(mobile?introTop<=headerBottom+1:introTop<viewportHeight-120);
-  navigation.style.setProperty('--case-sidebar-top',`${Math.round(railTop)}px`);
+  navigation.style.setProperty('--case-sidebar-top',`${railTop.toFixed(1)}px`);
   document.body.classList.toggle('case-sidebar-visible',visible);
   navigation.inert=!visible;
   navigation.setAttribute('aria-hidden',String(!visible));

@@ -5,6 +5,7 @@ window.portfolioContent = {
   // hidden: true keeps a project in the code but takes its card and page off the website.
   projects: [
     { id: 'campus', title: 'Aspect', category: 'digital', description: 'Internal dashboard for testing and refining the motion skills behind a lightweight agent harness for Adobe After Effects editing.', tags: ['Information Architecture', 'UI/UX Design', 'Interaction Design'], overview: 'An illustrative starting point for a campus resource finder. Explore a sample resource category below. Real research, project process, and case study content have yet to be added.', sample: true },
+    { id: 'library', hidden: true, title: 'Millburn Library', category: 'visual', description: 'A cohesive visual symbol system that aims to make navigating a library and understanding its cultural expectations easier.', tags: ['Iconography', 'Wayfinding'] },
     { id: 'ritual', comingSoon: true, title: 'Fidget Companion', category: 'digital', description: 'A customizable fidget device and companion app that lets people personalize their sensory support for everyday stress and anxiety.', tags: ['User Research', 'UI/UX Design', 'Product Design'], overview: 'A sample interface exploring a quieter moment in the day. Try the mood selector below to see the concept respond. Responses are temporary and are not collected or saved.', sample: true },
     { id: 'loop', hidden: true, comingSoon: true, title: 'Shai Skin', category: 'digital', description: 'A conceptual skincare brand with a butterfly-inspired identity, packaging and signage built around the idea of transformation.', tags: ['Brand Identity Design', 'Packaging Design', 'Signage Design'], overview: 'A conceptual skincare brand built around the idea of transformation.', sample: true },
     { id: 'shelf', hidden: true, comingSoon: true, title: 'Ripe Archive', category: 'digital', description: 'A playful sparkling juice brand inspired by seasonal fruit, designed across identity, packaging and advertising.', tags: ['Packaging Design', 'Visual Identity', 'Advertisement Design'], overview: 'A playful sparkling juice brand inspired by seasonal fruit.', sample: true },
@@ -134,10 +135,48 @@ const sampleCaseStudies = {
    ]},
    {title: 'Building a product takes constant collaboration', points: [
     {lead: 'Know which changes are yours.', text: 'While I could safely adjust the layout and display on my own, more involved changes required close collaboration with the analyst who worked on the dashboard’s database. Communicating about our pushes and pulling the latest changes first prevented us from overwriting each other’s work.'},
-    {lead: 'The people using it see what I can’t.', text: 'To my teammates, the test run cards resembled video players, and some of the motion design terms were unfamiliar. Their feedback led to clearer cards and plain-language descriptions.'}
+    {lead: 'The people using it see what I cannot.', text: 'To my teammates, the test run cards resembled video players, and some of the motion design terms were unfamiliar. Their feedback led to clearer cards and plain-language descriptions.'}
    ]}
   ],
   reflection: 'The placeholder concept still needed verified resource content, conversations with students, accessibility evaluation, and testing of the proposed flow. No research, usability results, or outcomes were claimed.'
+ },
+ library: {
+  // Leave a detail as null until it is confirmed; the page then says "To be added".
+  details: {role: 'Designer', team: 'Solo', tools: ['Adobe Illustrator'], timeline: '3 months'},
+  slug: 'library-symbols', name: 'Library Symbol System',
+  intro: 'I designed a cohesive visual symbol system for Millburn Library. The collection includes 20 symbols that identify the library’s spaces and resources, guide visitors through the building, and communicate behavioral expectations.',
+  headlines: {background: 'Why design a symbol system?'},
+  background: {
+   text: 'Even as a student who visited Millburn Library frequently, I was once told that I could not talk in an area that I did not know was a quiet zone. There were no signs indicating this, and very few throughout the library that communicated behavioral expectations. While the library’s local nature and smaller size may make signs seem less necessary, the experience led me to question what newer students and visitors, unfamiliar with both the physical space and its culture, would have difficulty locating or understanding.',
+   columns: [
+    ['Problem', [['Navigating the space', 'Visitors have difficulty locating unfamiliar spaces and resources.'], ['Understanding the culture', 'Visitors are often left to interpret unwritten rules, such as where to socialize or remain quiet.']]],
+    ['Objective', [['Simplifying navigation', 'Make unfamiliar spaces and resources easier to locate.'], ['Clarifying expectations', 'Make unwritten rules and expectations easier to understand.']]]
+   ],
+   takeaway: {lead: 'The goal', text: 'replace uncertainty with confidence when visiting the library.'}
+  },
+  research: [
+   {title: 'Identifying the symbols', text: 'Before sketching, I identified which symbols visitors would expect to find in a library, and which would be helpful in making the space easier to navigate and understand. The library’s official floor plans allowed me to identify its spaces, facilities, and resources, while my frequent visits throughout high school helped me recognize its cultural and behavioral expectations. I then organized my initial list into three categories.',
+    lists: [
+     {title: 'Zone identifiers', items: ['Group study area (collaborative)', 'Quiet study area (no talking)', 'Study room', 'Children’s area', 'Food / drink', 'Auditorium', 'Gallery']},
+     {title: 'Amenities / resources', items: ['Printer / copier', 'Bathrooms', 'Water fountain', 'Information desk', 'Circulation desk', 'Computer station']},
+     {title: 'Navigation', items: ['Arrows', 'Elevator', 'Stairs', 'Emergency exit', '“You are here” marker', 'Wheelchair accessibility', 'Ramp']}
+    ]}
+  ],
+  symbolsIntro: 'Although the symbols represent different spaces, resources, and expectations, they share a consistent visual language, which allows them to function as a unified system while remaining individually distinguishable.',
+  // Each symbol is [file name in assets/library, description for screen readers].
+  symbols: [
+   {title: 'Zone identifiers', items: [['group-study', 'Group study area: two people talking'], ['quiet-study', 'Quiet study area: a speaker crossed out in red'], ['study-room', 'Study Room 01: two people working on laptops'], ['childrens-room', 'Kid’s Room: two children side by side'], ['no-food', 'No food: a burger and drinks crossed out in red'], ['drinks-allowed', 'Drinks allowed: three closed bottles inside a green circle'], ['auditorium', 'Auditorium: a speaker at a podium on a curtained stage'], ['gallery', 'Gallery: three framed pictures']]},
+   {title: 'Amenities / resources', items: [['printer', 'Printer and copier'], ['bathroom', 'Bathroom: two standing figures'], ['water-fountain', 'Water fountain: a drop of water above a full glass'], ['information-desk', 'Information Desk: a card with an information badge'], ['circulation-desk', 'Circulation Desk: an open book with an information badge'], ['computer-station', 'Computer station: three computers on a divided desk']]},
+   {title: 'Navigation', items: [['elevator', 'Elevator, with arrows up and down'], ['stairs', 'Stairs, with arrows up and down'], ['emergency-exit', 'Emergency exit: a person running through a door toward an arrow'], ['you-are-here', '“You are here” marker'], ['wheelchair-accessible', 'Wheelchair accessible'], ['ramp', 'Wheelchair ramp']]}
+  ],
+  invertedTitle: 'Inverted versions',
+  invertedIntro: 'I also designed an inverted version of each symbol, allowing the system to adapt to both light and dark backgrounds.',
+  signsTitle: 'Symbols in context',
+  signsIntro: 'These mockups explore how the symbols could communicate behavioral expectations, facilities, and rooms throughout the library.',
+  // The first mockup is shown large, with the others side by side below it.
+  signs: [['sign-table', 'Behavioral expectations', 'Mockup of a clear table sign showing the no food symbol above the drinks allowed symbol.', 1333], ['sign-bathroom', 'Facility identification', 'Mockup of a black wall sign with the Bathroom symbol in white.', 1333], ['sign-study-room', 'Room identification', 'Mockup of a clear wall plaque with the Study Room 01 symbol.', 1391]],
+  // Sections still to be written. Each shows its name in the menu and a short note on the page.
+  outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Final Symbols'], ['learnings', 'Reflection']]
  },
  ritual: {
   details: {projectType: 'Sample UI concept', team: null, tools: [], timeline: null},
