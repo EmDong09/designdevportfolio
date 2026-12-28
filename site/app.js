@@ -1,15 +1,16 @@
 const content = window.portfolioContent;
 const art = window.projectArt;
 const projects=document.querySelector('#projects');
-content.projects.forEach((p,i)=>{
+content.projects.filter(p=>!p.hidden).forEach((p,i)=>{
  const card=document.createElement('article');
  card.className=`project project-${p.id}`;
  card.dataset.category=p.category;
  const artwork=window.projectThumbnails?.[p.id] || art[p.id];
+ const name=p.caseStudy.name || p.title;
  const preview=p.comingSoon
-  ? `<div class="project-preview" data-cursor-label="Coming Soon" aria-label="${p.title} — coming soon">${artwork}</div>`
-  : `<a class="project-preview" href="/work/${p.caseStudy.slug}/" aria-label="Explore ${p.title}, sample case study">${artwork}</a>`;
- const title=p.comingSoon ? `${p.title}<span class="visually-hidden"> — Coming Soon</span>` : `<a href="/work/${p.caseStudy.slug}/">${p.title}</a>`;
+  ? `<div class="project-preview" data-cursor-label="Coming Soon" aria-label="${name} — coming soon">${artwork}</div>`
+  : `<a class="project-preview" href="/work/${p.caseStudy.slug}/" aria-label="Explore ${name}, sample case study">${artwork}</a>`;
+ const title=p.comingSoon ? `${name}<span class="visually-hidden"> — Coming Soon</span>` : `<a href="/work/${p.caseStudy.slug}/">${name}</a>`;
  card.innerHTML=`${preview}<div class="project-meta"><div><p class="project-number">0${i+1} / SAMPLE PROJECT</p><h3>${title}</h3></div>${document.body.classList.contains('home-page') ? `<ul class="project-tags" aria-label="Project disciplines">${p.tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>` : `<span class="project-tags">${p.tags.join(' / ')}</span>`}</div><p class="project-description">${p.description}</p>`;
  projects.append(card);
 });

@@ -121,6 +121,8 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 html{scroll-padding-top:calc(var(--site-header-height) + 20px)}
 /* Work starts right under the navigation bar, so none of the painting shows. The extra 1px covers rounding. */
 .home-page #work{scroll-margin-top:-21px}
+/* Keeps the page tall enough to scroll that far on tall screens: full height minus the bar (84px) and everything under Work (at least 390px). */
+.home-page #work{min-height:calc(100vh - 474px)}
 @media(max-width:700px){.case-contents{top:var(--site-header-height)}}
 
 /* Home project captions: title and quiet metadata pills, followed by a summary. */
@@ -862,3 +864,8 @@ html,body{overflow-x:clip}
 .product-scroll:focus-visible{outline:none}
 @media(max-width:700px){.product-tabs{gap:6px}.product-tabs button{padding-inline:12px;font-size:15px}.product-menu,.product-sticky{display:none}.product-frame{aspect-ratio:auto;height:min(480px,62dvh)}}
 @media(max-width:374px){.product-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
+
+/* A named project: the client in small blue type above the title, and the skill pills on their own row below. */
+.case-page .case-title-named{flex-direction:column;align-items:flex-start;gap:24px}
+.case-page .case-title-named .case-client{margin:0 0 6px;font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)}
+@media(max-width:700px){.case-page .case-title-named{gap:18px}.case-page .case-title-named .case-client{font-size:16px}}

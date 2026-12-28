@@ -2,6 +2,7 @@ import {headerFor} from './header.mjs';
 import {readFile,writeFile,cp,mkdir,rm,readdir} from 'node:fs/promises';
 import {themeLink,withoutPageFade} from './theme.mjs';
 import {createHash} from 'node:crypto';
+import vm from 'node:vm';
 // Home is hand-authored; secondary pages are generated from the shared shell/content.
 const homePath=new URL('../site/index.html',import.meta.url);
 let home=await readFile(homePath,'utf8');
@@ -39,4 +40,8 @@ const output=new URL('../dist/',import.meta.url);
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await cp(new URL('../site/',import.meta.url),output,{recursive:true});
+// Projects marked hidden in content.js stay in site/ but are left out of the published website.
+const context={window:{}};
+vm.runInNewContext(await readFile(new URL('content.js',source),'utf8'),context);
+for(const project of context.window.portfolioContent.projects)if(project.hidden)await rm(new URL(`work/${project.caseStudy.slug}/`,output),{recursive:true,force:true});
 console.log('Built the current portfolio into dist/.');
