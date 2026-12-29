@@ -711,7 +711,7 @@ html,body{overflow-x:clip}
 
 /* Case study section headers: a small colored section name above a bold headline. */
 /* Each case study takes its accent from its own project: accent for labels, deep for text on the tint. */
-body.case-campus{--case-accent:#cc1480;--case-accent-deep:#cc1480;--case-tint:#fde9f4} /* a brighter take on the pink of the dashboard's "Combined" tag */
+body.case-campus{--case-accent:#1c6ea8;--case-accent-deep:#14598c;--case-tint:#e3f1fb} /* the text blue of the dashboard's "Single" tag */
 body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#e3f1fb} /* the wheelchair symbol's blue */
 body.case-snipes{--case-accent:#374567;--case-accent-deep:#374567;--case-tint:#c8cedc} /* the portal's leaderboard navy and pale blue-gray */
 /* Center the section menu text on its capital letters, whichever font loads. */
@@ -727,7 +727,6 @@ body.case-snipes{--case-accent:#374567;--case-accent-deep:#374567;--case-tint:#c
 /* The section menu's selected pill copies the same tag. */
 .case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a:not(.case-back):hover{background:#f1f8fd}
 .case-page.case-snipes .case-contents>a:not(.case-back):not([aria-current]):hover{background:#eef0f4}
-.case-page.case-campus .case-contents>a:not(.case-back):not([aria-current]):hover{background:#fef5fa}
 .case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a[aria-current="location"]:not(.case-back){background:var(--case-tint);color:var(--case-accent)}
 .case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)!important;margin:0 0 6px}
 .case-page .case-story>section>h2.case-headline{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.8px;max-width:none;margin:0 0 28px;text-wrap:balance}
@@ -799,7 +798,7 @@ body.case-snipes{--case-accent:#374567;--case-accent-deep:#374567;--case-tint:#c
 .aspect-preview-full{margin-inline:auto}
 .case-page .aspect-design-group .question-block+.question-block{margin-top:64px}
 .case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:var(--case-tint);font:600 16px/1.4 var(--body-font);letter-spacing:0;color:var(--case-accent-deep)}
-.case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23fde9f4' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
+.case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23e3f1fb' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
 .case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
 .case-page .case-story .question-block h4{margin:0 0 6px;font:600 18px/1.35 var(--body-font);letter-spacing:-.2px;color:#171717}
 .case-page .case-story .question-block p{margin:0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
