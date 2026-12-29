@@ -24,19 +24,18 @@ let composition=0;document.querySelector('#sculpture')?.addEventListener('click'
 function updateProjectCount(){const status=document.querySelector('#project-count');if(status){const count=document.querySelectorAll('.project:not([hidden])').length;status.textContent=`${String(count).padStart(2,'0')} ${count===1?'concept':'concepts'} shown`;}}
 updateProjectCount();
 
-// A decorative cursor label keeps the whole thumbnail available as the link.
+// A decorative cursor label marks the projects that do not open yet.
 {
  const finePointer=window.matchMedia('(hover:hover) and (pointer:fine)');
  const viewPill=document.createElement('span');
  viewPill.className='project-cursor-pill';
- viewPill.textContent='View';
  viewPill.setAttribute('aria-hidden','true');
  document.body.append(viewPill);
  const hide=()=>viewPill.classList.remove('is-visible');
- document.querySelectorAll('.project-preview').forEach(link=>{
+ document.querySelectorAll('.project-preview[data-cursor-label]').forEach(link=>{
   const follow=event=>{
    if(!finePointer.matches || event.pointerType==='touch')return;
-   viewPill.textContent=link.dataset.cursorLabel || 'View';
+   viewPill.textContent=link.dataset.cursorLabel;
    viewPill.style.left=`${Math.max(40,Math.min(window.innerWidth-40,event.clientX))}px`;
    viewPill.style.top=`${Math.max(24,Math.min(window.innerHeight-24,event.clientY))}px`;
    viewPill.classList.add('is-visible');

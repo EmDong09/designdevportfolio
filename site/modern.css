@@ -150,10 +150,10 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .site-footer button.footer-email{background:transparent;border:0;padding:0;text-align:left;cursor:pointer}
 .site-footer button.footer-email:hover{text-decoration:underline;text-underline-offset:3px}
 
-/* A lightweight, non-interactive label follows desktop thumbnail hovers. */
+/* A lightweight, non-interactive label marks Coming Soon thumbnails on hover. */
 .project-cursor-pill{position:fixed;z-index:50;pointer-events:none;display:block;padding:12px 21px;border-radius:999px;background:#242520;color:#f7f8fa;box-shadow:0 3px 16px #0002;font:400 13px/1 var(--body-font,Arial);opacity:0;transform:translate(-50%,-50%) scale(.9);transition:opacity .15s ease,transform .15s ease}
 .project-cursor-pill.is-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
-@media(hover:hover) and (pointer:fine){.project-preview{cursor:none}}
+@media(hover:hover) and (pointer:fine){.project-preview[data-cursor-label]{cursor:none}}
 @media(prefers-reduced-motion:reduce){.project-cursor-pill{transition:none}}
 
 /* Let the section rail share the case study's continuous page background. */
@@ -710,7 +710,9 @@ html,body{overflow-x:clip}
 @media(max-height:550px),(max-width:700px) and (max-height:620px){.page-next{display:none}}
 
 /* Case study section headers: a small colored section name above a bold headline. */
-body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the text blue of the dashboard's "Single" tag */
+/* Each case study takes its accent from its own project: accent for labels, deep for text on the tint. */
+body:is(.case-campus,.case-snipes){--case-accent:#1c6ea8;--case-accent-deep:#14598c;--case-tint:#e3f1fb} /* the text blue of the dashboard's "Single" tag */
+body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#e3f1fb} /* the wheelchair symbol's blue */
 /* Center the section menu text on its capital letters, whichever font loads. */
 .case-page .case-contents>a{display:flex;align-items:center}
 .case-page .case-contents>a:not(.case-back){min-height:44px}
@@ -723,7 +725,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 @supports (content:"a" / ""){.case-page .case-contents>a>span[data-label]::after{content:attr(data-label) / ""}}
 /* The section menu's selected pill copies the same tag. */
 .case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a:not(.case-back):hover{background:#f1f8fd}
-.case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a[aria-current="location"]:not(.case-back){background:#e3f1fb;color:var(--case-accent)}
+.case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a[aria-current="location"]:not(.case-back){background:var(--case-tint);color:var(--case-accent)}
 .case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)!important;margin:0 0 6px}
 .case-page .case-story>section>h2.case-headline{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.8px;max-width:none;margin:0 0 28px;text-wrap:balance}
 @media(max-width:700px){.case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font-size:16px}.case-page .case-story>section>h2.case-headline{font-size:28px;margin-bottom:24px}}
@@ -793,7 +795,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 /* Testing & Refining: each question sits in a speech bubble above its answer and images. */
 .aspect-preview-full{margin-inline:auto}
 .case-page .aspect-design-group .question-block+.question-block{margin-top:64px}
-.case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:#e3f1fb;font:600 16px/1.4 var(--body-font);letter-spacing:0;color:#14598c}
+.case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:var(--case-tint);font:600 16px/1.4 var(--body-font);letter-spacing:0;color:var(--case-accent-deep)}
 .case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23e3f1fb' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
 .case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
 .case-page .case-story .question-block h4{margin:0 0 6px;font:600 18px/1.35 var(--body-font);letter-spacing:-.2px;color:#171717}
@@ -813,7 +815,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 .question-toggle>label span{display:block;min-width:92px;border-radius:18px;color:#4f5560;font:400 16px/36px var(--body-font);text-align:center;transition:background-color .2s ease,color .2s ease}
 .question-toggle>label:hover span{color:#171717}
 .question-toggle>input:checked+label span{background:#fff;color:#171717;box-shadow:0 1px 3px rgba(20,25,35,.14)}
-.question-toggle>input:focus-visible+label span{outline:2px solid #1c6ea8;outline-offset:1px}
+.question-toggle>input:focus-visible+label span{outline:2px solid var(--case-accent);outline-offset:1px}
 .question-views{flex:0 0 100%;display:grid;margin-top:16px}
 .question-view{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
 .question-toggle>input:nth-of-type(1):checked~.question-views>:nth-child(1),.question-toggle>input:nth-of-type(2):checked~.question-views>:nth-child(2){opacity:1;visibility:visible;transition:opacity .25s ease}
@@ -845,9 +847,9 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 /* Product: one tab per dashboard page, scrollable inside its frame. */
 .product-tabs{display:flex;flex-wrap:wrap;gap:10px}
 .product-tabs button{min-height:44px;padding:9px 20px;border:1px solid #cfd5de;border-radius:99px;background:#fff;font:400 16px/1.4 var(--body-font);color:#3f444d;cursor:pointer}
-.product-tabs button[aria-selected=true]{background:#e3f1fb;border-color:#e3f1fb;color:#14598c;font-weight:600}
+.product-tabs button[aria-selected=true]{background:var(--case-tint);border-color:var(--case-tint);color:var(--case-accent-deep);font-weight:600}
 .product-tabs button::after{content:none}
-@media(hover:hover){.product-tabs button[aria-selected=false]:hover{border-color:#14598c;color:#14598c}}
+@media(hover:hover){.product-tabs button[aria-selected=false]:hover{border-color:var(--case-accent-deep);color:var(--case-accent-deep)}}
 .case-page .case-story .product-note{margin:16px 0 14px;max-width:none;font:400 16px/1.5 var(--body-font);color:#5b616b}
 .product-frame{position:relative;display:flex;aspect-ratio:1440/772;overflow:hidden;border:1px solid #d4d9e1;border-radius:14px;background:#fff}
 .product-menu{flex:0 0 17.222%;width:17.222%;height:100%;object-fit:cover;object-position:top}
@@ -860,7 +862,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 .product-page{position:relative}
 .product-sticky{position:absolute;inset:6.648% auto 3.356% 68.121%;width:28.523%}
 .product-sticky img{position:sticky;top:clamp(8px,1.4vw,24px)}
-.product-frame:has(.product-scroll:focus-visible){outline:3px solid #14598c;outline-offset:3px}
+.product-frame:has(.product-scroll:focus-visible){outline:3px solid var(--case-accent-deep);outline-offset:3px}
 .product-scroll:focus-visible{outline:none}
 @media(max-width:700px){.product-tabs{gap:6px}.product-tabs button{padding-inline:12px;font-size:15px}.product-menu,.product-sticky{display:none}.product-frame{aspect-ratio:auto;height:min(480px,62dvh)}}
 @media(max-width:374px){.product-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
@@ -905,7 +907,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 .case-before-after li strong{display:block;margin-bottom:4px;font-weight:600;color:#000}
 
 /* The closing line of a background sits in the light blue used by the menu. */
-.case-page .case-story .case-background-block .case-takeaway{margin-top:32px;padding:20px 24px;border-radius:8px;background:#e3f1fb}
+.case-page .case-story .case-background-block .case-takeaway{margin-top:32px;padding:20px 24px;border-radius:8px;background:var(--case-tint)}
 @media(max-width:700px){.case-page .case-story .case-background-block .case-takeaway{margin-top:24px;padding:16px 18px}}
 
 /* Web Snipes Portal: a plain panel until its images are ready. */
@@ -919,7 +921,7 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 .case-page .case-story .research-timeline>li:last-child{padding-bottom:0}
 .research-timeline>li::before{content:'';position:absolute;left:9px;top:13px;bottom:-13px;width:2px;background:#cfe3f1}
 .research-timeline>li:last-child::before{display:none}
-.research-timeline>li::after{content:'';position:absolute;left:2px;top:5px;width:16px;height:16px;border-radius:50%;background:#1c6ea8}
+.research-timeline>li::after{content:'';position:absolute;left:2px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--case-accent)}
 .case-page .case-story .research-timeline h3{margin:0 0 10px;font:600 18px/1.4 var(--body-font);letter-spacing:0;color:#000}
 .case-page .case-story .research-timeline p{max-width:none;margin:0;font-family:var(--body-font);font-size:var(--body-text-size);line-height:1.75;color:#000}
 .research-images{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr));gap:24px}
@@ -942,5 +944,5 @@ body:is(.case-campus,.case-library,.case-snipes){--case-accent:#1c6ea8} /* the t
 .case-page .case-story .research-lists li{margin:0;padding:5px 0;font:400 16px/1.5 var(--body-font);color:#5f6068}
 .case-page .case-story .research-timeline .research-credit{margin:-3px 0 -16px;font-size:14px;line-height:1.5;color:#5f6068}
 .research-credit a{display:inline-block;padding:11px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}
-.research-credit a:hover{color:#1c6ea8}
+.research-credit a:hover{color:var(--case-accent)}
 @media(max-width:700px){.case-page .case-story .research-timeline>li{padding:0 0 40px 36px}.research-images{grid-template-columns:repeat(var(--phone-columns,1),minmax(0,1fr))}.research-lists{grid-template-columns:minmax(0,1fr)}.research-images{gap:16px}.research-lists>div{display:block}.research-lists>div+div{border-left:0;border-top:1px solid #d4d9e1}}

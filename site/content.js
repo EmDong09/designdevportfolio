@@ -219,7 +219,7 @@ const sampleCaseStudies = {
   signsTitle: 'Symbols in context',
   signsIntro: 'These mockups explore how the symbols could communicate behavioral expectations, facilities, and rooms throughout the library.',
   // The first mockup is shown large, with the others side by side below it.
-  signs: [['sign-table', 'Behavioral expectations', 'Mockup of a clear table sign showing the no food symbol above the drinks allowed symbol.', 1333], ['sign-bathroom', 'Facility identification', 'Mockup of a black wall sign with the Bathroom symbol in white.', 1333], ['sign-study-room', 'Room identification', 'Mockup of a clear wall plaque with the Study Room 01 symbol.', 1391]],
+  signs: [['sign-table', 'Behavioral expectations', 'Mockup of a clear table sign showing the no food symbol above the drinks allowed symbol.', 1389], ['sign-bathroom', 'Facility identification', 'Mockup of a black wall sign with the Bathroom symbol in white.', 1333], ['sign-study-room', 'Room identification', 'Mockup of a clear wall plaque with the Study Room 01 symbol.', 1391]],
   learnings: [
    {title: 'What I learned', points: [
     {lead: 'Simplicity is intentional.', text: 'Designing each symbol required me to carefully consider which visual details were essential and which could be removed.'},
