@@ -17,18 +17,31 @@
  const wordmark=document.querySelector('.header .wordmark');
  wordmark?.addEventListener('click',event=>{
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  // Already home: stay on the page, so the painting keeps moving and only the name types out again.
+  if(window.replayHomeIntro){
+   event.preventDefault();
+   history.replaceState(null,'','/');
+   // Changing the address this way is silent, so tell the menu that Work is no longer the current section.
+   window.dispatchEvent(new HashChangeEvent('hashchange'));
+   window.replayHomeIntro();
+   return;
+  }
   try{
    sessionStorage.removeItem('emily-portfolio:skip-intro');
    sessionStorage.setItem('emily-portfolio:replay-intro','1');
    sessionStorage.setItem('emily-portfolio:home-top','1');
   }catch{}
-  if(window.location.pathname==='/'||window.location.pathname==='/index.html'){
-   event.preventDefault();
-   history.replaceState(null,'','/');
-   window.scrollTo({top:0,left:0,behavior:'instant'});
-   window.location.reload();
-  }
  });
+}
+
+// The home, About and Art navigation gets its bottom line as soon as the page scrolls.
+{
+ const header=document.querySelector('.home-page .header,.about-page .header,.playground-page .header');
+ if(header){
+  const update=()=>header.classList.toggle('is-scrolled',window.scrollY>0);
+  update();
+  window.addEventListener('scroll',update,{passive:true});
+ }
 }
 
 // Shared optional navigation, contact destinations, and footer behavior.
@@ -82,16 +95,22 @@
  });
 }
 
-// The landing view has no active page; Work becomes active at the project anchor.
+// The landing view has no active page. Work is active while the case studies are on screen.
 {
- if(window.location.pathname==='/' || window.location.pathname==='/index.html'){
-  const workLink=document.querySelector('.header nav a[href="/#work"]');
-  function updateHomeNavigation(){
-   if(!workLink)return;
-   if(window.location.hash==='#work')workLink.setAttribute('aria-current','page');
-   else workLink.removeAttribute('aria-current');
-  }
-  window.addEventListener('hashchange',updateHomeNavigation);
-  updateHomeNavigation();
+ const workLink=document.querySelector('.home-page .header nav a[href="/#work"]'),work=document.querySelector('#work');
+ if(workLink&&work){
+  // A click on Work or the logo shows its result at once, and holds it until the page has finished gliding there.
+  let chosen=null,timer=0;
+  const mark=active=>{if(active)workLink.setAttribute('aria-current','page');else workLink.removeAttribute('aria-current');};
+  const update=()=>mark(chosen??work.getBoundingClientRect().top<window.innerHeight*.5);
+  const hold=ms=>{clearTimeout(timer);timer=setTimeout(()=>{chosen=null;update();},ms);};
+  const follow=ms=>{chosen=window.location.hash==='#work';update();hold(ms);};
+  window.addEventListener('hashchange',()=>follow(400));
+  window.addEventListener('scroll',()=>{if(chosen!==null)hold(600);update();},{passive:true});
+  // Scrolling by hand takes over straight away.
+  for(const type of ['wheel','touchmove','keydown'])window.addEventListener(type,()=>{if(chosen!==null)hold(0);},{passive:true});
+  window.addEventListener('resize',update);
+  // Arriving from another page, the glide to the case studies can take a moment to start.
+  if(window.location.hash==='#work'&&performance.getEntriesByType('navigation')[0]?.type==='navigate')follow(3000);else update();
  }
 }

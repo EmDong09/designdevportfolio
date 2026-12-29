@@ -1,21 +1,19 @@
 import {headerFor} from './header.mjs';
 import {readFile,writeFile,cp,mkdir,rm,readdir} from 'node:fs/promises';
-import {themeLink} from './theme.mjs';
+import {themeLink,withoutPageFade} from './theme.mjs';
 import {createHash} from 'node:crypto';
-// Serve the installed physics library locally, with its license.
-await mkdir(new URL('../site/vendor/matter/',import.meta.url),{recursive:true});
-await cp(new URL('../node_modules/matter-js/build/matter.min.js',import.meta.url),new URL('../site/vendor/matter/matter.min.js',import.meta.url));
-await cp(new URL('../node_modules/matter-js/LICENSE',import.meta.url),new URL('../site/vendor/matter/LICENSE',import.meta.url));
+import vm from 'node:vm';
 // Home is hand-authored; secondary pages are generated from the shared shell/content.
 const homePath=new URL('../site/index.html',import.meta.url);
 let home=await readFile(homePath,'utf8');
 home=home.replace(/<header\b[\s\S]*?<\/header>/,headerFor());
-const footer=await readFile(new URL('./templates/shared-footer.html',import.meta.url),'utf8');
+const footer=(await readFile(new URL('./templates/shared-footer.html',import.meta.url),'utf8')).trim();
 home=/<footer\b/.test(home)?home.replace(/<footer\b[\s\S]*?<\/footer>/,footer):home.replace('</main>',`</main>${footer}`);
 const typingRevision=createHash('sha256').update(await readFile(new URL('../site/hero-typewriter.js',import.meta.url))).digest('hex').slice(0,12);
 home=home.replace(/src="\/hero-typewriter\.js[^"]*"/,`src="/hero-typewriter.js?v=${typingRevision}"`);
 home=home.replace(/<link rel="stylesheet" href="https:\/\/use\.typekit\.net\/liy1aeu\.css(?:\?[^\"]*)?">/g,'');
-home=home.replace(/<link rel="stylesheet" href="\/?modern\.css[^\"]*">/g,'').replace('</head>',`${themeLink}</head>`);
+home=withoutPageFade(home);
+home=home.replace(/<link rel="stylesheet" href="\/?modern\.css[^\"]*">/g,'').replace('</head>',()=>`${themeLink}</head>`);
 await writeFile(homePath,home);
 for(const name of ['about','work','playground','case-studies'])await import(`./build-${name}.mjs`);
 console.log('Updated the shared modern theme across the portfolio.');
@@ -42,4 +40,8 @@ const output=new URL('../dist/',import.meta.url);
 await rm(output,{recursive:true,force:true});
 await mkdir(output,{recursive:true});
 await cp(new URL('../site/',import.meta.url),output,{recursive:true});
+// Projects marked hidden in content.js stay in site/ but are left out of the published website.
+const context={window:{}};
+vm.runInNewContext(await readFile(new URL('content.js',source),'utf8'),context);
+for(const project of context.window.portfolioContent.projects)if(project.hidden)await rm(new URL(`work/${project.caseStudy.slug}/`,output),{recursive:true,force:true});
 console.log('Built the current portfolio into dist/.');

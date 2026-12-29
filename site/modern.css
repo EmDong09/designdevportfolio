@@ -1,8 +1,8 @@
 /* Shared visual language: soft silver surfaces, expressive serif type, black controls.
    Loaded last on every page. Project artwork retains its own original palette. */
-:root{--body-font:'source-sans-3',Arial,Helvetica,sans-serif;--paper:#eff1f4;--ink:#171717;--muted:#646461;--blue:#242424;--line:#d7dae0;--radius:12px;--display:var(--body-font);--surface:#fafbfc;--soft-shadow:0 12px 35px #20282008,0 1px 3px #20282005}
-body{background:radial-gradient(ellipse at 25% 0%,#fff 0,transparent 48%),var(--paper);color:var(--ink)}
-body.case-page{--paper:#eff1f4;--ink:#171717;--muted:#646461;--line:#d7dae0;background:radial-gradient(ellipse at 25% 0%,#fff 0,transparent 48%),var(--paper)}
+:root{--body-font:'source-sans-3',Arial,Helvetica,sans-serif;--paper:#fff;--ink:#171717;--muted:#646461;--blue:#242424;--line:#d7dae0;--radius:12px;--display:var(--body-font);--surface:#fafbfc;--soft-shadow:0 12px 35px #20282008,0 1px 3px #20282005}
+body{background:var(--paper);color:var(--ink)}
+body.case-page{--paper:#fff;--ink:#171717;--muted:#646461;--line:#d7dae0;background:var(--paper)}
 ::selection{background:#ccd2c7;color:#151815}a,button,input,summary{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline-color:#363633}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .header.wrap{background:transparent;border-bottom:0;position:relative;top:auto;color:var(--ink)}.header .wordmark{font-family:var(--display);font-size:25px;font-style:italic;font-weight:400;letter-spacing:-1px;color:var(--ink)}.header .wordmark-dot{display:none}.header nav a{font-size:13px;color:#62625e}.header nav a[aria-current="page"]{color:var(--ink);text-decoration-color:var(--ink);text-underline-offset:6px}.header nav a:hover{color:#111}.header a:focus-visible{outline-color:#363633}
@@ -83,7 +83,7 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 .home-page .project-preview>div{border-radius:inherit}
 
 /* Reveal the rest of the homepage together with the image capsules. */
-.home-page .home-entry-target{transition:opacity 1.2s ease}
+.home-page .home-entry-target{transition:opacity .75s ease}
 .home-page.home-entry-pending .home-entry-target{transition:none}
 .home-page.home-entry-instant .home-entry-target,.home-page.home-entry-instant .hero-description{transition:none!important}
 @media(prefers-reduced-motion:reduce){.home-page .home-entry-target{transition:none!important}}
@@ -104,16 +104,25 @@ footer.site-footer.wrap{display:block;padding-top:65px;padding-bottom:25px;margi
 .header nav a[aria-current="page"]{font-weight:700;text-decoration:none}
 
 /* Keep navigation geometry identical when an active label becomes bold. */
-.header.wrap{background:#f7f8fa;color:#171717;border-bottom-color:#d7dae0}
+.header.wrap{background:var(--paper);color:#171717;border-bottom-color:#d7dae0}
 .header nav a[data-nav-label]{display:inline-grid;grid-template-areas:'label';align-items:center;justify-items:start}
 .header nav a[data-nav-label]::before{content:attr(data-nav-label);grid-area:label;font-weight:700;visibility:hidden;pointer-events:none}
 .header nav a[data-nav-label]>span{grid-area:label}
+/* Room is reserved for the bold label; keep the last link flush with the page edge. */
+.header nav a[data-nav-label]:last-child{justify-items:end}
+/* Short labels such as Art stay easy to tap: each link reaches 12px past its text without moving it. */
+.header nav a[data-nav-label]{position:relative}
+.header nav a[data-nav-label]::after{content:"";position:absolute;inset:0 -12px}
 
 
 
 /* Keep the shared navigation visible and account for it at section anchors. */
-.header.wrap{position:sticky;top:0;z-index:30;background:#f7f8fa}
+.header.wrap{position:sticky;top:0;z-index:30;background:var(--paper)}
 html{scroll-padding-top:calc(var(--site-header-height) + 20px)}
+/* Work starts right under the navigation bar, so none of the painting shows. The extra 1px covers rounding. */
+.home-page #work{scroll-margin-top:-21px}
+/* Keeps the page tall enough to scroll that far on tall screens: full height minus the bar (84px) and everything under Work (at least 390px). */
+.home-page #work{min-height:calc(100vh - 474px)}
 @media(max-width:700px){.case-contents{top:var(--site-header-height)}}
 
 /* Home project captions: title and quiet metadata pills, followed by a summary. */
@@ -141,10 +150,10 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .site-footer button.footer-email{background:transparent;border:0;padding:0;text-align:left;cursor:pointer}
 .site-footer button.footer-email:hover{text-decoration:underline;text-underline-offset:3px}
 
-/* A lightweight, non-interactive label follows desktop thumbnail hovers. */
+/* A lightweight, non-interactive label marks Coming Soon thumbnails on hover. */
 .project-cursor-pill{position:fixed;z-index:50;pointer-events:none;display:block;padding:12px 21px;border-radius:999px;background:#242520;color:#f7f8fa;box-shadow:0 3px 16px #0002;font:400 13px/1 var(--body-font,Arial);opacity:0;transform:translate(-50%,-50%) scale(.9);transition:opacity .15s ease,transform .15s ease}
 .project-cursor-pill.is-visible{opacity:1;transform:translate(-50%,-50%) scale(1)}
-@media(hover:hover) and (pointer:fine){.project-preview{cursor:none}}
+@media(hover:hover) and (pointer:fine){.project-preview[data-cursor-label]{cursor:none}}
 @media(prefers-reduced-motion:reduce){.project-cursor-pill{transition:none}}
 
 /* Let the section rail share the case study's continuous page background. */
@@ -164,12 +173,12 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 @media(max-width:1000px){.case-opening .case-project-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}}
 @media(max-width:700px){.case-opening>h2{font-size:36px;letter-spacing:-1.2px;margin-bottom:26px}.case-central-idea{padding-left:16px;margin-bottom:32px}.case-central-idea .case-lead{font-size:17px}.case-project-details dd{font-size:15px}}
 
-/* Match the overview's scope tags to the homepage project captions. */
+/* The scope pills share the 44px height of the other pills on a case study. */
 .case-title-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px 24px;margin-bottom:34px}
 .case-title-row h2{font-family:var(--display);font-size:clamp(38px,4.5vw,64px);font-weight:400;line-height:1.12;letter-spacing:-2px;margin:0}
 .case-scope-pills{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:0}
-.case-scope-pills li{border:1px solid #c8c8c2;border-radius:999px;padding:5px 11px;color:#6b6b65;font:400 10px/1.4 var(--body-font,Arial);letter-spacing:.45px;text-transform:uppercase}
-@media(max-width:700px){.case-title-row{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:26px}.case-title-row h2{font-size:36px;letter-spacing:-1.2px}.case-scope-pills li{font-size:9px;padding:5px 10px}}
+.case-scope-pills li{border:1px solid #c8c8c2;border-radius:999px;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;padding:9px 20px;color:#6b6b65;font:400 10px/1.4 var(--body-font,Arial);letter-spacing:.45px;text-transform:uppercase}
+@media(max-width:700px){.case-title-row{align-items:flex-start;flex-direction:column;gap:14px;margin-bottom:26px}.case-title-row h2{font-size:36px;letter-spacing:-1.2px}.case-scope-pills li{font-size:9px;padding:9px 12px}}
 
 /* Supplied artwork keeps its full natural proportions in the gallery and dialog. */
 .pin-art.pin-image{display:block;aspect-ratio:auto;filter:none;background:transparent}
@@ -198,10 +207,6 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .playground-page .pin-button{padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
 .playground-page .pin-caption{padding:10px 0 0}
 
-#play-title .play-type-unit{visibility:hidden}
-#play-title .play-type-unit.is-typed{visibility:visible}
-@media(prefers-reduced-motion:reduce){#play-title .play-type-unit{visibility:visible}}
-
 /* Keep the portrait centered on Emily's face within the inline oval. */
 .capsule-portrait{background:#c7c8ce}
 .capsule-portrait img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
@@ -220,7 +225,7 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 .case-page .case-contents>a:not(.case-back):hover{background:#e9edf2;color:#24282d}
 .case-page .case-contents>a[aria-current="location"]{background:#dfe5ed;color:#20252b;font-weight:400;box-shadow:none}
 .case-page .case-contents .case-back{padding-left:18px;border:0}
-@media(max-width:700px){.case-page{--case-tabs-height:64px}.case-page .case-contents{display:flex;flex-direction:row;align-items:center;height:64px;padding:10px 16px;overflow-x:auto;overflow-y:hidden;border:0}.case-page .case-contents>a{flex:0 0 auto;white-space:nowrap}.case-page .case-contents>a:not(.case-back){font-size:11px}.case-page .case-contents .case-back{padding:10px 4px;margin:0 6px 0 0}}
+@media(max-width:700px){.case-page{--case-tabs-height:64px}.case-page .case-contents{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;height:64px;padding:10px 16px;overflow-x:auto;overflow-y:hidden;border:0}.case-page .case-contents>a{flex:0 0 auto;white-space:nowrap}.case-page .case-contents>a:not(.case-back){font-size:11px}.case-page .case-contents .case-back{padding:10px 4px;margin:0 6px 0 0}}
 
 /* The original personal mark, rendered black beside the shared wordmark. */
 .header .wordmark{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
@@ -258,15 +263,6 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 /* Keep homepage case-study previews more compact. */
 .home-page .project-preview>div,.home-page .project-preview>.aspect-thumbnail{aspect-ratio:1.5}
 
-.about-landing-copy h1,.about-landing-copy .about-lead,.about-landing-copy .intro-paragraphs p{color:#171717}
-
-/* A shared page frame connects the introduction and centered journal. */
-@media(min-width:761px){
- .about-landing,.life-journal,.about-page .campus-section{width:min(calc(100% - 112px),var(--max));margin-inline:auto}
- .about-landing-copy{position:relative;top:16px;margin-left:0;padding:64px 32px 64px 0;max-width:none}
- .about-pill-stage{margin-left:-36px}
-}
-
 /* Aspect carries its thumbnail identity into the case-study hero. */
 .case-page .case-banner::before{display:none}
 .case-page .case-banner-art{filter:none;background:#070e22}
@@ -287,10 +283,10 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 
 .case-page .case-summary{font:400 14px/1.9 var(--body-font,Arial);color:var(--muted);max-width:none;margin:0 0 34px}
 .home-page .project-grid{gap:64px 36px}
-.home-page .project-preview{transition:transform .35s cubic-bezier(.2,.65,.3,1)}
-@media(hover:hover) and (pointer:fine){.home-page .project-preview:hover{transform:scale(.985)}}
+body:is(.home-page,.work-page) .project-preview{transition:transform .35s cubic-bezier(.2,.65,.3,1)}
+@media(hover:hover) and (pointer:fine){body:is(.home-page,.work-page) .project-preview:hover{transform:scale(1.03)}}
 @media(max-width:700px){.home-page .project-grid{gap:48px}.case-page .case-summary{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.home-page .project-preview{transition:none}.home-page .project-preview:hover{transform:none}.home-page .project-preview::after{transition:none}}
+@media(prefers-reduced-motion:reduce){body:is(.home-page,.work-page) .project-preview{transition:none}body:is(.home-page,.work-page) .project-preview:hover{transform:none}.home-page .project-preview::after{transition:none}}
 
 .case-page .case-opening{padding-bottom:24px}
 .case-page .case-body{padding-top:24px}
@@ -307,16 +303,10 @@ footer.site-footer.wrap{padding-top:30px;padding-bottom:12px;margin-top:28px}
 
 /* Readable body copy across the portfolio, independent of headings and labels. */
 .home-page .project-description,.work-page .project-description{font-size:16px;line-height:1.75}
-.about-page .about-landing-copy .intro-paragraphs p{font-size:16px;line-height:1.85}
-.about-page .about-landing-copy .about-lead{font-size:21px}
-.about-page .campus-description{font-size:15px;line-height:1.85}
-.about-page .campus-role{font-size:15px}
 .case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary{font-size:16px;line-height:1.85}
 .work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:16px;line-height:1.85}
 @media(max-width:700px){
- .home-page .project-description,.work-page .project-description,.about-page .about-landing-copy .intro-paragraphs p,.case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary,.work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:15px}
- .about-page .about-landing-copy .about-lead{font-size:19px}
- .about-page .campus-description,.about-page .campus-role{font-size:14px}
+ .home-page .project-description,.work-page .project-description,.case-page .case-story>section>p:not(.eyebrow):not(.case-caption),.case-page .case-background-block p,.case-page .case-background-block li,.case-page .case-summary,.work-page .work-introduction,.playground-page .play-description,.playground-page .gallery-intro>p:not(.eyebrow):not(.gallery-notice){font-size:15px}
 }
 
 /* Labels and navigation use the same responsive size as body copy. */
@@ -425,19 +415,22 @@ body .header nav a,body .site-footer .footer-column h2,body .site-footer .footer
 .aspect-input-images .aspect-input-image-link img{width:100%;height:100%;object-fit:contain}
 
 .aspect-input-image-link[data-preview-src="/assets/aspect-pm-wireframe.png"]{background:#f0f5f4}
-.aspect-input-image-link[data-preview-src="/assets/aspect-navigation-flowchart.png"]{background:#f5f6f9}
+.aspect-input-image-link[data-preview-src="/assets/aspect-navigation-flowchart-original.png"]{background:#f5f6f9}
 
 .case-page .case-story .aspect-design-image figcaption{color:var(--muted)}
 
 button.aspect-input-image-link{width:100%;padding:0;font:inherit;cursor:pointer}
-.case-page .aspect-image-dialog{width:min(1200px,94vw);max-width:94vw;max-height:92dvh;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper,#eff1f4);box-shadow:0 24px 80px #0003;overflow:auto}
+.case-page .aspect-image-dialog{width:min(1200px,94vw);max-width:94vw;max-height:92dvh;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 24px 80px #0003;overflow:auto}
 .aspect-image-dialog::backdrop{background:#11182780;backdrop-filter:blur(5px)}
 .aspect-preview-header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:16px}
 .case-page .aspect-preview-header p{margin:0;color:var(--ink);font-size:16px}
 .aspect-preview-close{flex-shrink:0;width:44px;height:44px;border:0;border-radius:50%;background:#e0e4e9;color:#000;font:300 30px/1 Arial;cursor:pointer}
 .aspect-preview-close:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .aspect-preview-full{display:block;width:100%;height:auto;max-height:calc(92dvh - 104px);object-fit:contain}
-@media(hover:hover) and (pointer:fine){button.aspect-input-image-link{cursor:none}}
+/* Images that open larger grow a little on hover. */
+.case-page [data-preview-src],.case-page [data-preview-markup]{transition:transform .25s ease}
+@media(hover:hover) and (pointer:fine){.case-page [data-preview-src]:hover,.case-page [data-preview-markup]:hover{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.case-page [data-preview-src],.case-page [data-preview-markup]{transition:none}}
 
 /* Full-width hero starts at the nav divider and opens into an arched lower edge. */
 .case-page{--case-hero-height:clamp(520px,82svh,800px)}
@@ -478,7 +471,6 @@ button.aspect-input-image-link{width:100%;padding:0;font:inherit;cursor:pointer}
 .case-page .case-story .aspect-first-pass-figure figcaption{font:400 13px/1.6 var(--body-font,Arial);color:var(--muted);margin-top:10px}
 .case-page .case-background-why{font:600 18px/1.4 var(--body-font,Arial);color:#000;margin:28px 0 12px}
 @media(max-width:700px){.case-page .case-background-why{font-size:16px}.aspect-first-pass-visuals{gap:24px}}
-@media(hover:hover) and (pointer:fine){.af-page-preview{cursor:none}}
 
 /* Preview gallery for individual refinements; replace slots with supplied images. */
 .aspect-refinement-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px;margin-top:28px}
@@ -494,7 +486,6 @@ button.aspect-input-image-link{width:100%;padding:0;font:inherit;cursor:pointer}
 .aspect-refinement-image{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:4/3;padding:0;background:#f5f6f9;border:1px solid #d0d6df;border-radius:8px;overflow:hidden;cursor:pointer}
 .aspect-refinement-image img{display:block;width:100%;height:100%;object-fit:contain}
 .aspect-refinement-image:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-@media(hover:hover) and (pointer:fine){.aspect-refinement-image{cursor:none}}
 
 .aspect-refinement-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;aspect-ratio:4/3;align-items:center;padding:14px;background:#e9ecf1;border:1px solid #d0d6df;border-radius:8px;box-sizing:border-box}
 .aspect-refinement-pair>div{min-width:0}
@@ -565,7 +556,6 @@ button.aspect-input-image-link{width:100%;padding:0;font:inherit;cursor:pointer}
 .case-page .case-story>section#background{padding-top:var(--case-divider-space)}
 @media(max-width:700px){.case-page{--case-divider-space:28px}.case-page .case-opening{padding-bottom:var(--case-divider-space)}.case-page .case-story>section#background{padding-top:var(--case-divider-space)}}
 
-.aspect-product-placeholder{display:grid;place-items:center;width:100%;aspect-ratio:16/9;background:#e9ecf1;border:1px solid #d0d6df;border-radius:8px;color:#7c8694;font:400 14px/1.5 var(--body-font,Arial)}
 
 .case-page .case-story>section#learnings>p{color:#000}
 
@@ -615,18 +605,347 @@ main h1,main h2,.case-title-row h2,.case-page .case-story h2,.about-intro h1{fon
 
 /* Match project skill pills and campus role pills at a readable size. */
 :root{--skill-pill-size:15px}
-.home-page .project-tags li,.about-page .campus-role{font-family:var(--body-font);font-size:var(--skill-pill-size);font-weight:400;line-height:1.4;letter-spacing:0;text-transform:none;color:#6b6b65;border-color:#c8c8c2;padding:5px 12px}
-@media(max-width:700px){:root{--skill-pill-size:13px}.home-page .project-tags li,.about-page .campus-role{padding:4px 10px}}
+.home-page .project-tags li{font-family:var(--body-font);font-size:var(--skill-pill-size);font-weight:400;line-height:1.4;letter-spacing:0;text-transform:none;color:#6b6b65;border-color:#c8c8c2;padding:5px 12px}
+@media(max-width:700px){:root{--skill-pill-size:13px}.home-page .project-tags li{padding:4px 10px}}
 
-/* Separate takeaways into four readable cards. */
-.case-learning-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-.case-learning-cards>article{padding:24px;border:1px solid #d4d9e1;border-radius:8px;background:#ffffff45}
-.case-page .case-story .case-learning-cards h3{font-family:var(--body-font);font-size:18px;font-weight:600;line-height:1.4;letter-spacing:0;margin:0 0 12px;color:#000}
-.case-page .case-story .case-learning-cards p{font-family:var(--body-font);font-size:var(--body-text-size);line-height:1.85;margin:0;color:#000}
-@media(max-width:700px){.case-learning-cards{grid-template-columns:1fr;gap:20px}.case-learning-cards>article{padding:18px}}
+/* Each takeaway: its title on the left, the details on the right; stacked where the column is narrow. */
+.case-page .case-learnings{margin-top:40px}
+.case-learnings>article{display:grid;grid-template-columns:300px minmax(0,1fr);gap:48px;padding:32px 0;border-top:1px solid #d4d9e1}
+.case-learnings>article:last-child{padding-bottom:0}
+.case-learnings>article>div{display:grid;gap:20px}
+.case-page .case-story .case-learnings h3{font-family:var(--body-font);font-size:18px;font-weight:600;line-height:1.4;letter-spacing:0;margin:0;color:#000;text-wrap:balance}
+.case-page .case-story .case-learnings p{font-family:var(--body-font);font-size:var(--body-text-size);line-height:1.75;margin:0;color:#000}
+.case-learnings strong{font-weight:600}
+@media(max-width:1100px){.case-learnings>article{grid-template-columns:1fr;gap:16px;padding:28px 0}}
 
 .case-page .aspect-rationale>article>.aspect-design-image{margin-top:24px}
 
-/* Aspect: the hero is a plain full-width image at its own 3:2 shape, with no arch. */
-.case-page .case-banner.case-banner-image{height:auto;aspect-ratio:2000/1333;padding:0;clip-path:none;background:#1b1b1b}
+/* Home hero: an animated painting fills the first screen. A solid band continues the navigation, with the name cut out of it so the painting shows through. */
+.home-page{--nav-surface:var(--paper)}
+/* At the top the navigation blends into the band; once the page scrolls it gets the same line as every other page. */
+.home-page .header.wrap{background:var(--nav-surface);border-bottom-color:transparent;transition:border-bottom-color .2s ease}
+.home-page .header.wrap.is-scrolled{border-bottom-color:#d7dae0}
+@media(prefers-reduced-motion:reduce){.home-page .header.wrap{transition:none}}
+.scene-hero{--hero-ink:#32134d;position:relative;width:100%;height:calc(100vh - var(--site-header-height));height:calc(100svh - var(--site-header-height));min-height:440px;padding:0;overflow:hidden;background:#b9a4ea}
+.scene-hero .hero-still,.scene-hero .hero-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
+/* White until the painting is ready (art-ready.js), then it fades in whole. */
+.scene-hero,.scene-hero picture{transition:background-color .4s ease,opacity .4s ease}
+.art-wait .scene-hero{background:var(--paper);transition:none}
+.art-wait .scene-hero picture,.art-wait .scene-hero .hero-canvas{opacity:0;transition:none}
+@media(prefers-reduced-motion:reduce){.scene-hero,.scene-hero picture{transition:none}}
+/* Keep these positions in step with ART in hero-scene.js. */
+.scene-hero .hero-still{object-fit:cover;object-position:50% 80%}
+@media(min-aspect-ratio:1/1){.scene-hero .hero-still{object-position:50% 75%}}
+.scene-hero .hero-canvas{opacity:0;transition:opacity .35s ease;pointer-events:none}
+.scene-hero .hero-canvas.is-live{opacity:1}
+/* On phones the painting stops at 82% of its height, before the dark ground. The picture keeps its size and the hero crops it. */
+@media(max-width:700px) and (max-aspect-ratio:1/1){.scene-hero{height:calc((100vh - var(--site-header-height))*.82);height:calc((100svh - var(--site-header-height))*.82);min-height:500px}.scene-hero .hero-still,.scene-hero .hero-canvas{inset:0 0 auto;height:calc(100%/.82)}}
+.scene-hero .hero-band{position:absolute;z-index:1;inset:0 0 auto}
+/* Evening shade on the still picture. The animation draws its own (SHADE in hero-scene.js) and covers this; keep them alike. */
+.scene-hero picture::after{content:'';position:absolute;inset:0 0 auto;height:82%;pointer-events:none;background:linear-gradient(rgb(97 71 188/0.660) 12.0%,rgb(97 71 188/0.657) 19.3%,rgb(97 71 188/0.637) 26.7%,rgb(97 71 188/0.592) 34.0%,rgb(97 71 188/0.521) 41.3%,rgb(97 71 188/0.431) 48.7%,rgb(97 71 188/0.330) 56.0%,rgb(97 71 188/0.229) 63.3%,rgb(97 71 188/0.139) 70.7%,rgb(97 71 188/0.068) 78.0%,rgb(97 71 188/0.023) 85.3%,rgb(97 71 188/0.003) 92.7%,rgb(97 71 188/0.000) 100.0%)}
+@media(max-width:700px) and (max-aspect-ratio:1/1){.scene-hero picture::after{height:100%}}
+.scene-hero h1{max-width:none;margin:0;padding:clamp(14px,3vw,44px) 22px clamp(16px,2.4vw,36px);background:var(--nav-surface);font-size:inherit;line-height:1.4;letter-spacing:0}
+.scene-hero h1{padding-inline:0}
+/* The tagline is the clear second step after the name, and starts on the same left edge. */
+.scene-hero .hero-subtitle{display:block;margin:0 auto;font-size:clamp(23px,2vw,29px);font-weight:500;line-height:1.25;letter-spacing:-.015em;text-align:left;color:var(--hero-ink)}
+/* On very narrow phones it breaks between the two phrases, never inside one. */
+.scene-hero .hero-phrase{white-space:nowrap}
+/* Overlap by a pixel so no hairline of painting shows between the two parts of the band. */
+/* The letters span exactly the navigation and the case study grid; the plate runs past them to both screen edges. */
+.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:min(calc(100% - 112px),1280px)}
+.scene-hero .hero-cutout{display:block;height:auto;margin:-1px auto 0;overflow:visible}
+@media(max-width:1000px){.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:calc(100% - 64px)}}
+.scene-hero .hero-plate{fill:var(--nav-surface)}
+/* In the mask, black opens a letter and white keeps it closed. */
+.scene-hero .hero-letter{fill:#000;transition:fill .28s ease}
+/* Typing the name again fades the letters out first (hero-typewriter.js). */
+.scene-hero .hero-letter.is-clearing{fill:#fff}
+.home-intro-boot .hero-letter,.scene-hero .hero-letter.is-closed{fill:#fff;transition:none}
+.scene-hero .hero-cutout-stack{display:none}
+.home-page .scene-hero+.work.section{padding-top:clamp(48px,6vw,80px)}
+@media(max-width:700px){.scene-hero .hero-cutout,.scene-hero .hero-subtitle{width:calc(100% - 44px)}.scene-hero .hero-subtitle{font-size:clamp(15px,4vw,19px);letter-spacing:-.02em}.scene-hero .hero-cutout-line{display:none}.scene-hero .hero-cutout-stack{display:block}}
+
+/* Secondary text stays quieter than headings but readable (at least 4.5:1); footer links are comfortable to tap. */
+.home-page .project-description,.site-footer .footer-column h2,.site-footer .footer-placeholder{color:#63635e}
+@media(max-width:700px),(pointer:coarse){.site-footer .footer-column nav>a,.site-footer .footer-placeholder,.site-footer .footer-email{min-height:44px;min-width:44px}}
+
+/* The logo stays quieter than the page's own title, and the menu is easy to read. Same on every page. */
+.header .wordmark{font-size:22px}.header .wordmark-logo{flex-basis:28px;width:28px;height:28px}
+.header nav a{color:#4b4b52}
+@media(max-width:700px){.header .wordmark{font-size:20px}.header .wordmark-logo{flex-basis:24px;width:24px;height:24px}}
+
+/* Blossoms along the very bottom of every page. They are scattered below the footer text without touching it, paler toward the top, and run the full width of the window. */
+.site-footer .footer-layout{position:relative;z-index:1}
+footer.site-footer.wrap{padding-bottom:0}
+.footer-garden{position:relative;left:50%;width:100vw;margin-top:max(-42px,calc(52px - 6.6vw));transform:translateX(-50%);overflow:hidden;pointer-events:none}
+.footer-garden img{display:block;width:100%;height:max(144px,16vw);object-fit:cover;object-position:50% 0}
+@media(max-width:700px){.footer-garden{margin-top:-18px}.footer-garden img{height:144px;object-position:0 0}}
+/* Always-visible scrollbars make 100vw slightly wider than the page; clip it so nothing scrolls sideways. */
+html,body{overflow-x:clip}
+
+/* Moving between pages: a short crossfade instead of a hard cut, while the header stays still. Browsers without this simply switch. */
+/* The switch that turns this on is inline in each page's head (scripts/theme.mjs), so it is known before the first paint. */
+@media(prefers-reduced-motion:no-preference){
+ .header.wrap{view-transition-name:site-header}
+ ::view-transition-group(*){animation-duration:.25s}
+ /* The old page fades out on top of the new one. The browser's own animation adds the two together, which flashes too bright. */
+ ::view-transition-old(*){z-index:1;mix-blend-mode:normal;animation:page-fade-out .25s ease both}
+ ::view-transition-new(*){animation:none;mix-blend-mode:normal}
+ /* Keep the old page up until the new one's pictures are ready (scripts/theme.mjs). The menu answers the click at once. */
+ .page-holding::view-transition-old(*){animation-play-state:paused}
+ .page-holding::view-transition-old(site-header){animation-play-state:running}
+ .page-holding :is(.scene-hero,.scene-hero picture,.about-painting,.play-painting){transition:none}
+}
+@keyframes page-fade-out{to{opacity:0}}
+
+/* A small arrow at the bottom of the first screen shows there is more below. It leaves as soon as the page scrolls. The About and Playground pages share it. */
+.page-next{position:absolute;z-index:3;left:50%;top:calc(100vh - var(--site-header-height) - 72px);top:calc(100svh - var(--site-header-height) - 72px);width:48px;height:48px;margin-left:-24px;border-radius:50%}
+.page-next span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgb(255 255 255/.88);color:var(--ink);animation:page-next-bob 2.4s ease-in-out infinite}
+.page-next:hover span{background:#fff}
+.page-next svg{width:24px;height:24px;margin-top:2px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.header.is-scrolled~main .page-next{opacity:0;visibility:hidden;transition:opacity .3s ease,visibility 0s .3s}
+@keyframes page-next-bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){.page-next span{animation:none}.header.is-scrolled~main .page-next{transition:none}}
+/* On very short screens the text already runs to the bottom edge, so the arrow would cover it. */
+@media(max-height:550px),(max-width:700px) and (max-height:620px){.page-next{display:none}}
+
+/* Case study section headers: a small colored section name above a bold headline. */
+/* Each case study takes its accent from its own project: accent for labels, deep for text on the tint. */
+body.case-campus{--case-accent:#1c6ea8;--case-accent-deep:#14598c;--case-tint:#e3f1fb} /* the text blue of the dashboard's "Single" tag */
+body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#e3f1fb} /* the wheelchair symbol's blue */
+body.case-snipes{--case-accent:#374567;--case-accent-deep:#374567;--case-tint:#c8cedc} /* the portal's leaderboard navy and pale blue-gray */
+/* Center the section menu text on its capital letters, whichever font loads. */
+.case-page .case-contents>a{display:flex;align-items:center}
+.case-page .case-contents>a:not(.case-back){min-height:44px}
+.case-page .case-contents>a>span{text-box:trim-both cap alphabetic}
+/* Bold marks the section you're in. A hidden bold copy holds the width so labels don't shift. */
+.case-page .case-contents>a[aria-current="location"]:not(.case-back){font-weight:700}
+@media(min-width:701px){.case-page .case-contents>a:not(.case-back){padding-right:8px}}
+.case-page .case-contents>a>span[data-label]{display:grid}
+.case-page .case-contents>a>span[data-label]::after{content:attr(data-label);height:0;overflow:hidden;visibility:hidden;font-weight:700}
+@supports (content:"a" / ""){.case-page .case-contents>a>span[data-label]::after{content:attr(data-label) / ""}}
+/* The section menu's selected pill copies the same tag. */
+.case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a:not(.case-back):hover{background:#f1f8fd}
+.case-page.case-snipes .case-contents>a:not(.case-back):not([aria-current]):hover{background:#eef0f4}
+.case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a[aria-current="location"]:not(.case-back){background:var(--case-tint);color:var(--case-accent)}
+.case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)!important;margin:0 0 6px}
+.case-page .case-story>section>h2.case-headline{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.8px;max-width:none;margin:0 0 28px;text-wrap:balance}
+@media(max-width:700px){.case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font-size:16px}.case-page .case-story>section>h2.case-headline{font-size:28px;margin-bottom:24px}}
+
+/* Space alone separates case study sections; no divider lines. */
+.case-page{--case-section-space:112px}
+.case-page .case-opening{padding-bottom:var(--case-section-space)}
+.case-page .case-story>section,.case-page .case-story>section#background,.case-page .case-story>section~section,.case-page .case-story>section.aspect-design-group~section.aspect-design-group,.case-page .case-story>section~section.aspect-design-group{border-top:0;padding-top:0;margin-bottom:var(--case-section-space)}
+.case-page .case-story>section:last-child{margin-bottom:var(--case-divider-space)}
+@media(max-width:700px){.case-page{--case-section-space:80px}}
+
+/* Project details read as a table: one line per fact, label on the left. */
+.case-page .case-opening .case-project-details{display:block;padding-top:0}
+.case-page .case-opening .case-project-details>div{display:grid;grid-template-columns:180px minmax(0,1fr);gap:16px;padding:16px 0;border-bottom:1px solid #d4d9e1}
+.case-page .case-opening .case-project-details>div:last-child{border-bottom:0;padding-bottom:0}
+.case-page .case-opening .case-project-details dt{margin:0;color:#000;font-size:16px;line-height:1.6}
+.case-page .case-opening .case-project-details>div dd{margin:0;max-width:none;color:#5f6068;font-size:16px;line-height:1.6;letter-spacing:0}
+@media(max-width:700px){.case-page .case-opening .case-project-details>div{grid-template-columns:96px minmax(0,1fr);padding:14px 0}}
+.case-page .case-story h2.case-headline+.case-background-block{margin-top:0}
+
+/* Before and after side by side; subgrid keeps each pair on the same line. */
+.case-before-after{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.case-before-after>div{display:grid;grid-template-rows:subgrid;grid-row:span calc(var(--rows) + 1);border-top:2px solid #171717}
+.case-page .case-story .case-before-after h4{font:600 16px/1.4 var(--body-font);color:#171717;margin:0;padding:12px 0 8px}
+.case-page .case-story .case-before-after ul{display:grid;grid-template-rows:subgrid;grid-row:span var(--rows);list-style:none;padding:0;margin:0}
+.case-page .case-story .case-before-after li{margin:0;padding:16px 0;line-height:1.6;border-bottom:1px solid #d4d9e1}
+.case-page .case-story .case-before-after li:last-child{border-bottom:0}
+.case-page .case-story .case-background-block .case-takeaway{margin-top:20px;font-size:18px;line-height:1.6;color:#000;text-wrap:pretty}
+.case-takeaway strong{font-weight:600}
+@media(max-width:700px){.case-page .case-story .case-before-after li{padding:12px 0}.case-page .case-story .case-background-block .case-takeaway{font-size:16px}}
+.case-background-block>.case-before-after:first-child{margin-top:40px}
+
+/* Starting inputs: a picture, a name and one line each. */
+.case-page .case-story .aspect-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px;list-style:none;padding:0;margin:0}
+.case-page .case-story .aspect-inputs>li{margin:0}
+.case-page .aspect-inputs .aspect-input-image-link,.case-page .aspect-inputs .aspect-image-slot{width:100%;height:auto;min-height:0;aspect-ratio:1.6;margin:0 0 14px;box-sizing:border-box}
+.case-page .aspect-inputs [data-preview-src*="home-page"]{background:#fafbfd}
+.case-page .case-story .aspect-inputs strong{display:block;font-weight:600;font-size:16px;line-height:1.5;color:#171717}
+.case-page .case-story .aspect-inputs p,.case-page .case-story .aspect-flow p{margin:2px 0 0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
+
+/* Workflow: a panel of inputs leads to two stage panels. The stages stack on smaller screens. */
+.case-page .aspect-design-group .aspect-design-block:has(>.aspect-inputs){padding:28px 24px;border:1px solid #d4d9e1;border-radius:16px}
+.case-page .aspect-design-group .aspect-design-block+.aspect-design-block:has(>.aspect-flow){margin-top:0}
+.case-page .case-story .aspect-design-block:has(>.aspect-inputs)>h3,.case-page .case-story .flow-stage h3{margin:0;font:600 20px/1.3 var(--body-font);letter-spacing:-.3px;color:#171717;text-align:center}
+.case-page .case-story .aspect-design-block:has(>.aspect-inputs)>h3{margin-bottom:20px}
+.aspect-flow{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);align-items:center;text-align:center}
+.flow-stage{align-self:stretch;box-sizing:border-box;padding:28px 20px;border:1px solid #d4d9e1;border-radius:16px}
+.case-page .case-story .flow-stage p{margin:0}
+.case-page .case-story .flow-stage .flow-pair{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0 8px;font-size:18px;font-weight:500;color:#171717}
+.flow-pair svg,.flow-arrow svg{display:block;flex:none;fill:none;stroke:var(--case-accent,#1b21b6);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flow-arrow{display:flex;align-items:center;justify-content:center}
+.flow-arrow svg{stroke:#8b91a3}
+.flow-down{width:calc((100% - 60px)/2)}
+.flow-down .flow-arrow{height:60px}
+.flow-down svg{transform:rotate(90deg)}
+@media(max-width:700px){.flow-down{width:100%}.aspect-flow{grid-template-columns:minmax(0,1fr)}.aspect-flow>.flow-arrow{height:60px}.aspect-flow>.flow-arrow svg{transform:rotate(90deg)}.case-page .aspect-design-group .aspect-design-block:has(>.aspect-inputs){padding:24px 16px}}
+@media(max-width:1200px){.case-page .case-story .aspect-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.case-page .case-story .aspect-inputs{gap:24px 14px}}
+
+/* Aspect: the hero picture runs edge to edge at its own shape, with the laptop screens inside the first view. */
+.case-page .case-banner.case-banner-image{width:100%;height:auto;aspect-ratio:2000/1080;margin:0;padding:0;clip-path:none;border-radius:0;background:#1b1b1b}
 .case-page .case-banner.case-banner-image .case-banner-art{background:#1b1b1b}
+/* Very wide, short windows trim the empty space first so the screens still fit. */
+@media(min-aspect-ratio:21/10){.case-page .case-banner.case-banner-image{aspect-ratio:auto;height:min(54vw,calc(100vh - var(--site-header-height)));height:min(54vw,calc(100svh - var(--site-header-height)))}.case-page .case-banner-image .aspect-hero-image{object-position:50% 13%}}
+@media(min-width:1001px){.case-page .case-banner-image+.case-opening{padding-top:64px}}
+
+/* Testing & Refining: each question sits in a speech bubble above its answer and images. */
+.aspect-preview-full{margin-inline:auto}
+.case-page .aspect-design-group .question-block+.question-block{margin-top:64px}
+.case-page .case-story .question-block h3{width:fit-content;position:relative;isolation:isolate;margin:0 0 18px 7px;padding:11px 22px;border-radius:22px;background:var(--case-tint);font:600 16px/1.4 var(--body-font);letter-spacing:0;color:var(--case-accent-deep)}
+.case-page .case-story .question-block h3::after{content:'';position:absolute;left:-7px;bottom:0;width:26px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 22'%3E%3Cpath fill='%23e3f1fb' d='M7 0C7 9 5 16 0 20.5C5 22 11 21 15.5 17.5C18 20 22 22 26 22L26 0Z'/%3E%3C/svg%3E") no-repeat;z-index:-1}
+.case-page .aspect-design-group :not(.question-block)+.question-block{padding-top:12px}
+.case-page .case-story .question-block h4{margin:0 0 6px;font:600 18px/1.35 var(--body-font);letter-spacing:-.2px;color:#171717}
+.case-page .case-story .question-block p{margin:0;font-size:16px;line-height:1.6;color:#5f6068;text-wrap:pretty}
+.case-page .case-story .question-block .question-lead{max-width:none;text-wrap:wrap;margin-bottom:28px;font-size:16px;line-height:1.85;color:#000}
+.question-changes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.question-frames figure{margin:0;min-width:0}
+@media (min-width:821px){.question-frames.is-three{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}.question-frames.is-four{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:24px}}
+.question-frames .aspect-input-image-link{display:block;box-sizing:border-box;width:100%;padding:0;border:1px solid #d4d9e1;border-radius:12px;overflow:hidden}
+.question-frames img{display:block;width:100%;height:auto}
+.case-page .case-story .question-frames figcaption{margin-top:10px;font:400 16px/1.5 var(--body-font);color:#5f6068}
+.question-toggle{display:flex;flex-wrap:wrap;min-width:0;margin:0;padding:0;border:0}
+.question-toggle-legend,.question-toggle>input{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.question-toggle>label{padding:4px;background:#eceef2;cursor:pointer}
+.question-toggle>label:first-of-type{padding-right:0;border-radius:22px 0 0 22px}
+.question-toggle>label:last-of-type{padding-left:0;border-radius:0 22px 22px 0}
+.question-toggle>label span{display:block;min-width:92px;border-radius:18px;color:#4f5560;font:400 16px/36px var(--body-font);text-align:center;transition:background-color .2s ease,color .2s ease}
+.question-toggle>label:hover span{color:#171717}
+.question-toggle>input:checked+label span{background:#fff;color:#171717;box-shadow:0 1px 3px rgba(20,25,35,.14)}
+.question-toggle>input:focus-visible+label span{outline:2px solid var(--case-accent);outline-offset:1px}
+.question-views{flex:0 0 100%;display:grid;margin-top:16px}
+.question-view{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.question-toggle>input:nth-of-type(1):checked~.question-views>:nth-child(1),.question-toggle>input:nth-of-type(2):checked~.question-views>:nth-child(2){opacity:1;visibility:visible;transition:opacity .25s ease}
+@media(prefers-reduced-motion:reduce){.question-toggle .question-view{transition:none!important}}
+.question-notes{display:grid;gap:20px;margin-top:20px}
+.question-view .aspect-input-image-link,.question-slot{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:100%;height:auto;aspect-ratio:8/5;padding:16px;border:1px solid #d4d9e1;border-radius:12px;background:#f5f6f9}
+.question-view .aspect-input-image-link img{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain}
+.question-slot{flex-direction:column;gap:4px;border-color:#d0d6df;background:#e9ecf1;color:#596372;font:400 16px/1.5 var(--body-font);text-align:center}
+.question-slot small{font-size:14px}
+@media(max-width:700px){.case-page .aspect-design-group .question-block+.question-block{margin-top:52px}.case-page .case-story .question-block .question-lead{margin-bottom:24px}.question-changes{grid-template-columns:minmax(0,1fr);gap:28px}.question-view .aspect-input-image-link{padding:8px}}
+
+/* Learnings: a narrower heading column so all three headings wrap to two lines. */
+@media(min-width:1101px){.case-page .case-story .case-learnings h3{max-width:240px;text-wrap:balance}}
+@media(max-width:700px){.case-page .question-changes.is-four{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 16px}}
+
+/* Design Decisions: one rule per row, with real dashboard parts in a column of equal width */
+.case-page .aspect-design-group .aspect-design-block:has(>.design-rules){margin-top:40px}
+.design-rule{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 249px;gap:40px;align-items:center;padding:32px 0;border-top:1px solid #d4d9e1}
+.design-rule:last-child{padding-bottom:0}
+.case-page .case-story .design-rule h3{margin:0;font:600 18px/1.4 var(--body-font,Arial);letter-spacing:0;color:#000;text-wrap:balance}
+@media(min-width:1101px){.case-page .case-story .design-rule h3{max-width:190px}}
+.case-page .case-story .design-rule p{margin:0;max-width:none;font-size:16px;color:#000}
+.design-rule-parts{display:block;width:249px;height:auto}
+.design-rule .design-rule-screen{box-sizing:border-box;width:249px;height:auto;aspect-ratio:780/490;border:1px solid #d4d9e1;border-radius:12px}
+.design-rule .design-rule-screen img{width:142.6%;max-width:none;height:auto}
+@media(max-width:1100px){.design-rule{grid-template-columns:minmax(0,1fr) 249px;gap:8px 40px}.design-rule h3{grid-column:1;align-self:end}.design-rule p{grid-column:1;align-self:start}.design-rule>:last-child{grid-column:2;grid-row:1/3}}
+@media(max-width:700px){.design-rule{grid-template-columns:minmax(0,1fr);gap:8px;padding:28px 0}.design-rule>:last-child{grid-column:1;grid-row:auto;margin-top:12px}.design-rule .design-rule-screen{width:100%}}
+
+/* Product: one tab per dashboard page, scrollable inside its frame. */
+.product-tabs{display:flex;flex-wrap:wrap;gap:10px}
+.product-tabs button{min-height:44px;padding:9px 20px;border:1px solid #cfd5de;border-radius:99px;background:#fff;font:400 16px/1.4 var(--body-font);color:#3f444d;cursor:pointer}
+.product-tabs button[aria-selected=true]{background:var(--case-tint);border-color:var(--case-tint);color:var(--case-accent-deep);font-weight:600}
+.product-tabs button::after{content:none}
+@media(hover:hover){.product-tabs button[aria-selected=false]:hover{border-color:var(--case-accent-deep);color:var(--case-accent-deep)}}
+.case-page .case-story .product-note{margin:16px 0 14px;max-width:none;font:400 16px/1.5 var(--body-font);color:#5b616b}
+.product-frame{position:relative;display:flex;aspect-ratio:1440/772;overflow:hidden;border:1px solid #d4d9e1;border-radius:14px;background:#fff}
+.product-menu{flex:0 0 17.222%;width:17.222%;height:100%;object-fit:cover;object-position:top}
+.product-scroll{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b3bac5 transparent}
+/* The screens are pictures, so scrolling is the only thing that responds. */
+.product-frame{cursor:default;user-select:none;-webkit-user-select:none}
+.product-frame img{pointer-events:none;-webkit-user-drag:none;-webkit-touch-callout:none}
+.product-scroll img{display:block;width:100%;height:auto}
+/* On the real upload page this card stays in view while the form scrolls. Phones use the stacked layout. */
+.product-page{position:relative}
+.product-sticky{position:absolute;inset:6.648% auto 3.356% 68.121%;width:28.523%}
+.product-sticky img{position:sticky;top:clamp(8px,1.4vw,24px)}
+.product-frame:has(.product-scroll:focus-visible){outline:3px solid var(--case-accent-deep);outline-offset:3px}
+.product-scroll:focus-visible{outline:none}
+@media(max-width:700px){.product-tabs{gap:6px}.product-tabs button{padding-inline:12px;font-size:15px}.product-menu,.product-sticky{display:none}.product-frame{aspect-ratio:auto;height:min(480px,62dvh)}}
+@media(max-width:374px){.product-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}}
+
+/* A named project: the client in small blue type above the title, and the skill pills on their own row below. */
+.case-page .case-title-named{flex-direction:column;align-items:flex-start;gap:24px}
+.case-page .case-title-named .case-client{margin:0 0 6px;font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)}
+@media(max-width:700px){.case-page .case-title-named{gap:18px}.case-page .case-title-named .case-client{font-size:16px}}
+
+/* Millburn Library: the off-white from the symbol presentation sits behind the artwork. */
+.case-library.case-page .case-banner.case-banner-image,.case-library.case-page .case-banner.case-banner-image .case-banner-art{background:var(--case-tint)}
+.library-thumbnail{position:relative;overflow:hidden;background:#f7f6f2}
+.project-preview .library-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* The final symbols sit straight on the page, so their cut-out areas show the white behind them. */
+.case-page .symbol-group{margin-top:56px}
+.case-page .case-headline+.symbol-group{margin-top:40px}
+.case-page .symbol-group h3{margin:0 0 20px}
+.case-page .case-story .symbol-group h3{font:600 18px/1.4 var(--body-font);letter-spacing:0;color:#000}
+.case-page .symbol-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:0;padding:0;list-style:none}
+.case-page .symbol-grid li{margin:0;padding:0}
+.case-page .symbol-grid img{display:block;width:100%;height:auto}
+@media(max-width:700px){.case-page .symbol-group{margin-top:40px}.case-page .symbol-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+
+/* Sign mockups: one large, two side by side. */
+.case-page .symbol-signs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.case-page .symbol-signs>:is(h3,p,figure:first-of-type){grid-column:1/-1}
+.case-page .symbol-signs h3{margin-bottom:-12px}
+.case-page .symbol-group>p{margin:0;font-size:16px;line-height:1.85;color:#000}
+.case-page .symbol-signs figure{margin:0}
+.case-page .symbol-signs img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:8px}
+@media(max-width:700px){.case-page .symbol-signs{grid-template-columns:minmax(0,1fr);gap:24px}.case-page .symbol-signs h3{margin-bottom:-14px}}
+
+/* The inverted set: all 20 symbols together on black. */
+.case-page .symbol-inverted{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:32px;padding:32px;border-radius:8px;background:#000}
+.case-page .symbol-inverted img{display:block;width:100%;height:auto}
+@media(max-width:700px){.case-page .symbol-inverted{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px;padding:16px}}
+.case-library.case-page .case-story>section>p{max-width:none}
+.case-page .symbol-group:not(.symbol-signs) h3:has(+p){margin-bottom:12px}
+
+
+.case-before-after li strong{display:block;margin-bottom:4px;font-weight:600;color:#000}
+
+/* The closing line of a background sits in the light blue used by the menu. */
+.case-page .case-story .case-background-block .case-takeaway{margin-top:32px;padding:20px 24px;border-radius:8px;background:var(--case-tint)}
+@media(max-width:700px){.case-page .case-story .case-background-block .case-takeaway{margin-top:24px;padding:16px 18px}}
+
+/* Web Snipes Portal: the panel matches the mockup's gray background. */
+.case-snipes.case-page .case-banner.case-banner-image,.case-snipes.case-page .case-banner.case-banner-image .case-banner-art,.snipes-thumbnail{background:#e2e0df}
+.snipes-thumbnail{position:relative;overflow:hidden}
+.project-preview .snipes-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
+.case-snipes.case-page .case-banner-image .aspect-hero-image{object-position:50% 50%}
+
+/* Research: a timeline, with a dot for each step and a line joining them. */
+.case-page .case-story .research-timeline{margin:40px 0 0;padding:0;list-style:none}
+.case-page .case-story .research-timeline>li{position:relative;margin:0;padding:0 0 52px 56px}
+.case-page .case-story .research-timeline>li:last-child{padding-bottom:0}
+.research-timeline>li::before{content:'';position:absolute;left:9px;top:13px;bottom:-13px;width:2px;background:#cfe3f1}
+.research-timeline>li:last-child::before{display:none}
+.research-timeline>li::after{content:'';position:absolute;left:2px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--case-accent)}
+.case-page .case-story .research-timeline h3{margin:0 0 10px;font:600 18px/1.4 var(--body-font);letter-spacing:0;color:#000}
+.case-page .case-story .research-timeline p{max-width:none;margin:0;font-family:var(--body-font);font-size:var(--body-text-size);line-height:1.75;color:#000}
+.research-images{display:grid;grid-template-columns:repeat(var(--columns,3),minmax(0,1fr));gap:24px}
+.research-images{margin-top:24px}
+.research-images figure{margin:0;min-width:0}
+.case-page .research-images img{display:block;width:100%;height:auto}
+.case-page .research-examples img{box-sizing:border-box;border:1px solid #d4d9e1;border-radius:8px}
+.case-page .case-story .research-examples figcaption{margin-top:10px;font:400 16px/1.5 var(--body-font);color:#5f6068;text-align:center}
+/* Library design decisions: Aspect's rows, outside its design block. */
+.case-library.case-page .design-rules{margin-top:40px}
+.case-library.case-page .case-story .design-rule p{line-height:1.85}
+/* The symbol table: three columns under light blue headings, stacked on phones. */
+.research-lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:28px;border:1px solid #d4d9e1;border-radius:12px;overflow:hidden}
+.research-lists>div{display:grid;grid-template-rows:subgrid;grid-row:span 2;row-gap:0}
+.research-lists>div+div{border-left:1px solid #d4d9e1}
+.research-lists header{padding:20px 24px;background:#e3f1fb}
+.case-page .case-story .research-lists h4{margin:0 0 4px;font:600 16px/1.5 var(--body-font);letter-spacing:0;color:#000}
+.case-page .case-story .research-timeline .research-lists p{line-height:1.5}
+.case-page .case-story .research-lists ul{margin:0;padding:16px 24px 20px;list-style:none}
+.case-page .case-story .research-lists li{margin:0;padding:5px 0;font:400 16px/1.5 var(--body-font);color:#5f6068}
+.case-page .case-story .research-timeline .research-credit{margin:-3px 0 -16px;font-size:14px;line-height:1.5;color:#5f6068}
+.research-credit a{display:inline-block;padding:11px 0;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.research-credit a:hover{color:var(--case-accent)}
+@media(max-width:700px){.case-page .case-story .research-timeline>li{padding:0 0 40px 36px}.research-images{grid-template-columns:repeat(var(--phone-columns,1),minmax(0,1fr))}.research-lists{grid-template-columns:minmax(0,1fr)}.research-images{gap:16px}.research-lists>div{display:block}.research-lists>div+div{border-left:0;border-top:1px solid #d4d9e1}}

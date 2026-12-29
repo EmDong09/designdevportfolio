@@ -11,8 +11,12 @@ window.projectThumbnails = {
  campus: '<div class="aspect-thumbnail"><img src="/assets/aspect-case-thumbnail.jpg" alt="The Aspect dashboard on a laptop, between its Skills and Upload pages. Backed by Y Combinator." width="2000" height="1333" fetchpriority="high"></div>'
 };
 
+window.projectThumbnails.library = '<div class="library-thumbnail"><img src="/assets/library-thumbnail.webp" alt="Twelve library symbols on white and black cards, arranged in three rows of four." width="1600" height="1067" loading="lazy" decoding="async"></div>';
+
 window.projectThumbnails.ritual = '<div class="fidget-thumbnail"><img src="/assets/fidget-ui.jpg" alt="Four mobile screens showing a companion device app, temperature controls, microcurrent settings, and device settings." loading="lazy" decoding="async"></div>';
 
 window.projectThumbnails.loop = '<div class="shai-thumbnail"><img src="/assets/shai-skin-thumbnail.jpg" alt="Shai Skin butterfly-inspired skincare packaging, bottles and brand imagery arranged on a textured moodboard." loading="lazy" decoding="async"></div>';
 
 window.projectThumbnails.shelf = '<div class="ripe-thumbnail"><img src="/assets/ripe-archive-poster-thumbnail.jpg" alt="Ripe Archive poster gallery featuring colorful sparkling juice packaging and fruit-inspired advertisements." loading="lazy" decoding="async"></div>';
+
+window.projectThumbnails.snipes = '<div class="snipes-thumbnail"><img src="/assets/web-snipes-thumbnail.webp" alt="The Web Snipes home page on a laptop and a phone, showing the top sniper, the runners-up, and the day’s photos, with The Michigan Daily logo above." width="2000" height="1333" loading="lazy" decoding="async"></div>';

@@ -1,16 +1,17 @@
 const content = window.portfolioContent;
 const art = window.projectArt;
 const projects=document.querySelector('#projects');
-content.projects.forEach((p,i)=>{
+content.projects.filter(p=>!p.hidden).forEach((p,i)=>{
  const card=document.createElement('article');
  card.className=`project project-${p.id}`;
  card.dataset.category=p.category;
  const artwork=window.projectThumbnails?.[p.id] || art[p.id];
+ const name=p.caseStudy.name || p.title;
  const preview=p.comingSoon
-  ? `<div class="project-preview" data-cursor-label="Coming Soon" aria-label="${p.title} — coming soon">${artwork}</div>`
-  : `<a class="project-preview" href="/work/${p.caseStudy.slug}/" aria-label="Explore ${p.title}, sample case study">${artwork}</a>`;
- const title=p.comingSoon ? `${p.title}<span class="visually-hidden"> — Coming Soon</span>` : `<a href="/work/${p.caseStudy.slug}/">${p.title}</a>`;
- card.innerHTML=`${preview}<div class="project-meta"><div><p class="project-number">0${i+1} / SAMPLE PROJECT</p><h3>${title}</h3></div>${document.body.classList.contains('home-page') ? `<ul class="project-tags" aria-label="Project disciplines">${p.tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>` : `<span class="project-tags">${p.tags.join(' / ')}</span>`}</div><p class="project-description">${p.description}</p>`;
+  ? `<div class="project-preview" data-cursor-label="Coming Soon" aria-label="${name} — coming soon">${artwork}</div>`
+  : `<a class="project-preview" href="/work/${p.caseStudy.slug}/" aria-label="Explore ${name}, sample case study">${artwork}</a>`;
+ const title=p.comingSoon ? `${name}<span class="visually-hidden"> — Coming Soon</span>` : `<a href="/work/${p.caseStudy.slug}/">${name}</a>`;
+ card.innerHTML=`${preview}<div class="project-meta"><div><p class="project-number">0${i+1} / SAMPLE PROJECT</p><h3>${title}</h3></div>${!p.tags.length ? '' : document.body.classList.contains('home-page') ? `<ul class="project-tags" aria-label="Project disciplines">${p.tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>` : `<span class="project-tags">${p.tags.join(' / ')}</span>`}</div><p class="project-description">${p.description}</p>`;
  projects.append(card);
 });
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});document.querySelectorAll('.project').forEach(card=>card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter);updateProjectCount();}));
@@ -23,19 +24,18 @@ let composition=0;document.querySelector('#sculpture')?.addEventListener('click'
 function updateProjectCount(){const status=document.querySelector('#project-count');if(status){const count=document.querySelectorAll('.project:not([hidden])').length;status.textContent=`${String(count).padStart(2,'0')} ${count===1?'concept':'concepts'} shown`;}}
 updateProjectCount();
 
-// A decorative cursor label keeps the whole thumbnail available as the link.
+// A decorative cursor label marks the projects that do not open yet.
 {
  const finePointer=window.matchMedia('(hover:hover) and (pointer:fine)');
  const viewPill=document.createElement('span');
  viewPill.className='project-cursor-pill';
- viewPill.textContent='View';
  viewPill.setAttribute('aria-hidden','true');
  document.body.append(viewPill);
  const hide=()=>viewPill.classList.remove('is-visible');
- document.querySelectorAll('.project-preview').forEach(link=>{
+ document.querySelectorAll('.project-preview[data-cursor-label]').forEach(link=>{
   const follow=event=>{
    if(!finePointer.matches || event.pointerType==='touch')return;
-   viewPill.textContent=link.dataset.cursorLabel || 'View';
+   viewPill.textContent=link.dataset.cursorLabel;
    viewPill.style.left=`${Math.max(40,Math.min(window.innerWidth-40,event.clientX))}px`;
    viewPill.style.top=`${Math.max(24,Math.min(window.innerHeight-24,event.clientY))}px`;
    viewPill.classList.add('is-visible');
