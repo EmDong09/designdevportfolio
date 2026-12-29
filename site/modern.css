@@ -711,8 +711,9 @@ html,body{overflow-x:clip}
 
 /* Case study section headers: a small colored section name above a bold headline. */
 /* Each case study takes its accent from its own project: accent for labels, deep for text on the tint. */
-body:is(.case-campus,.case-snipes){--case-accent:#1c6ea8;--case-accent-deep:#14598c;--case-tint:#e3f1fb} /* the text blue of the dashboard's "Single" tag */
+body.case-campus{--case-accent:#1c6ea8;--case-accent-deep:#14598c;--case-tint:#e3f1fb} /* the text blue of the dashboard's "Single" tag */
 body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#e3f1fb} /* the wheelchair symbol's blue */
+body.case-snipes{--case-accent:#374567;--case-accent-deep:#374567;--case-tint:#c8cedc} /* the portal's leaderboard navy and pale blue-gray */
 /* Center the section menu text on its capital letters, whichever font loads. */
 .case-page .case-contents>a{display:flex;align-items:center}
 .case-page .case-contents>a:not(.case-back){min-height:44px}
@@ -725,6 +726,7 @@ body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#
 @supports (content:"a" / ""){.case-page .case-contents>a>span[data-label]::after{content:attr(data-label) / ""}}
 /* The section menu's selected pill copies the same tag. */
 .case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a:not(.case-back):hover{background:#f1f8fd}
+.case-page.case-snipes .case-contents>a:not(.case-back):not([aria-current]):hover{background:#eef0f4}
 .case-page:is(.case-campus,.case-library,.case-snipes) .case-contents>a[aria-current="location"]:not(.case-back){background:var(--case-tint);color:var(--case-accent)}
 .case-page .case-story>section>p.case-section-name:not(.case-caption):not(.eyebrow){font:400 18px/1.4 var(--body-font);color:var(--case-accent,#1b21b6)!important;margin:0 0 6px}
 .case-page .case-story>section>h2.case-headline{font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.8px;max-width:none;margin:0 0 28px;text-wrap:balance}

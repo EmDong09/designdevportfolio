@@ -7,7 +7,7 @@ window.portfolioContent = {
     { id: 'campus', title: 'Aspect', category: 'digital', description: 'Internal dashboard for testing and refining the motion skills behind a lightweight agent harness for Adobe After Effects editing.', tags: ['Information Architecture', 'UI/UX Design', 'Interaction Design'], overview: 'An illustrative starting point for a campus resource finder. Explore a sample resource category below. Real research, project process, and case study content have yet to be added.', sample: true },
     { id: 'ritual', comingSoon: true, title: 'Fidget Companion', category: 'digital', description: 'A customizable fidget device and companion app that lets people personalize their sensory support for everyday stress and anxiety.', tags: ['User Research', 'UI/UX Design', 'Product Design'], overview: 'A sample interface exploring a quieter moment in the day. Try the mood selector below to see the concept respond. Responses are temporary and are not collected or saved.', sample: true },
     { id: 'library', title: 'Millburn Library', category: 'visual', description: 'A cohesive visual symbol system that aims to make navigating a library and understanding its cultural expectations easier.', tags: ['Iconography', 'Wayfinding'] },
-    { id: 'snipes', comingSoon: true, title: 'The Michigan Daily', category: 'digital', description: 'To be added.', tags: [] },
+    { id: 'snipes', comingSoon: true, title: 'The Michigan Daily', category: 'digital', description: 'A shared portal where members of The Michigan Daily’s Web Team submit photos of one another, follow team standings, and revisit past snipes.', tags: ['UI/UX Design'] },
     { id: 'loop', hidden: true, comingSoon: true, title: 'Shai Skin', category: 'digital', description: 'A conceptual skincare brand with a butterfly-inspired identity, packaging and signage built around the idea of transformation.', tags: ['Brand Identity Design', 'Packaging Design', 'Signage Design'], overview: 'A conceptual skincare brand built around the idea of transformation.', sample: true },
     { id: 'shelf', hidden: true, comingSoon: true, title: 'Ripe Archive', category: 'digital', description: 'A playful sparkling juice brand inspired by seasonal fruit, designed across identity, packaging and advertising.', tags: ['Packaging Design', 'Visual Identity', 'Advertisement Design'], overview: 'A playful sparkling juice brand inspired by seasonal fruit.', sample: true },
   ]
@@ -106,7 +106,7 @@ const sampleCaseStudies = {
   reflection: 'Future work could replace these placeholders with actual exploration, feedback, and reflections. No testing results, client outcomes, or product impact are claimed.'
  },
  campus: {
-  details: {projectType: 'Internal benchmarking dashboard', role: 'Designer', team: '2 Project Managers, 3 Software Analysts, 1 Designer', tools: ['Figma','Claude','Claude Code'], timeline: '2 months'},
+  details: {projectType: 'Internal benchmarking dashboard', role: 'Designer', team: '2 Project Managers, 3 Software Analysts, 1 Designer', tools: ['Figma','Claude','Claude Code'], timeline: 'Nov–Dec 2026'},
   slug: 'campus-compass', headline: 'Aspect', name: 'Skills Benchmarking Dashboard',
   intro: 'Aspect, an AI-powered media platform, contracted our team to build a lightweight AI agent harness that aims to make Adobe After Effects easier for people new to motion design. To support this work, I designed an internal benchmarking dashboard that gives my team one shared place to test, store, grade, and compare the harness’s motion design skills, allowing us to determine which skills are improving and why.',
   question: 'How might a campus resource finder make the first step feel easier?',
@@ -143,9 +143,9 @@ const sampleCaseStudies = {
  },
  library: {
   // Leave a detail as null until it is confirmed; the page then says "To be added".
-  details: {role: 'Designer', team: 'Solo', tools: ['Adobe Illustrator'], timeline: '3 months'},
+  details: {role: 'Designer', team: 'Solo', tools: ['Adobe Illustrator'], timeline: 'Sep–Nov 2026'},
   slug: 'library-symbols', name: 'Library Symbol System',
-  intro: 'I designed a cohesive visual symbol system for Millburn Library. The collection includes 20 symbols that identify the library’s spaces and resources, guide visitors through the building, and communicate behavioral expectations.',
+  intro: 'For ARTDES 211, I designed a cohesive visual symbol system for Millburn Library. The collection includes 20 symbols that identify the library’s spaces and resources, guide visitors through the building, and communicate behavioral expectations.',
   headlines: {background: 'Why design a symbol system?', research: 'Understanding the space', 'design-iterations': 'From sketches to symbols', 'design-rationale': 'A shared visual language', product: 'The complete collection', learnings: 'Looking back and ahead'},
   background: {
    text: 'Even as a student who visited Millburn Library frequently, I was once told that I could not talk in an area that I did not know was a quiet zone. There were no signs indicating this, and very few throughout the library that communicated behavioral expectations. While the library’s local nature and smaller size may make signs seem less necessary, the experience led me to question what newer students and visitors, unfamiliar with both the physical space and its culture, would have difficulty locating or understanding.',
@@ -236,9 +236,9 @@ const sampleCaseStudies = {
   outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Final Symbols'], ['learnings', 'Reflection']]
  },
  snipes: {
-  details: {role: null, team: null, tools: [], timeline: null},
+  details: {role: 'Designer', team: '2 Designers', tools: ['Figma', 'Claude'], timeline: 'Oct–Dec 2026'},
   slug: 'web-snipes-portal', name: 'Web Snipes Portal',
-  intro: 'To be added.',
+  intro: 'I collaborated with another designer to create a portal for Web Snipes, a game in which members of The Michigan Daily’s Web Team photograph, or “snipe,” one another to earn points for their teams. The portal brings the game into one place, where members can submit snipes, follow the leaderboard, and look back through a shared gallery.',
   outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Product'], ['learnings', 'Reflection']]
  },
  ritual: {
