@@ -873,7 +873,7 @@ body.case-library{--case-accent:#2868b2;--case-accent-deep:#2868b2;--case-tint:#
 @media(max-width:700px){.case-page .case-title-named{gap:18px}.case-page .case-title-named .case-client{font-size:16px}}
 
 /* Millburn Library: the off-white from the symbol presentation sits behind the artwork. */
-.case-library.case-page .case-banner.case-banner-image,.case-library.case-page .case-banner.case-banner-image .case-banner-art{background:#f7f6f2}
+.case-library.case-page .case-banner.case-banner-image,.case-library.case-page .case-banner.case-banner-image .case-banner-art{background:var(--case-tint)}
 .library-thumbnail{position:relative;overflow:hidden;background:#f7f6f2}
 .project-preview .library-thumbnail img{display:block;width:100%;height:100%;object-fit:cover}
 
