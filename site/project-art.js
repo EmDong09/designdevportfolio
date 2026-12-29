@@ -19,4 +19,4 @@ window.projectThumbnails.loop = '<div class="shai-thumbnail"><img src="/assets/s
 
 window.projectThumbnails.shelf = '<div class="ripe-thumbnail"><img src="/assets/ripe-archive-poster-thumbnail.jpg" alt="Ripe Archive poster gallery featuring colorful sparkling juice packaging and fruit-inspired advertisements." loading="lazy" decoding="async"></div>';
 
-window.projectThumbnails.snipes = '<div class="snipes-thumbnail"><img src="/assets/web-snipes-thumbnail.webp" alt="The Web Snipes home page on a laptop and a phone, showing the top sniper, the runners-up, and the day’s photos." width="2000" height="1333" loading="lazy" decoding="async"></div>';
+window.projectThumbnails.snipes = '<div class="snipes-thumbnail"><img src="/assets/web-snipes-thumbnail.webp" alt="The Web Snipes home page on a laptop and a phone, showing the top sniper, the runners-up, and the day’s photos, with The Michigan Daily logo above." width="2000" height="1333" loading="lazy" decoding="async"></div>';
