@@ -236,9 +236,18 @@ const sampleCaseStudies = {
   outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Final Symbols'], ['learnings', 'Reflection']]
  },
  snipes: {
-  details: {role: 'Designer', team: '2 Designers', tools: ['Figma', 'Claude'], timeline: 'Oct–Dec 2026'},
+  details: {role: 'Designer', team: '2 Designers', tools: ['Figma', 'Claude', 'Claude Design'], timeline: 'Oct–Dec 2026'},
   slug: 'web-snipes-portal', name: 'Web Snipes Portal',
   intro: 'I collaborated with another designer to create a portal for Web Snipes, a game in which members of The Michigan Daily’s Web Team photograph, or “snipe,” one another to earn points for their teams. The portal brings the game into one place, where members can submit snipes, follow the leaderboard, and look back through a shared gallery.',
+  headlines: {background: 'Why design a portal?'},
+  background: {
+   text: 'When we began this project, Web Snipes took place in a Slack channel. Members posted their photographs, and an automated tool replied with the number of times each person had sniped or been sniped. While the channel made it easy to share a photograph, every snipe and score became part of one continuous conversation, which made it difficult to revisit past semesters, compare results, and manage the game.',
+   columns: [
+    ['Problem', [['Finding information', 'Members have no organized way to browse past semesters and leaderboard status.'], ['Managing the game', 'Administrators rely on different platforms to organize teams, points, seasons, and rules.']]],
+    ['Objective', [['Organizing the archive', 'Allow members to filter snipes, view their own in a single place, and keep up with other members’ activity.'], ['Simplifying administration', 'Allow administrators to manage every part of the game in one place.']]]
+   ],
+   takeaway: {lead: 'The goal', text: 'turn a message channel into a shared experience that is easy to follow, enjoy, and manage.'}
+  },
   outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Product'], ['learnings', 'Reflection']]
  },
  ritual: {
