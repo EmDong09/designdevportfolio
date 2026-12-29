@@ -11,7 +11,7 @@ content.projects.filter(p=>!p.hidden).forEach((p,i)=>{
   ? `<div class="project-preview" data-cursor-label="Coming Soon" aria-label="${name} — coming soon">${artwork}</div>`
   : `<a class="project-preview" href="/work/${p.caseStudy.slug}/" aria-label="Explore ${name}, sample case study">${artwork}</a>`;
  const title=p.comingSoon ? `${name}<span class="visually-hidden"> — Coming Soon</span>` : `<a href="/work/${p.caseStudy.slug}/">${name}</a>`;
- card.innerHTML=`${preview}<div class="project-meta"><div><p class="project-number">0${i+1} / SAMPLE PROJECT</p><h3>${title}</h3></div>${document.body.classList.contains('home-page') ? `<ul class="project-tags" aria-label="Project disciplines">${p.tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>` : `<span class="project-tags">${p.tags.join(' / ')}</span>`}</div><p class="project-description">${p.description}</p>`;
+ card.innerHTML=`${preview}<div class="project-meta"><div><p class="project-number">0${i+1} / SAMPLE PROJECT</p><h3>${title}</h3></div>${!p.tags.length ? '' : document.body.classList.contains('home-page') ? `<ul class="project-tags" aria-label="Project disciplines">${p.tags.map(tag=>`<li>${tag}</li>`).join('')}</ul>` : `<span class="project-tags">${p.tags.join(' / ')}</span>`}</div><p class="project-description">${p.description}</p>`;
  projects.append(card);
 });
 document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});document.querySelectorAll('.project').forEach(card=>card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter);updateProjectCount();}));

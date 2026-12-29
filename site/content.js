@@ -5,8 +5,9 @@ window.portfolioContent = {
   // hidden: true keeps a project in the code but takes its card and page off the website.
   projects: [
     { id: 'campus', title: 'Aspect', category: 'digital', description: 'Internal dashboard for testing and refining the motion skills behind a lightweight agent harness for Adobe After Effects editing.', tags: ['Information Architecture', 'UI/UX Design', 'Interaction Design'], overview: 'An illustrative starting point for a campus resource finder. Explore a sample resource category below. Real research, project process, and case study content have yet to be added.', sample: true },
-    { id: 'library', hidden: true, title: 'Millburn Library', category: 'visual', description: 'A cohesive visual symbol system that aims to make navigating a library and understanding its cultural expectations easier.', tags: ['Iconography', 'Wayfinding'] },
     { id: 'ritual', comingSoon: true, title: 'Fidget Companion', category: 'digital', description: 'A customizable fidget device and companion app that lets people personalize their sensory support for everyday stress and anxiety.', tags: ['User Research', 'UI/UX Design', 'Product Design'], overview: 'A sample interface exploring a quieter moment in the day. Try the mood selector below to see the concept respond. Responses are temporary and are not collected or saved.', sample: true },
+    { id: 'library', title: 'Millburn Library', category: 'visual', description: 'A cohesive visual symbol system that aims to make navigating a library and understanding its cultural expectations easier.', tags: ['Iconography', 'Wayfinding'] },
+    { id: 'snipes', comingSoon: true, title: 'The Michigan Daily', category: 'digital', description: 'To be added.', tags: [] },
     { id: 'loop', hidden: true, comingSoon: true, title: 'Shai Skin', category: 'digital', description: 'A conceptual skincare brand with a butterfly-inspired identity, packaging and signage built around the idea of transformation.', tags: ['Brand Identity Design', 'Packaging Design', 'Signage Design'], overview: 'A conceptual skincare brand built around the idea of transformation.', sample: true },
     { id: 'shelf', hidden: true, comingSoon: true, title: 'Ripe Archive', category: 'digital', description: 'A playful sparkling juice brand inspired by seasonal fruit, designed across identity, packaging and advertising.', tags: ['Packaging Design', 'Visual Identity', 'Advertisement Design'], overview: 'A playful sparkling juice brand inspired by seasonal fruit.', sample: true },
   ]
@@ -145,7 +146,7 @@ const sampleCaseStudies = {
   details: {role: 'Designer', team: 'Solo', tools: ['Adobe Illustrator'], timeline: '3 months'},
   slug: 'library-symbols', name: 'Library Symbol System',
   intro: 'I designed a cohesive visual symbol system for Millburn Library. The collection includes 20 symbols that identify the library’s spaces and resources, guide visitors through the building, and communicate behavioral expectations.',
-  headlines: {background: 'Why design a symbol system?'},
+  headlines: {background: 'Why design a symbol system?', research: 'Understanding the space', 'design-iterations': 'From sketches to symbols', 'design-rationale': 'A shared visual language', product: 'The complete collection', learnings: 'Looking back and ahead'},
   background: {
    text: 'Even as a student who visited Millburn Library frequently, I was once told that I could not talk in an area that I did not know was a quiet zone. There were no signs indicating this, and very few throughout the library that communicated behavioral expectations. While the library’s local nature and smaller size may make signs seem less necessary, the experience led me to question what newer students and visitors, unfamiliar with both the physical space and its culture, would have difficulty locating or understanding.',
    columns: [
@@ -155,17 +156,61 @@ const sampleCaseStudies = {
    takeaway: {lead: 'The goal', text: 'replace uncertainty with confidence when visiting the library.'}
   },
   research: [
-   {title: 'Identifying the symbols', text: 'Before sketching, I identified which symbols visitors would expect to find in a library, and which would be helpful in making the space easier to navigate and understand. The library’s official floor plans allowed me to identify its spaces, facilities, and resources, while my frequent visits throughout high school helped me recognize its cultural and behavioral expectations. I then organized my initial list into three categories.',
+   {title: 'Physical layout', text: 'I obtained official floor plans from Millburn Library, which allowed me to identify its spaces, facilities, and resources.'},
+   {title: 'Personal experience', text: 'I also drew from my frequent visits throughout high school to identify the library’s cultural and behavioral expectations.',
+    images: [
+     {src: '/assets/library/photo-main-floor.webp', height: 1500, label: 'Study carrels', alt: 'The main floor of Millburn Library from the spiral staircase, with bookshelves, public computers, printers, and individual study carrels.'},
+     {src: '/assets/library/photo-window-seating.webp', height: 1500, label: 'Window seating', alt: 'Blue armchairs and small tables along tall windows, across from a row of study carrels.'},
+     {src: '/assets/library/photo-group-tables.webp', height: 1500, label: 'Group tables', alt: 'Shared tables and a curved patterned sofa in a glass-walled room that opens onto the main floor.'}
+    ],
+    credit: {label: 'Millburn Library', href: 'https://millburnlibrary.org/'}},
+   {title: 'Identifying the symbols', text: 'Based on this research, I identified which symbols visitors would expect to find in a library, and which would be helpful in making the space easier to navigate and understand. I then organized this initial list into three functional categories.',
     lists: [
-     {title: 'Zone identifiers', items: ['Group study area (collaborative)', 'Quiet study area (no talking)', 'Study room', 'Children’s area', 'Food / drink', 'Auditorium', 'Gallery']},
-     {title: 'Amenities / resources', items: ['Printer / copier', 'Bathrooms', 'Water fountain', 'Information desk', 'Circulation desk', 'Computer station']},
-     {title: 'Navigation', items: ['Arrows', 'Elevator', 'Stairs', 'Emergency exit', '“You are here” marker', 'Wheelchair accessibility', 'Ramp']}
+     {title: 'Zone identifiers', text: 'Identify spaces and activity zones.', items: ['Collaborative area', 'No talking area', 'Study room', 'Children’s area', 'Food / drink', 'Auditorium', 'Gallery']},
+     {title: 'Amenities / resources', text: 'Identify resources and facilities.', items: ['Printer / copier', 'Bathrooms', 'Water fountain', 'Information desk', 'Circulation desk', 'Computer station']},
+     {title: 'Navigation', text: 'Support wayfinding and accessibility.', items: ['Arrows', 'Elevator', 'Stairs', 'Emergency exit', '“You are here” marker', 'Wheelchair accessibility', 'Ramp']}
     ]}
   ],
-  symbolsIntro: 'Although the symbols represent different spaces, resources, and expectations, they share a consistent visual language, which allows them to function as a unified system while remaining individually distinguishable.',
+  iterations: [
+   {title: 'Sketching', text: 'I started in my sketchbook because it gave me the most flexibility to freely explore ideas. For many of the symbols, I sketched multiple visual interpretations of the same concept, experimenting with different forms, compositions, and levels of abstraction.',
+    columns: 3,
+    phoneColumns: 2,
+    images: [
+     {src: '/assets/library/sketches-1.webp', width: 1500, height: 2000, label: 'Sketches, first page', alt: 'Pencil sketches of people talking, people studying together, computers on a divided desk, and food and drinks.'},
+     {src: '/assets/library/sketches-2.webp', width: 1500, height: 2000, label: 'Sketches, second page', alt: 'Pencil sketches of children, bathroom figures, an information desk, a printer, water fountains, location markers, drinks, and a book.'}
+    ]},
+   {title: 'Exploring styles', text: 'After sketching, I looked at existing symbols online to explore different visual styles, including solid shapes, lines, and combinations of the two. This helped me identify which styles I could experiment with throughout the collection.',
+    examples: [
+     {src: '/assets/library/style-solid.webp', label: 'Solid', alt: 'A desktop computer with a solid black frame and stand around an open screen.'},
+     {src: '/assets/library/style-lines.webp', label: 'Lines', alt: 'The same computer drawn with lines only.'},
+     {src: '/assets/library/style-mixed.webp', label: 'Mixed', alt: 'The same computer in solid black, with a white line drawn around the screen.'}
+    ]},
+   {title: 'Creating variations', text: 'Building on my sketches and these styles, I developed multiple variations of each symbol in Adobe Illustrator, adjusting shape, composition, and visual weight. I considered how much information was necessary to communicate each intended meaning without introducing unnecessary visual complexity.',
+    images: [
+     {src: '/assets/library/variations-computer-station.webp', width: 736, height: 612, label: 'Computer station variations', alt: 'Five single computers above two rows of three computers on a divided desk, one with bold shapes and one with thin outlines.'},
+     {src: '/assets/library/variations-circulation-desk.webp', width: 736, height: 612, label: 'Circulation desk variations', alt: 'Six versions of an open or closed book with an information badge, with solid and outlined badges.'},
+     {src: '/assets/library/variations-collaborative-area.webp', width: 736, height: 612, label: 'Collaborative area variations', alt: 'Five versions of two people talking, with round and square speech bubbles that are solid or outlined.'},
+     {src: '/assets/library/variations-study-room.webp', width: 736, height: 612, label: 'Study room variations', alt: 'Two people working on laptops, seated at a shared table in one version and with laptops on their laps in the other.'},
+     {src: '/assets/library/variations-you-are-here.webp', width: 736, height: 612, label: '“You are here” marker variations', alt: 'Three markers with a person inside: a map pin, a circle with an arrow, and a circle above a small triangle.'},
+     {src: '/assets/library/variations-childrens-area.webp', width: 736, height: 612, label: 'Children’s area variations', alt: 'Four versions of two children side by side, with two hairstyles, each solid and outlined.'}
+    ]},
+   {title: 'Refining through feedback', text: 'Informal feedback from peers helped me identify which variations were recognizable and visually pleasing. For example, I initially kept the speech bubbles in the collaborative area symbol separate. However, a peer suggested overlapping them to communicate the flow of a single conversation. Through repeated iterations, I worked to balance these qualities with simplicity and consistency.',
+    examples: [
+     {src: '/assets/library/feedback-separate.webp', label: 'Separate', alt: 'Two people with two solid speech bubbles that do not touch.'},
+     {src: '/assets/library/feedback-overlapping.webp', label: 'Overlapping', alt: 'The same two people with solid speech bubbles that overlap.'},
+     {src: '/assets/library/feedback-final.webp', label: 'Final', alt: 'The final symbol: two people with overlapping outlined speech bubbles that contain dots.'}
+    ]}
+  ],
+  decisions: [
+   {title: 'Familiar conventions', text: 'Symbols such as no talking and wheelchair accessibility draw from established visual conventions, which minimizes the amount of interpretation required from visitors.', image: 'decision-conventions', alt: 'The no talking symbol, a speaker crossed out in red, beside the blue wheelchair accessible symbol.'},
+   {title: 'Geometric shapes', text: 'I built the symbols from simple shapes with softened corners. Even the figures are reduced to circles, triangles, and rounded forms.', image: 'decision-shapes', alt: 'The children’s area symbol beside the bathroom symbol, both made of simple rounded shapes.'},
+   {title: 'Consistent forms', text: 'I repeated the same forms, proportions, and line weights across the collection. For example, the same figures appear in both the collaborative area and elevator symbols.', image: 'decision-forms', alt: 'The collaborative area symbol beside the elevator symbol, which use the same figures.'},
+   {title: 'Visual simplicity', text: 'I included only the details needed to identify each space or resource, such as the study room’s laptops and the information desk’s ID card.', image: 'decision-simplicity', alt: 'The study room symbol, two people working on laptops, beside the information desk symbol, an ID card with an information badge.'},
+   {title: 'Intentional use of color', text: 'While most of the symbols are black, color is reserved for specific meanings. Red indicates prohibition, green indicates permission, and blue indicates accessibility.', image: 'decision-color', alt: 'The no food symbol, crossed out in red, beside the drinks allowed symbol in a green circle.'}
+  ],
   // Each symbol is [file name in assets/library, description for screen readers].
   symbols: [
-   {title: 'Zone identifiers', items: [['group-study', 'Group study area: two people talking'], ['quiet-study', 'Quiet study area: a speaker crossed out in red'], ['study-room', 'Study Room 01: two people working on laptops'], ['childrens-room', 'Kid’s Room: two children side by side'], ['no-food', 'No food: a burger and drinks crossed out in red'], ['drinks-allowed', 'Drinks allowed: three closed bottles inside a green circle'], ['auditorium', 'Auditorium: a speaker at a podium on a curtained stage'], ['gallery', 'Gallery: three framed pictures']]},
+   {title: 'Zone identifiers', items: [['group-study', 'Collaborative area: two people talking'], ['quiet-study', 'No talking area: a speaker crossed out in red'], ['study-room', 'Study Room 01: two people working on laptops'], ['childrens-room', 'Kids’ Room: two children side by side'], ['no-food', 'No food: a burger and drinks crossed out in red'], ['drinks-allowed', 'Drinks allowed: three closed bottles inside a green circle'], ['auditorium', 'Auditorium: a speaker at a podium on a curtained stage'], ['gallery', 'Gallery: three framed pictures']]},
    {title: 'Amenities / resources', items: [['printer', 'Printer and copier'], ['bathroom', 'Bathroom: two standing figures'], ['water-fountain', 'Water fountain: a drop of water above a full glass'], ['information-desk', 'Information Desk: a card with an information badge'], ['circulation-desk', 'Circulation Desk: an open book with an information badge'], ['computer-station', 'Computer station: three computers on a divided desk']]},
    {title: 'Navigation', items: [['elevator', 'Elevator, with arrows up and down'], ['stairs', 'Stairs, with arrows up and down'], ['emergency-exit', 'Emergency exit: a person running through a door toward an arrow'], ['you-are-here', '“You are here” marker'], ['wheelchair-accessible', 'Wheelchair accessible'], ['ramp', 'Wheelchair ramp']]}
   ],
@@ -175,8 +220,26 @@ const sampleCaseStudies = {
   signsIntro: 'These mockups explore how the symbols could communicate behavioral expectations, facilities, and rooms throughout the library.',
   // The first mockup is shown large, with the others side by side below it.
   signs: [['sign-table', 'Behavioral expectations', 'Mockup of a clear table sign showing the no food symbol above the drinks allowed symbol.', 1333], ['sign-bathroom', 'Facility identification', 'Mockup of a black wall sign with the Bathroom symbol in white.', 1333], ['sign-study-room', 'Room identification', 'Mockup of a clear wall plaque with the Study Room 01 symbol.', 1391]],
+  learnings: [
+   {title: 'What I learned', points: [
+    {lead: 'Simplicity is intentional.', text: 'Designing each symbol required me to carefully consider which visual details were essential and which could be removed.'},
+    {lead: 'A system extends beyond the individual symbol.', text: 'Each symbol needed to work independently while contributing to a cohesive collection.'},
+    {lead: 'Familiarity and originality can coexist.', text: 'I learned that established visual conventions can inform, rather than limit, creative decisions.'}
+   ]},
+   {title: 'Future opportunities', points: [
+    {lead: 'User testing.', text: 'I would evaluate how effectively first-time visitors interpret the symbols.'},
+    {lead: 'Floor plan directory.', text: 'I would integrate the symbols into a visual map of the library.'},
+    {lead: 'Physical implementation.', text: 'Beyond the symbols themselves, I would explore signage materials, dimensions, and placement throughout the library.'}
+   ]}
+  ],
   // Sections still to be written. Each shows its name in the menu and a short note on the page.
   outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Final Symbols'], ['learnings', 'Reflection']]
+ },
+ snipes: {
+  details: {role: null, team: null, tools: [], timeline: null},
+  slug: 'web-snipes-portal', name: 'Web Snipes Portal',
+  intro: 'To be added.',
+  outline: [['background', 'Background'], ['research', 'Research'], ['design-iterations', 'Iterations'], ['design-rationale', 'Design Decisions'], ['product', 'Product'], ['learnings', 'Reflection']]
  },
  ritual: {
   details: {projectType: 'Sample UI concept', team: null, tools: [], timeline: null},
